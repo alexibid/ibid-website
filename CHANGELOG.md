@@ -1,3 +1,9 @@
+## 0.0.5 (2026-11-29)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** self-host fonts and paginate chapters without downloading their pictures (ccb484f)
+
 ## 0.0.4 (2026-11-28)
 
 ### 🐛 Bug Fixes
