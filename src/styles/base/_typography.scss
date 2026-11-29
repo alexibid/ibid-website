@@ -1,5 +1,4 @@
 @use "../abstracts/mixins" as *;
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Work+Sans:wght@300;400;500;600&family=Noto+Rashi+Hebrew:wght@400;500;700&display=swap');
 
 :root {
   --color-bg: #f4f0e6;
@@ -9,11 +8,11 @@
   --color-spine: rgba(0, 0, 0, 0.05);
   --logo-size: 1.5rem;
 
-  --font-serif: 'Newsreader', serif;
-  --font-sans: 'Work Sans', sans-serif;
-  --font-body: 'Noto Rashi Hebrew', serif;
-  --font-title: 'Newsreader', serif;
-  --font-logo: 'Noto Rashi Hebrew', serif;
+  --font-serif: 'Newsreader', 'Newsreader Fallback', serif;
+  --font-sans: 'Work Sans', 'Work Sans Fallback', sans-serif;
+  --font-body: 'Noto Rashi Hebrew', 'Noto Rashi Hebrew Fallback', serif;
+  --font-title: 'Newsreader', 'Newsreader Fallback', serif;
+  --font-logo: 'Noto Rashi Hebrew', 'Noto Rashi Hebrew Fallback', serif;
 
   --margin-desktop: 120px;
   --margin-mobile: 24px;

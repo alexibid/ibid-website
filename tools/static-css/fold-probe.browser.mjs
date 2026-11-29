@@ -58,15 +58,6 @@ export function probeFold(units) {
     .filter((unit) => unit.selectors.some(matchesCandidate))
     .map((unit) => unit.id);
 
-  const families = new Set();
-  let text = '';
-  painted.forEach((element) => {
-    getComputedStyle(element).fontFamily.split(',').forEach((family) => families.add(family.trim().replace(/['"]/g, '')));
-    element.childNodes.forEach((node) => {
-      if (node.nodeType === Node.TEXT_NODE) text += node.textContent;
-    });
-  });
-
   const pathOf = (element) => {
     const path = [];
     for (let node = element; node && node !== document.body; node = node.parentElement) {
@@ -85,8 +76,6 @@ export function probeFold(units) {
 
   return {
     critical,
-    families: Array.from(families),
-    text,
     containers: painted.map(pathOf),
     leaves: leaves.map(pathOf),
     images

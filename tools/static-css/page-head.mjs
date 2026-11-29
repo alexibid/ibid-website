@@ -1,7 +1,6 @@
 import { DESKTOP_MEDIA } from './css-units.mjs';
 
 export const MANIFEST_ID = 'website-stylesheets';
-const FONT_ORIGIN = 'https://fonts.gstatic.com';
 const SWAP_TO_STYLESHEET = "this.onload=null;this.rel='stylesheet'";
 
 function mediaAttribute(file) {
@@ -10,6 +9,10 @@ function mediaAttribute(file) {
 
 function preloadLink(file) {
   return `<link rel="preload" href="/${file.path}" as="style"${mediaAttribute(file)} onload="${SWAP_TO_STYLESHEET}" data-stylesheet="${file.bundle}">`;
+}
+
+function fontPreloadLink(font) {
+  return `<link rel="preload" href="${font.path}" as="font" type="font/woff2" crossorigin${mediaAttribute(font)}>`;
 }
 
 function fallbackLink(file) {
@@ -27,9 +30,9 @@ export function manifestOf(bundleFiles) {
   return { desktopMedia: DESKTOP_MEDIA, bundles };
 }
 
-export function buildHeadMarkup({ criticalCss, files }) {
+export function buildHeadMarkup({ criticalCss, files, fonts }) {
   return [
-    `<link rel="preconnect" href="${FONT_ORIGIN}" crossorigin>`,
+    ...fonts.map(fontPreloadLink),
     criticalCss ? `<style>${criticalCss}</style>` : '',
     ...files.map(preloadLink),
     `<noscript>${files.map(fallbackLink).join('')}</noscript>`

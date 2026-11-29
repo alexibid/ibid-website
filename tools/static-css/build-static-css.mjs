@@ -3,7 +3,8 @@ import { readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { DESKTOP_MEDIA, parseBundle, serializeDesktopUnits, serializeUnits } from './css-units.mjs';
 import {
-  bundlesForPage, criticalIdsOf, foldOf, inlinedEverywhereIds, lcpImagePathsOf, probeUnitsOf, visibleImagePathsOf
+  bundlesForPage, criticalIdsOf, foldOf, fontFaceIdsOf, fontPreloadsOf, inlinedEverywhereIds, lcpImagePathsOf,
+  probeUnitsOf, visibleImagePathsOf
 } from './critical-selection.mjs';
 import { openFoldBrowser } from './fold-measure.mjs';
 import { foldEndOffset, lazyLoadOffscreenImages, prioritizeImages } from './html-paths.mjs';
@@ -38,7 +39,7 @@ async function measurePage(foldBrowser, bundles, page) {
   });
   return {
     ...page, bundles: names, criticalIds: criticalIdsOf(units, results),
-    fold: foldOf(results), lcpImages: lcpImagePathsOf(results), visibleImages: visibleImagePathsOf(results)
+    fold: foldOf(results), fonts: fontPreloadsOf(results), lcpImages: lcpImagePathsOf(results), visibleImages: visibleImagePathsOf(results)
   };
 }
 
@@ -67,18 +68,21 @@ function criticalCssOf(bundles, page) {
 async function writePage(browserDir, context, page) {
   const markup = buildHeadMarkup({
     criticalCss: criticalCssOf(context.bundles, page),
-    files: stylesheetFiles(context.bundleFiles, page.bundles)
+    files: stylesheetFiles(context.bundleFiles, page.bundles),
+    fonts: page.fonts
   });
   const body = lazyLoadOffscreenImages(prioritizeImages(page.html, page.lcpImages), page.visibleImages);
   const html = injectHead(body, { markup, manifest: context.manifest });
   await writeFile(join(browserDir, page.file), html);
-  return { file: page.file, bundles: page.bundles, foldEnd: foldEndOffset(html, page.fold), lcpImages: page.lcpImages.length };
+  return { file: page.file, bundles: page.bundles, foldEnd: foldEndOffset(html, page.fold), lcpImages: page.lcpImages.length, fonts: page.fonts };
 }
 
 async function writeCsrIndex(browserDir, context) {
   const path = join(browserDir, CSR_INDEX);
   const files = stylesheetFiles(context.bundleFiles, ['layout']);
-  const markup = buildHeadMarkup({ criticalCss: '', files });
+  const layout = context.bundles.layout;
+  const criticalCss = serializeUnits(layout, new Set(fontFaceIdsOf(layout.units)));
+  const markup = buildHeadMarkup({ criticalCss, files, fonts: [] });
   const html = injectHead(await readFile(path, 'utf8'), { markup, manifest: context.manifest });
   await writeFile(path, html);
 }

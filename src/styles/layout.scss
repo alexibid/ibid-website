@@ -2,6 +2,7 @@
 @use './abstracts/mixins';
 @use './abstracts/page-layout';
 @use './base/reset';
+@use './base/font-faces';
 @use './base/typography';
 @use '../app/ui/layouts/frontoffice-layout/frontoffice-layout';
 @use '../app/ui/components/cover/cover';

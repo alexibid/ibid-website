@@ -228,11 +228,11 @@ export function createRoutingServiceMock(pages: readonly { slug: string; title: 
   };
 }
 
-export function createChapterPaginationContentRepoMock() {
+export function createChapterPaginationContentRepoMock(chapterHtml: string = MULTI_PARAGRAPH_HTML) {
   const byId = new Map<string, CmsPage>(
     CHAPTER_PAGINATION_FIXTURES.routes.map(route => [
       route.slug,
-      { id: route.slug, title: route.title, content: route.content || MULTI_PARAGRAPH_HTML, type: route.type, lang: 'pt', metadata: {} }
+      { id: route.slug, title: route.title, content: route.content || chapterHtml, type: route.type, lang: 'pt', metadata: {} }
     ])
   );
   return {
@@ -247,7 +247,7 @@ export function createChapterPaginationContentRepoMock() {
   };
 }
 
-export function createBookPaginationDeps(isDesktop: boolean): BookPaginationDeps {
+export function createBookPaginationDeps(isDesktop: boolean, chapterHtml: string = MULTI_PARAGRAPH_HTML): BookPaginationDeps {
   const injector = Injector.create({
     providers: [
       { provide: PLATFORM_ID, useValue: 'browser' },
@@ -260,7 +260,7 @@ export function createBookPaginationDeps(isDesktop: boolean): BookPaginationDeps
   return {
     bookService,
     routingService: injector.get(RoutingService),
-    contentRepo: createChapterPaginationContentRepoMock(),
+    contentRepo: createChapterPaginationContentRepoMock(chapterHtml),
     isDesktop
   };
 }

@@ -9,7 +9,7 @@ export const VIEWPORTS = [
 ];
 
 const ORIGIN = 'http://fold.localhost';
-const CONTENT_TYPES = { '.css': 'text/css', '.html': 'text/html', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const CONTENT_TYPES = { '.css': 'text/css', '.html': 'text/html', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 function fileForPath(browserDir, pathname) {
   const clean = decodeURIComponent(pathname).replace(/\/$/, '');
@@ -36,11 +36,16 @@ function withFullStyles(html, stylesheetPaths) {
 
 async function measureViewport(context, units, viewport) {
   const page = await context.newPage();
+  const fonts = new Set();
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.add(new URL(request.url()).pathname);
+  });
   await page.setViewportSize({ width: viewport.width, height: viewport.height });
   await page.goto(`${ORIGIN}/__fold__`, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const result = await page.evaluate(probeFold, units);
   await page.close();
-  return result;
+  return { ...result, fonts: Array.from(fonts) };
 }
 
 export async function openFoldBrowser(browserDir) {

@@ -7,7 +7,7 @@ import { isRecord } from '../../domain/models/static-routes.model';
 export type ImageDimensions = { readonly width: number; readonly height: number };
 export type LineFontSpec = { readonly size: number; readonly weight: number; readonly family: string; readonly serif: string };
 export type FlowBlock = { readonly marginTop: number; readonly height: number; readonly marginBottom: number; readonly keepWithNext?: boolean; readonly fullColumn?: boolean };
-export type EstimateOptions = { readonly isDesktop: boolean; readonly imageSizes: ReadonlyMap<string, ImageDimensions> };
+export type EstimateOptions = { readonly isDesktop: boolean };
 export type LayoutMetrics = {
   readonly columnWidth: number; readonly columnHeight: number; readonly bleedWidth: number;
   readonly viewportHeight: number; readonly rootFontSize: number; readonly lineHeight: number;
@@ -16,7 +16,6 @@ export type LayoutMetrics = {
 };
 type LineWrapState = { lineCount: number; lineWidth: number; spaceWidth: number };
 
-const imageDimensionCache = new Map<string, ImageDimensions>();
 const wordWidthCache = new Map<string, number>();
 let textCanvasContext: CanvasRenderingContext2D | null | undefined;
 
@@ -145,32 +144,6 @@ export function buildPaginationViewportKey(
 ): string {
   const fontState = document.fonts?.status === 'loaded' ? 'f1' : 'f0';
   return `${host.clientWidth}x${host.clientHeight}:${context.isDesktop}:${fontState}:${context.signature}`;
-}
-
-function loadImageDimensions(url: string): Promise<void> {
-  return new Promise(resolve => {
-    const image = new Image();
-    image.onload = image.onerror = (): void => {
-      if (image.naturalWidth > 0) {
-        imageDimensionCache.set(url, { width: image.naturalWidth, height: image.naturalHeight });
-      }
-      resolve();
-    };
-    image.src = url;
-  });
-}
-
-export async function preloadChapterImageSizes(htmlContents: readonly string[]): Promise<ReadonlyMap<string, ImageDimensions>> {
-  const missingUrls = new Set<string>();
-  for (const html of htmlContents) {
-    for (const match of html.matchAll(/<img[^>]+src="([^"]+)"/gi)) {
-      if (!imageDimensionCache.has(match[1])) missingUrls.add(match[1]);
-    }
-  }
-  if (missingUrls.size > 0) {
-    await Promise.race([Promise.all([...missingUrls].map(loadImageDimensions)), new Promise(resolve => setTimeout(resolve, 5000))]);
-  }
-  return imageDimensionCache;
 }
 
 export function readLayoutMetrics(host: HTMLElement, options: EstimateOptions): LayoutMetrics {

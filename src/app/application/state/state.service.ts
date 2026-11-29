@@ -3,8 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Router, ActivatedRoute, NavigationEnd, type NavigationExtras } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import {
-  BookService, type EstimateOptions, buildPaginationViewportKey, preloadChapterImageSizes,
-  readStoredPageCounts, writeStoredPageCounts
+  BookService, type EstimateOptions, buildPaginationViewportKey, readStoredPageCounts, writeStoredPageCounts
 } from '../../infrastructure/services/book.service';
 import { I18nService } from '../../infrastructure/services/i18n.service';
 import { RoutingService } from '../../infrastructure/services/routing.service';
@@ -72,15 +71,12 @@ export async function syncAllChapterPageCounts(host: HTMLElement, deps: BookPagi
   const epoch = ++syncEpoch;
   const pages = await loadChapterPages(slugs, deps);
   const fontsReady = document.fonts?.ready ?? Promise.resolve();
-  const [, imageSizes] = await Promise.all([
-    Promise.race([fontsReady, new Promise(resolve => setTimeout(resolve, 250))]),
-    preloadChapterImageSizes(pages.map(entry => entry.page.content))
-  ]);
+  await Promise.race([fontsReady, new Promise(resolve => setTimeout(resolve, 250))]);
   if (epoch !== syncEpoch) return;
   scheduleFontResync(host, deps, { epoch, estimate });
   const key = buildChapterViewportKey(host, deps, slugs);
   const nextCache = new Map<string, number>();
-  const options: EstimateOptions = { isDesktop: deps.isDesktop, imageSizes };
+  const options: EstimateOptions = { isDesktop: deps.isDesktop };
   for (const { slug, page } of pages) {
     const measured = domMeasuredKeys.has(`${key}\0${slug}`);
     const count = measured ? deps.bookService.getChapterPages(slug) : estimate(host, page, options);

@@ -1,4 +1,5 @@
 import { toFeaturePictures } from '../../../domain/utils/feature-picture.utils';
+import { parseWithoutPictureFiles } from './offline-pictures';
 
 export interface ChapterParts {
   readonly cover: string;
@@ -17,6 +18,6 @@ export function prependProbeCover(probe: HTMLElement, cover: string): void {
   if (!cover) return;
   const element = document.createElement('div');
   element.className = 'page-body';
-  element.innerHTML = cover;
+  element.append(parseWithoutPictureFiles(cover));
   probe.prepend(element);
 }

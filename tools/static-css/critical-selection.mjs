@@ -1,7 +1,7 @@
-import { fontFaceIsUsed, fontUsageOf } from './font-faces.mjs';
-import { keyframeNamesIn } from './css-units.mjs';
+import { DESKTOP_MEDIA, keyframeNamesIn } from './css-units.mjs';
 
 export const SHARED_BUNDLE = 'layout';
+const MOBILE_MEDIA = '(max-width: 767.98px)';
 
 const PAGE_BUNDLE_MARKERS = [
   { marker: '<website-home', bundle: 'home' },
@@ -25,14 +25,13 @@ function referencedKeyframes(units, ruleIds) {
   return units.filter((unit) => unit.kind === 'keyframes' && names.has(unit.name)).map((unit) => unit.id);
 }
 
-function usedFontFaces(units, results) {
-  const usage = fontUsageOf(results);
-  return units.filter((unit) => unit.kind === 'font-face' && fontFaceIsUsed(unit.text, usage)).map((unit) => unit.id);
+export function fontFaceIdsOf(units) {
+  return units.filter((unit) => unit.kind === 'font-face').map((unit) => unit.id);
 }
 
 export function criticalIdsOf(units, results) {
   const ruleIds = new Set(results.flatMap((result) => result.critical));
-  return new Set([...ruleIds, ...referencedKeyframes(units, ruleIds), ...usedFontFaces(units, results)]);
+  return new Set([...ruleIds, ...referencedKeyframes(units, ruleIds), ...fontFaceIdsOf(units)]);
 }
 
 function largestImagePath(result) {
@@ -47,6 +46,20 @@ export function lcpImagePathsOf(results) {
 
 export function visibleImagePathsOf(results) {
   return results.flatMap((result) => result.images.map((image) => image.path));
+}
+
+function fontMediaOf(viewportNames) {
+  if (viewportNames.includes('mobile') && viewportNames.includes('desktop')) return '';
+  return viewportNames.includes('mobile') ? MOBILE_MEDIA : DESKTOP_MEDIA;
+}
+
+export function fontPreloadsOf(results) {
+  const viewportsByFont = new Map();
+  results.forEach((result) => result.fonts.forEach((path) => {
+    viewportsByFont.set(path, [...(viewportsByFont.get(path) ?? []), result.viewport.name]);
+  }));
+  return Array.from(viewportsByFont, ([path, viewportNames]) => ({ path, media: fontMediaOf(viewportNames) }))
+    .sort((first, second) => first.path.localeCompare(second.path));
 }
 
 export function foldOf(results) {

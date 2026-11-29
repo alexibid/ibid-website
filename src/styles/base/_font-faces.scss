@@ -1,0 +1,104 @@
+@use 'sass:map';
+@use 'sass:string';
+
+$latin-range: string.unquote(
+  'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, ' +
+    'U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'
+);
+
+$times-regular: local('Times New Roman'), local('TimesNewRomanPSMT');
+$times-italic: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
+$georgia-regular: local('Georgia');
+$georgia-bold: local('Georgia Bold'), local('Georgia-Bold');
+$arial-regular: local('Arial'), local('ArialMT');
+
+$faces: (
+  (
+    family: 'Newsreader',
+    file: 'newsreader-latin-v1',
+    style: normal,
+    weight: 200 800,
+    fallback: $times-regular,
+    size-adjust: 101.23%,
+    ascent-override: 72.6%,
+    descent-override: 26.18%,
+    line-gap-override: 0%
+  ),
+  (
+    family: 'Newsreader',
+    file: 'newsreader-italic-400-latin-v1',
+    style: italic,
+    weight: 400,
+    fallback: $times-italic,
+    size-adjust: 92.72%,
+    ascent-override: 79.27%,
+    descent-override: 28.58%,
+    line-gap-override: 0%
+  ),
+  (
+    family: 'Work Sans',
+    file: 'work-sans-latin-v1',
+    style: normal,
+    weight: 300 600,
+    fallback: $arial-regular,
+    size-adjust: 110.02%,
+    ascent-override: 84.53%,
+    descent-override: 22.09%,
+    line-gap-override: 0%
+  ),
+  (
+    family: 'Noto Rashi Hebrew',
+    file: 'noto-rashi-hebrew-400-latin-v1',
+    style: normal,
+    weight: 400,
+    fallback: $georgia-regular,
+    size-adjust: 107.75%,
+    ascent-override: 83.16%,
+    descent-override: 26.91%,
+    line-gap-override: 0%
+  ),
+  (
+    family: 'Noto Rashi Hebrew',
+    file: 'noto-rashi-hebrew-500-latin-v1',
+    style: normal,
+    weight: 500,
+    fallback: $georgia-regular,
+    size-adjust: 110.19%,
+    ascent-override: 81.31%,
+    descent-override: 26.32%,
+    line-gap-override: 0%
+  ),
+  (
+    family: 'Noto Rashi Hebrew',
+    file: 'noto-rashi-hebrew-700-latin-v1',
+    style: normal,
+    weight: 700,
+    fallback: $georgia-bold,
+    size-adjust: 98.24%,
+    ascent-override: 91.2%,
+    descent-override: 29.52%,
+    line-gap-override: 0%
+  )
+);
+
+@each $face in $faces {
+  @font-face {
+    font-family: map.get($face, family);
+    font-style: map.get($face, style);
+    font-weight: map.get($face, weight);
+    font-display: swap;
+    src: url('/fonts/#{map.get($face, file)}.woff2') format('woff2');
+    unicode-range: $latin-range;
+  }
+
+  @font-face {
+    font-family: '#{map.get($face, family)} Fallback';
+    font-style: map.get($face, style);
+    font-weight: map.get($face, weight);
+    src: map.get($face, fallback);
+    size-adjust: map.get($face, size-adjust);
+    ascent-override: map.get($face, ascent-override);
+    descent-override: map.get($face, descent-override);
+    line-gap-override: map.get($face, line-gap-override);
+  }
+}

@@ -11,7 +11,6 @@ export function runServiceWorker(build) {
   const CONTENT_PATH = /^\/pages\//;
   const IMAGE_PATH = /^\/images\//;
   const FONT_FILE = /\.woff2$/;
-  const FONT_ORIGIN = 'https://fonts.gstatic.com';
 
   const removeStaleCaches = async () => {
     const names = (await caches.keys()).filter((name) => name.startsWith(CACHE_PREFIX));
@@ -77,9 +76,9 @@ export function runServiceWorker(build) {
   };
 
   const mediaStrategyFor = (event, url) => {
-    if (url.origin === FONT_ORIGIN) return () => cacheOnlyIn(event, FONT_CACHE);
     if (url.origin !== worker.location.origin) return undefined;
-    if (IMAGE_PATH.test(url.pathname) || FONT_FILE.test(url.pathname)) return () => cacheOnlyIn(event, MEDIA_CACHE);
+    if (IMAGE_PATH.test(url.pathname)) return () => cacheOnlyIn(event, MEDIA_CACHE);
+    if (FONT_FILE.test(url.pathname)) return () => cacheOnlyIn(event, FONT_CACHE);
     return undefined;
   };
 

@@ -8,7 +8,7 @@ import type { CmsPageMetadata, CmsRouteData } from '../../../domain/models/cms.i
 import { PageType } from '../../../domain/models/page-type.enum';
 import { isRecord, toPageType } from '../../../domain/models/static-routes.model';
 import {
-  BookService, type EstimateOptions, type FlowBlock, type ImageDimensions, type LayoutMetrics,
+  BookService, type EstimateOptions, type FlowBlock, type LayoutMetrics,
   countColumnPages, measureTextLines, readLayoutMetrics
 } from '../../../infrastructure/services/book.service';
 import { RoutingService } from '../../../infrastructure/services/routing.service';
@@ -17,15 +17,16 @@ import { BookNavigationDirective } from '../../directives/book-navigation.direct
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { StaticHtmlDirective } from '../../directives/static-html.directive';
 import { prependProbeCover, splitChapterCover } from './chapter-cover';
+import { parseWithoutPictureFiles, readImageDimensions } from './offline-pictures';
 
-function createImageBlocks(element: Element, metrics: LayoutMetrics, imageSizes: ReadonlyMap<string, ImageDimensions>): readonly FlowBlock[] {
+function createImageBlocks(element: Element, metrics: LayoutMetrics): readonly FlowBlock[] {
   if ((element.classList.contains('img-feature--desktop') && !metrics.isDesktop) || (element.classList.contains('img-feature--mobile') && metrics.isDesktop)) return [];
   if (element.classList.contains('img-feature')) return [{ marginTop: 0, height: metrics.columnHeight, marginBottom: 0, fullColumn: true }];
   const [isLandscapeA, isLandscapeB] = [element.classList.contains('img-landscape-a'), element.classList.contains('img-landscape-b')];
   const ratio = isLandscapeA ? (metrics.isDesktop ? 0.55 : 0.5) : isLandscapeB ? (metrics.isDesktop ? 0.7 : 0.65) : 0.75;
-  const dimensions = imageSizes.get(element.getAttribute('src') ?? '');
+  const dimensions = readImageDimensions(element);
   const imageWidth = isLandscapeA || isLandscapeB ? metrics.columnWidth + metrics.bleedWidth : metrics.columnWidth;
-  const height = dimensions && dimensions.width > 0 ? Math.min(ratio * metrics.viewportHeight, (imageWidth * dimensions.height) / dimensions.width) : 0;
+  const height = dimensions.width > 0 ? Math.min(ratio * metrics.viewportHeight, (imageWidth * dimensions.height) / dimensions.width) : 0;
   return [{ marginTop: isLandscapeA ? 24 : isLandscapeB ? 32 : 0, height, marginBottom: isLandscapeA ? 24 : isLandscapeB ? 32 : metrics.rootFontSize }];
 }
 
@@ -71,7 +72,7 @@ function buildFallbackBlocks(host: HTMLElement, page: CmsRouteData, options: Est
   const elements = Array.from(new DOMParser().parseFromString(page.content, 'text/html').body.children);
   for (let index = 0; index < elements.length; index++) {
     const [element, nextTagName] = [elements[index], elements[index + 1]?.tagName ?? ''];
-    if (element.tagName === 'IMG') blocks.push(...createImageBlocks(element, metrics, options.imageSizes));
+    if (element.tagName === 'IMG') blocks.push(...createImageBlocks(element, metrics));
     else if (element.tagName === 'H2' || element.tagName === 'H3') blocks.push(createHeadingBlock(element, nextTagName, metrics));
     else if (element.tagName === 'P') blocks.push(createParagraphBlock(element, nextTagName, metrics));
     else if (element.tagName === 'UL' || element.tagName === 'OL') blocks.push(...createListBlocks(element, metrics));
@@ -90,20 +91,14 @@ function createChapterProbe(host: HTMLElement): HTMLElement {
   return probe;
 }
 
-function populateProbeContent(
-  probe: HTMLElement, host: HTMLElement, context: { readonly page: CmsRouteData; readonly options: EstimateOptions }
-): void {
-  const { page, options } = context;
+function populateProbeContent(probe: HTMLElement, host: HTMLElement, page: CmsRouteData): void {
   const [header, numberElement, titleElement, body] = ['header', 'div', 'h1', 'article'].map(tag => document.createElement(tag));
   [header.className, numberElement.className, titleElement.className, body.className] = ['page-header', 'page-number', 'page-title', 'page-body drop-cap'];
   const locationLabel = page.metadata?.location ?? page.location ?? '';
   const chapterPrefix = host.querySelector('.page-number')?.textContent?.trim().split(/\s+/)[0] || 'Chapter';
   const parts = splitChapterCover(page.content);
-  [numberElement.textContent, titleElement.textContent, body.innerHTML] = [locationLabel ? `${chapterPrefix} ${locationLabel}` : '', page.title, parts.body];
-  body.querySelectorAll('img').forEach(image => {
-    const dimensions = options.imageSizes.get(image.getAttribute('src') ?? '');
-    if (dimensions && dimensions.width > 0 && !image.classList.contains('img-feature')) [image.width, image.height] = [dimensions.width, dimensions.height];
-  });
+  [numberElement.textContent, titleElement.textContent] = [locationLabel ? `${chapterPrefix} ${locationLabel}` : '', page.title];
+  body.append(parseWithoutPictureFiles(parts.body));
   header.append(numberElement, titleElement);
   probe.append(header, body);
   prependProbeCover(probe, parts.cover);
@@ -115,7 +110,7 @@ function measureChapterWithDom(host: HTMLElement, page: CmsRouteData, options: E
   const hostStyles = getComputedStyle(host);
   if (hostStyles.columnCount === 'auto' && !(parseFloat(hostStyles.columnWidth) > 0)) return 0;
   const probe = createChapterProbe(host);
-  populateProbeContent(probe, host, { page, options });
+  populateProbeContent(probe, host, page);
   parent.appendChild(probe);
   try {
     const columnWidth = options.isDesktop ? host.clientWidth / 2 : host.clientWidth;
