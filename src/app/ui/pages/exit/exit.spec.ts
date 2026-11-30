@@ -1,5 +1,3 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -16,6 +14,8 @@ import { createMockContactFacade, type MockContactFacade } from '../../../../moc
 import { CONTACT_VALIDATION_FIXTURES } from '../../../../mocks/contact-form.mock';
 import { CONTACT_FORM_FIXTURES, STATIC_HTML_FIXTURES, createMockContentReadRepository } from '../../../../mocks/static-html.mock';
 import { Exit } from './exit';
+import { FETCH } from '../../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../../mocks/fetch-stub.mock';
 
 function requireHost(fixture: ComponentFixture<Exit>): HTMLElement {
   const root: unknown = fixture.nativeElement;
@@ -54,22 +54,20 @@ function fillValidForm(root: HTMLElement): void {
 describe('Exit', () => {
   let fixture: ComponentFixture<Exit>;
   let facade: MockContactFacade;
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
 
   beforeEach(async () => {
+    httpMock = createFetchStub();
     await TestBed.configureTestingModule({
       imports: [Exit],
       providers: [
         provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: CONTENT_READ_REPOSITORY, useValue: createMockContentReadRepository() },
         { provide: ContactFacade, useFactory: () => (facade = createMockContactFacade(inject(I18nService))) }
       ]
     }).compileComponents();
-
-    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Exit);
     Object.defineProperty(requireHost(fixture), 'scrollTo', { value: vi.fn(), configurable: true });
     fixture.componentRef.setInput('lang', CONTACT_FORM_FIXTURES.exitLang);

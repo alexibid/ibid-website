@@ -1,6 +1,6 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { TimeoutError } from 'rxjs';
 import type { ContactSubmissionErrorCode } from '../../domain/models/contact.model';
+import { HttpStatusError } from '../http/http-request.errors';
 
 const HTTP_STATUS_ERROR_CODES: ReadonlyMap<number, ContactSubmissionErrorCode> = new Map([
   [0, 'network'],
@@ -23,7 +23,7 @@ export function classifyContactHttpError(
   if (isTimeoutError(error)) {
     return 'timeout';
   }
-  if (error instanceof HttpErrorResponse) {
+  if (error instanceof HttpStatusError) {
     return HTTP_STATUS_ERROR_CODES.get(error.status) ?? 'server';
   }
   return 'unknown';

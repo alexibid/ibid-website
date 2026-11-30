@@ -1,46 +1,39 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideContentRepositories } from './app.config';
+import { provideContentAccess } from './app.content.providers';
 import {
-  ADMIN_CONTENT_REPOSITORY,
-  CONTENT_READ_REPOSITORY
-} from './infrastructure/tokens/content-repository.token';
+  provideContentAccess as provideDevelopmentContentAccess,
+  provideContentRepositories
+} from './app.content.providers.development';
+import { CONTENT_READ_REPOSITORY } from './infrastructure/tokens/content-repository.token';
+import { ADMIN_CONTENT_REPOSITORY } from './infrastructure/tokens/admin-content-repository.token';
 import { StaticHtmlContentRepository } from './infrastructure/repositories/static-html-content.repository';
 import { ApiContentRepository } from './infrastructure/repositories/api-content.repository';
 
-describe('app.config content repository providers', () => {
+describe('app content access providers', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
   });
 
-  it('should provide StaticHtmlContentRepository for CONTENT_READ_REPOSITORY and ApiContentRepository for ADMIN_CONTENT_REPOSITORY in static mode', () => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideContentRepositories('static')
-      ]
-    });
+  it('should give the public build only the static content reader and no editor repository', () => {
+    TestBed.configureTestingModule({ providers: [provideContentAccess()] });
 
-    const readRepo = TestBed.inject(CONTENT_READ_REPOSITORY);
-    const adminRepo = TestBed.inject(ADMIN_CONTENT_REPOSITORY);
-    expect(readRepo).toBeInstanceOf(StaticHtmlContentRepository);
-    expect(adminRepo).toBeInstanceOf(ApiContentRepository);
+    expect(TestBed.inject(CONTENT_READ_REPOSITORY)).toBeInstanceOf(StaticHtmlContentRepository);
+    expect(TestBed.inject(ADMIN_CONTENT_REPOSITORY, null)).toBeNull();
   });
 
-  it('should bind ADMIN_CONTENT_REPOSITORY to the database-writing ApiContentRepository in development api mode', () => {
+  it('should give the development build the database-writing editor repository', () => {
+    TestBed.configureTestingModule({ providers: [provideDevelopmentContentAccess()] });
+
+    expect(TestBed.inject(CONTENT_READ_REPOSITORY)).toBeInstanceOf(ApiContentRepository);
+    expect(TestBed.inject(ADMIN_CONTENT_REPOSITORY)).toBeInstanceOf(ApiContentRepository);
+  });
+
+  it('should keep the editor repository on the API when development reads static content', () => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideContentRepositories('api')
-      ]
+      providers: [provideDevelopmentContentAccess(), provideContentRepositories('static')]
     });
 
-    const readRepo = TestBed.inject(CONTENT_READ_REPOSITORY);
-    const adminRepo = TestBed.inject(ADMIN_CONTENT_REPOSITORY);
-    expect(readRepo).toBeInstanceOf(ApiContentRepository);
-    expect(adminRepo).toBeInstanceOf(ApiContentRepository);
+    expect(TestBed.inject(CONTENT_READ_REPOSITORY)).toBeInstanceOf(StaticHtmlContentRepository);
+    expect(TestBed.inject(ADMIN_CONTENT_REPOSITORY)).toBeInstanceOf(ApiContentRepository);
   });
 });

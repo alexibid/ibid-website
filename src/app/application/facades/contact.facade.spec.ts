@@ -1,9 +1,6 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PageType } from '../../domain/models/page-type.enum';
-import { BYPASS_GLOBAL_ERROR, errorInterceptor } from '../../infrastructure/interceptors/error.interceptor';
 import { UiErrorService } from '../../infrastructure/services/ui-error.service';
 import { CONTACT_ENDPOINT, ANTI_SPAM_TOKEN_PORT } from '../../infrastructure/tokens/contact.tokens';
 import { CONTENT_READ_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
@@ -13,10 +10,12 @@ import { CONTACT_I18N } from '../../domain/constants/contact-i18n';
 import { ContactFacade } from './contact.facade';
 import { CONTACT_FORM_FIXTURES, createMockContentReadRepository, STATIC_HTML_FIXTURES } from '../../../mocks/static-html.mock';
 import { CONTACT_HTTP_FIXTURES, CONTACT_VALIDATION_FIXTURES } from '../../../mocks/contact-form.mock';
+import { FETCH } from '../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../mocks/fetch-stub.mock';
 
 describe('ContactFacade', () => {
   let facade: ContactFacade;
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
   let uiError: UiErrorService;
   let mockRepo: ReturnType<typeof createMockContentReadRepository>;
   let mockAntiSpam: ReturnType<typeof CONTACT_HTTP_FIXTURES.antiSpam.createMockPort>;
@@ -30,18 +29,17 @@ describe('ContactFacade', () => {
   beforeEach(() => {
     mockRepo = createMockContentReadRepository();
     mockAntiSpam = CONTACT_HTTP_FIXTURES.antiSpam.createMockPort(CONTACT_HTTP_FIXTURES.antiSpam.tokens);
+    httpMock = createFetchStub();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         ContactFacade,
         { provide: CONTENT_READ_REPOSITORY, useValue: mockRepo },
         { provide: ANTI_SPAM_TOKEN_PORT, useValue: mockAntiSpam }
       ]
     });
     facade = TestBed.inject(ContactFacade);
-    httpMock = TestBed.inject(HttpTestingController);
     uiError = TestBed.inject(UiErrorService);
   });
 
@@ -196,13 +194,13 @@ describe('ContactFacade', () => {
     expect(facade.touched()).toEqual({ name: false, email: false, message: false });
   });
 
-  it('should submit through HttpClient using injected CONTACT_ENDPOINT and BYPASS_GLOBAL_ERROR without triggering UiErrorService', async () => {
+  it('should submit JSON through the platform fetch to the injected CONTACT_ENDPOINT without triggering UiErrorService', async () => {
     TestBed.resetTestingModule();
+    httpMock = createFetchStub();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         ContactFacade,
         { provide: CONTENT_READ_REPOSITORY, useValue: mockRepo },
         { provide: CONTACT_ENDPOINT, useValue: CONTACT_HTTP_FIXTURES.customEndpoint },
@@ -210,7 +208,6 @@ describe('ContactFacade', () => {
       ]
     });
     facade = TestBed.inject(ContactFacade);
-    httpMock = TestBed.inject(HttpTestingController);
     uiError = TestBed.inject(UiErrorService);
 
     const { formCases } = CONTACT_VALIDATION_FIXTURES;
@@ -220,7 +217,7 @@ describe('ContactFacade', () => {
     await CONTACT_HTTP_FIXTURES.flushMicrotasks();
     const req = httpMock.expectOne(CONTACT_HTTP_FIXTURES.customEndpoint);
     expect(req.request.method).toBe('POST');
-    expect(req.request.context.get(BYPASS_GLOBAL_ERROR)).toBe(true);
+    expect(req.request.headers).toEqual({ 'Content-Type': 'application/json' });
     expect(req.request.body).toEqual({
       ...formCases.normalizedPayload,
       recaptchaToken: CONTACT_HTTP_FIXTURES.antiSpam.tokens[0]

@@ -9,14 +9,24 @@
     "build": {
       "executor": "nx:run-commands",
       "dependsOn": ["build-app"],
-      "inputs": ["production", "{projectRoot}/tools/static-css/**/*", "{projectRoot}/tools/crawler-files/**/*"],
+      "inputs": [
+        "production",
+        "{projectRoot}/tools/static-css/**/*",
+        "{projectRoot}/tools/crawler-files/**/*",
+        "{projectRoot}/tools/public-bundle/**/*",
+        "{workspaceRoot}/tools/public-bundle/**/*",
+        "{workspaceRoot}/tools/static-css/**/*",
+        "{workspaceRoot}/tools/builder/config-module.mjs"
+      ],
       "outputs": ["{workspaceRoot}/dist/ibid-website"],
       "cache": true,
       "options": {
         "commands": [
+          "node tools/public-bundle/check-public-bundle.mjs apps/ibid-website/tools/public-bundle/public-bundle.config.mjs dist/ibid-website",
           "node apps/ibid-website/tools/crawler-files/build-crawler-files.mjs dist/ibid-website/browser",
-          "node apps/ibid-website/tools/static-css/build-static-css.mjs dist/ibid-website/browser",
-          "node apps/ibid-website/tools/static-css/check-size.mjs dist/ibid-website"
+          "node tools/static-css/build-static-css.mjs apps/ibid-website/tools/static-css/static-css.config.mjs dist/ibid-website/browser",
+          "node apps/ibid-website/tools/static-css/build-service-worker.mjs dist/ibid-website/browser",
+          "node tools/static-css/check-size.mjs apps/ibid-website/tools/static-css/static-css.config.mjs dist/ibid-website"
         ],
         "parallel": false
       }
@@ -112,6 +122,10 @@
             {
               "replace": "apps/ibid-website/src/app/app.routes.server.ts",
               "with": "apps/ibid-website/src/app/app.routes.server.development.ts"
+            },
+            {
+              "replace": "apps/ibid-website/src/app/app.content.providers.ts",
+              "with": "apps/ibid-website/src/app/app.content.providers.development.ts"
             }
           ],
           "styles": ["apps/ibid-website/src/styles.scss", "node_modules/quill/dist/quill.snow.css"]
@@ -154,6 +168,10 @@
             {
               "replace": "apps/ibid-website/src/app/app.routes.server.ts",
               "with": "apps/ibid-website/src/app/app.routes.server.development.ts"
+            },
+            {
+              "replace": "apps/ibid-website/src/app/app.content.providers.ts",
+              "with": "apps/ibid-website/src/app/app.content.providers.development.ts"
             }
           ]
         }
@@ -177,6 +195,13 @@
     },
     "test": {
       "executor": "@angular/build:unit-test",
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/tools/public-bundle/**/*",
+        "{workspaceRoot}/tools/static-css/**/*",
+        "{workspaceRoot}/tools/builder/config-module.mjs"
+      ],
       "options": {
         "tsConfig": "apps/ibid-website/tsconfig.spec.json",
         "buildTarget": "ibid-website:build-app:development,unit-test"

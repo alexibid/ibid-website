@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideQuillConfig } from 'ngx-quill';
 import { AdminFacade } from '../../../../application/facades/admin.facade';
 import { ApiUnreachableError } from '../../../../infrastructure/repositories/api-content.repository';
-import { ADMIN_CONTENT_REPOSITORY } from '../../../../infrastructure/tokens/content-repository.token';
+import { ADMIN_CONTENT_REPOSITORY } from '../../../../infrastructure/tokens/admin-content-repository.token';
 import { AdminForm } from './admin-form';
 import { MOCK_I18N_PAGES } from '../../../../../mocks/i18n.mock';
 import {

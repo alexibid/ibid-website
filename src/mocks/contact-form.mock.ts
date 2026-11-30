@@ -1,9 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { TimeoutError } from 'rxjs';
 import { vi } from 'vitest';
 import type { CmsPage } from '../app/domain/models/cms.interface';
 import { PageType } from '../app/domain/models/page-type.enum';
 import type { AntiSpamTokenPort } from '../app/domain/ports/anti-spam-token.port';
+import { HttpStatusError, RequestTimeoutError } from '../app/infrastructure/http/http-request.errors';
 
 export interface MockAntiSpamPort extends AntiSpamTokenPort {
   init: ReturnType<typeof vi.fn<() => void>>;
@@ -283,13 +283,14 @@ export const CONTACT_HTTP_FIXTURES = {
   },
   createNetworkErrorEvent: () => new ProgressEvent('error'),
   mapperCases: {
-    networkError: new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' }),
-    validationError: new HttpErrorResponse({ status: 400, statusText: 'Bad Request' }),
-    verificationError: new HttpErrorResponse({ status: 403, statusText: 'Forbidden' }),
-    rateLimitError: new HttpErrorResponse({ status: 429, statusText: 'Too Many Requests' }),
-    serverError500: new HttpErrorResponse({ status: 500, statusText: 'Internal Server Error' }),
-    serverError503: new HttpErrorResponse({ status: 503, statusText: 'Service Unavailable' }),
+    networkError: new HttpStatusError(0, '/api/v1/contact'),
+    validationError: new HttpStatusError(400, '/api/v1/contact'),
+    verificationError: new HttpStatusError(403, '/api/v1/contact'),
+    rateLimitError: new HttpStatusError(429, '/api/v1/contact'),
+    serverError500: new HttpStatusError(500, '/api/v1/contact'),
+    serverError503: new HttpStatusError(503, '/api/v1/contact'),
     rxjsTimeoutError: new TimeoutError(),
+    requestTimeoutError: new RequestTimeoutError('/api/v1/contact'),
     namedTimeoutError: Object.assign(new Error('Request timed out'), { name: 'TimeoutError' }),
     genericError: new Error('Unexpected failure'),
     nonErrorValue: 'unexpected-rejection'

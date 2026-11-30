@@ -1,12 +1,9 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ContactFacade } from '../../../application/facades/contact.facade';
 import { StateService } from '../../../application/state/state.service';
 import { PageType } from '../../../domain/models/page-type.enum';
-import { errorInterceptor } from '../../../infrastructure/interceptors/error.interceptor';
 import { BookService } from '../../../infrastructure/services/book.service';
 import { ANTI_SPAM_TOKEN_PORT } from '../../../infrastructure/tokens/contact.tokens';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
@@ -15,6 +12,8 @@ import { CONTACT_HTTP_FIXTURES } from '../../../../mocks/contact-form.mock';
 import { CONTACT_JOURNEY_FIXTURES } from '../../../../mocks/contact-journey.mock';
 import { CONTACT_FORM_FIXTURES, createMockContentReadRepository } from '../../../../mocks/static-html.mock';
 import { Exit } from './exit';
+import { FETCH } from '../../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../../mocks/fetch-stub.mock';
 
 function requireHost(fixture: ComponentFixture<Exit>): HTMLElement {
   const root: unknown = fixture.nativeElement;
@@ -67,15 +66,15 @@ describe('Exit keyboard navigation guard', () => {
   let facade: ContactFacade;
   let bookService: BookService;
   let stateService: StateService;
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
 
   beforeEach(async () => {
+    httpMock = createFetchStub();
     await TestBed.configureTestingModule({
       imports: [Exit],
       providers: [
         provideRouter([]),
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: CONTENT_READ_REPOSITORY, useValue: createMockContentReadRepository() },
         { provide: ANTI_SPAM_TOKEN_PORT, useValue: CONTACT_HTTP_FIXTURES.antiSpam.createMockPort() }
@@ -85,7 +84,6 @@ describe('Exit keyboard navigation guard', () => {
     facade = TestBed.inject(ContactFacade);
     bookService = TestBed.inject(BookService);
     stateService = TestBed.inject(StateService);
-    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Exit);
     Object.defineProperty(requireHost(fixture), 'scrollTo', { value: vi.fn(), configurable: true });
     fixture.componentRef.setInput('lang', CONTACT_FORM_FIXTURES.exitLang);

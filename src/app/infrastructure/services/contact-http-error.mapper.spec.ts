@@ -15,6 +15,7 @@ describe('classifyContactHttpError', () => {
 
     expect(classifyContactHttpError(mapperCases.rxjsTimeoutError, true)).toBe('timeout');
     expect(classifyContactHttpError(mapperCases.namedTimeoutError, true)).toBe('timeout');
+    expect(classifyContactHttpError(mapperCases.requestTimeoutError, true)).toBe('timeout');
     expect(classifyContactHttpError(mapperCases.networkError, true)).toBe('network');
     expect(classifyContactHttpError(mapperCases.validationError, true)).toBe('validation');
     expect(classifyContactHttpError(mapperCases.verificationError, true)).toBe('verification');

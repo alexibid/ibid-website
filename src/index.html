@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
+  <script>['load', 'error'].forEach(function (type) { document.addEventListener(type, function (event) { var image = event.target; if (!(image instanceof HTMLImageElement) || !image.classList.contains('feature-preview__image')) return; var sharpen = function () { image.classList.remove('feature-preview__image--loading'); }; type === 'load' ? image.decode().then(sharpen, sharpen) : sharpen(); }, true); });</script>
 </head>
 <body>
   <website-root></website-root>

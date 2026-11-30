@@ -1,11 +1,8 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ContactFacade } from '../../../application/facades/contact.facade';
 import { CONTACT_I18N } from '../../../domain/constants/contact-i18n';
-import { BYPASS_GLOBAL_ERROR, errorInterceptor } from '../../../infrastructure/interceptors/error.interceptor';
 import { BookService } from '../../../infrastructure/services/book.service';
 import { UiErrorService } from '../../../infrastructure/services/ui-error.service';
 import { ANTI_SPAM_TOKEN_PORT } from '../../../infrastructure/tokens/contact.tokens';
@@ -13,6 +10,8 @@ import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-
 import { CONTACT_HTTP_FIXTURES } from '../../../../mocks/contact-form.mock';
 import { CONTACT_FORM_FIXTURES, createMockContentReadRepository } from '../../../../mocks/static-html.mock';
 import { Exit } from './exit';
+import { FETCH } from '../../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../../mocks/fetch-stub.mock';
 
 function requireHost(fixture: ComponentFixture<Exit>): HTMLElement {
   const root: unknown = fixture.nativeElement;
@@ -54,16 +53,16 @@ describe('Exit submission requests', () => {
   let fixture: ComponentFixture<Exit>;
   let facade: ContactFacade;
   let bookService: BookService;
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
   let uiError: UiErrorService;
 
   beforeEach(async () => {
+    httpMock = createFetchStub();
     await TestBed.configureTestingModule({
       imports: [Exit],
       providers: [
         provideRouter([]),
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: CONTENT_READ_REPOSITORY, useValue: createMockContentReadRepository() },
         { provide: ANTI_SPAM_TOKEN_PORT, useValue: CONTACT_HTTP_FIXTURES.antiSpam.createMockPort() }
@@ -72,7 +71,6 @@ describe('Exit submission requests', () => {
 
     facade = TestBed.inject(ContactFacade);
     bookService = TestBed.inject(BookService);
-    httpMock = TestBed.inject(HttpTestingController);
     uiError = TestBed.inject(UiErrorService);
     fixture = TestBed.createComponent(Exit);
     Object.defineProperty(requireHost(fixture), 'scrollTo', { value: vi.fn(), configurable: true });
@@ -111,7 +109,7 @@ describe('Exit submission requests', () => {
     await CONTACT_HTTP_FIXTURES.flushMicrotasks();
     const req = httpMock.expectOne(CONTACT_HTTP_FIXTURES.contactEndpoint);
     expect(req.request.method).toBe('POST');
-    expect(req.request.context.get(BYPASS_GLOBAL_ERROR)).toBe(true);
+    expect(req.request.headers).toEqual({ 'Content-Type': 'application/json' });
     expect(submitButton.disabled).toBe(true);
     expect(submitButton.getAttribute('aria-busy')).toBe('true');
     expect(submitButton.textContent?.trim()).toBe(CONTACT_I18N.pt.submitting);

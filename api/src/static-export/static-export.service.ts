@@ -6,6 +6,7 @@ import { DRIZZLE_DB, type DatabaseClient } from '../database/database.provider';
 import { media, pages, urls } from '../database/schema';
 import { FILE_SYSTEM, type FileSystemPort } from '../storage/file-system.service';
 import { sanitizePageHtml } from './html-sanitizer.util';
+import { addFeaturePreviews, loadFeaturePreviews } from './feature-preview.util';
 import { loadImageDimensions } from './image-dimensions.util';
 import { enrichPageImages } from './image-figure.util';
 import type {
@@ -43,9 +44,17 @@ export class StaticExportService {
       this.config.mediaDir,
       sanitizedPages.map((page) => page.sanitizedHtml),
     );
+    const featurePreviews = await loadFeaturePreviews(
+      this.fs,
+      this.config.mediaDir,
+      sanitizedPages.map((page) => page.sanitizedHtml),
+    );
     const exportPages = sanitizedPages.map((page) => ({
       ...page,
-      sanitizedHtml: enrichPageImages(page.sanitizedHtml, imageDimensions),
+      sanitizedHtml: addFeaturePreviews(
+        enrichPageImages(page.sanitizedHtml, imageDimensions),
+        featurePreviews,
+      ),
     }));
     const manifest: StaticRoutesManifest = {
       version: 1,

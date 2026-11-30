@@ -1,9 +1,6 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { errorInterceptor } from '../../../infrastructure/interceptors/error.interceptor';
 import {
   ANTI_SPAM_PRODUCTION,
   ANTI_SPAM_TOKEN_PORT,
@@ -21,6 +18,8 @@ import { expectStylesheetRules } from '../../../../mocks/css-rules.mock';
 import { Chapter } from '../chapter/chapter';
 import { Home } from '../home/home';
 import { Exit } from './exit';
+import { FETCH } from '../../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../../mocks/fetch-stub.mock';
 
 const EXIT_STYLESHEET = 'apps/ibid-website/src/app/ui/pages/exit/exit.scss';
 
@@ -31,15 +30,15 @@ function queryRecaptchaScripts(): HTMLScriptElement[] {
 }
 
 describe('Exit lazy anti-spam loading across book routes', () => {
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
 
   beforeEach(async () => {
+    httpMock = createFetchStub();
     await TestBed.configureTestingModule({
       imports: [Home, Chapter, Exit],
       providers: [
         provideRouter([]),
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: CONTENT_READ_REPOSITORY, useValue: createMockContentReadRepository() },
         { provide: RECAPTCHA_SITE_KEY, useValue: ANTI_SPAM_FIXTURES.siteKey },
@@ -47,7 +46,6 @@ describe('Exit lazy anti-spam loading across book routes', () => {
         { provide: ANTI_SPAM_TOKEN_PORT, useFactory: createLazyRecaptchaAntiSpamPort }
       ]
     }).compileComponents();
-    httpMock = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {

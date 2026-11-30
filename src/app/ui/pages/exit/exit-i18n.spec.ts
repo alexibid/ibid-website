@@ -1,12 +1,9 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CONTACT_I18N } from '../../../domain/constants/contact-i18n';
 import type { CmsPage } from '../../../domain/models/cms.interface';
 import { ContactFacade } from '../../../application/facades/contact.facade';
-import { errorInterceptor } from '../../../infrastructure/interceptors/error.interceptor';
 import { ANTI_SPAM_TOKEN_PORT } from '../../../infrastructure/tokens/contact.tokens';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import {
@@ -19,6 +16,8 @@ import {
   createMockContentReadRepository
 } from '../../../../mocks/static-html.mock';
 import { Exit } from './exit';
+import { FETCH } from '../../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../../mocks/fetch-stub.mock';
 
 function requireHost(fixture: ComponentFixture<Exit>): HTMLElement {
   const root = fixture.nativeElement;
@@ -73,7 +72,7 @@ function fillValues(
 describe('Exit localization', () => {
   let fixture: ComponentFixture<Exit>;
   let facade: ContactFacade;
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
   let sectionsGate: ReturnType<typeof createDeferred<void>>;
 
   beforeEach(async () => {
@@ -86,12 +85,13 @@ describe('Exit localization', () => {
       })
     });
 
+    httpMock = createFetchStub();
+
     await TestBed.configureTestingModule({
       imports: [Exit],
       providers: [
         provideRouter([]),
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: CONTENT_READ_REPOSITORY, useValue: mockRepo },
         { provide: ANTI_SPAM_TOKEN_PORT, useValue: CONTACT_HTTP_FIXTURES.antiSpam.createMockPort() }
@@ -99,7 +99,6 @@ describe('Exit localization', () => {
     }).compileComponents();
 
     facade = TestBed.inject(ContactFacade);
-    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Exit);
     Object.defineProperty(requireHost(fixture), 'scrollTo', { value: vi.fn(), configurable: true });
     fixture.componentRef.setInput('lang', CONTACT_I18N_FIXTURES.languages[0]);

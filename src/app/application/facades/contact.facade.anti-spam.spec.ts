@@ -1,18 +1,17 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { errorInterceptor } from '../../infrastructure/interceptors/error.interceptor';
 import { UiErrorService } from '../../infrastructure/services/ui-error.service';
 import { ANTI_SPAM_TOKEN_PORT } from '../../infrastructure/tokens/contact.tokens';
 import { CONTENT_READ_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
 import { ContactFacade } from './contact.facade';
 import { CONTACT_FORM_FIXTURES, createMockContentReadRepository } from '../../../mocks/static-html.mock';
 import { CONTACT_HTTP_FIXTURES } from '../../../mocks/contact-form.mock';
+import { FETCH } from '../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../mocks/fetch-stub.mock';
 
 describe('ContactFacade anti-spam verification', () => {
   let facade: ContactFacade;
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
   let uiError: UiErrorService;
   let mockAntiSpam: ReturnType<typeof CONTACT_HTTP_FIXTURES.antiSpam.createMockPort>;
 
@@ -24,18 +23,17 @@ describe('ContactFacade anti-spam verification', () => {
 
   beforeEach(() => {
     mockAntiSpam = CONTACT_HTTP_FIXTURES.antiSpam.createMockPort(CONTACT_HTTP_FIXTURES.antiSpam.tokens);
+    httpMock = createFetchStub();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         ContactFacade,
         { provide: CONTENT_READ_REPOSITORY, useValue: createMockContentReadRepository() },
         { provide: ANTI_SPAM_TOKEN_PORT, useValue: mockAntiSpam }
       ]
     });
     facade = TestBed.inject(ContactFacade);
-    httpMock = TestBed.inject(HttpTestingController);
     uiError = TestBed.inject(UiErrorService);
   });
 
@@ -71,7 +69,7 @@ describe('ContactFacade anti-spam verification', () => {
       const pending = facade.submit();
       await CONTACT_HTTP_FIXTURES.flushMicrotasks();
       const req = httpMock.expectOne(CONTACT_HTTP_FIXTURES.contactEndpoint);
-      expect(req.request.body.recaptchaToken).toBe(token);
+      expect(req.request.body).toMatchObject({ recaptchaToken: token });
       req.flush(CONTACT_HTTP_FIXTURES.successBody);
       expect(await pending).toBe(true);
     }

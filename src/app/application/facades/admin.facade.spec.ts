@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AdminFacade } from './admin.facade';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { PageType } from '../../domain/models/page-type.enum';
-import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
+import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/admin-content-repository.token';
 import { ApiUnreachableError } from '../../infrastructure/repositories/api-content.repository';
 import {
   ADMIN_ERROR_FIXTURES,

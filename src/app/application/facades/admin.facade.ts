@@ -1,5 +1,5 @@
 import { Injectable, Injector, computed, inject, signal } from '@angular/core';
-import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
+import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/admin-content-repository.token';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { SITE_PUBLISHER } from '../../infrastructure/tokens/site-publisher.token';
 import { CmsPage, CmsPagePayload, CmsUrl } from '../../domain/models/cms.interface';

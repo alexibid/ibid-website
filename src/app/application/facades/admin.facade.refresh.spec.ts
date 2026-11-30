@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AdminFacade } from './admin.facade';
 import { RoutingService } from '../../infrastructure/services/routing.service';
-import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
+import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/admin-content-repository.token';
 import {
   ADMIN_PAGE_FIXTURES,
   createMockAdminRepository

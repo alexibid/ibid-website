@@ -1,11 +1,8 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ContactFacade } from '../../../application/facades/contact.facade';
 import { CONTACT_I18N } from '../../../domain/constants/contact-i18n';
-import { errorInterceptor } from '../../../infrastructure/interceptors/error.interceptor';
 import { ANTI_SPAM_TOKEN_PORT } from '../../../infrastructure/tokens/contact.tokens';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { CONTACT_HTTP_FIXTURES } from '../../../../mocks/contact-form.mock';
@@ -15,6 +12,8 @@ import {
   type ContentReadRepositoryMock
 } from '../../../../mocks/static-html.mock';
 import { Exit } from './exit';
+import { FETCH } from '../../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../../mocks/fetch-stub.mock';
 
 function requireHost(fixture: ComponentFixture<Exit>): HTMLElement {
   const root: unknown = fixture.nativeElement;
@@ -57,17 +56,17 @@ function fillValidForm(root: HTMLElement): void {
 describe('Exit submission feedback and recovery', () => {
   let fixture: ComponentFixture<Exit>;
   let facade: ContactFacade;
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
   let mockRepo: ContentReadRepositoryMock;
 
   beforeEach(async () => {
     mockRepo = createMockContentReadRepository();
+    httpMock = createFetchStub();
     await TestBed.configureTestingModule({
       imports: [Exit],
       providers: [
         provideRouter([]),
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: CONTENT_READ_REPOSITORY, useValue: mockRepo },
         { provide: ANTI_SPAM_TOKEN_PORT, useValue: CONTACT_HTTP_FIXTURES.antiSpam.createMockPort() }
@@ -75,7 +74,6 @@ describe('Exit submission feedback and recovery', () => {
     }).compileComponents();
 
     facade = TestBed.inject(ContactFacade);
-    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Exit);
     Object.defineProperty(requireHost(fixture), 'scrollTo', { value: vi.fn(), configurable: true });
     fixture.componentRef.setInput('lang', CONTACT_FORM_FIXTURES.exitLang);

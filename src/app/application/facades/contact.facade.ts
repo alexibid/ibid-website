@@ -1,9 +1,10 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
 import { DestroyRef, Injectable, PendingTasks, TransferState, computed, inject } from '@angular/core';
-import { Subscription, timeout } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { CONTENT_READ_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
 import { ANTI_SPAM_TOKEN_PORT, CONTACT_ENDPOINT } from '../../infrastructure/tokens/contact.tokens';
-import { BYPASS_GLOBAL_ERROR } from '../../infrastructure/interceptors/error.interceptor';
+import { FETCH } from '../../infrastructure/http/fetch.token';
+import { fetchOk } from '../../infrastructure/http/fetch-ok';
+import { RequestTimeoutError } from '../../infrastructure/http/http-request.errors';
 import { BookService } from '../../infrastructure/services/book.service';
 import { classifyContactHttpError } from '../../infrastructure/services/contact-http-error.mapper';
 import { I18nService } from '../../infrastructure/services/i18n.service';
@@ -13,7 +14,7 @@ import { readTransferredSections, writeTransferredSections } from '../state/page
 import { type ChapterEstimator, StateService } from '../state/state.service';
 import { PageType } from '../../domain/models/page-type.enum';
 import type {
-  ContactApiResponse, ContactFieldErrorCode, ContactFieldName,
+  ContactFieldErrorCode, ContactFieldName,
   ContactSubmissionErrorCode, ContactSubmissionPayload
 } from '../../domain/models/contact.model';
 import { CONTACT_FIELD_ERROR_KEYS, CONTACT_I18N } from '../../domain/constants/contact-i18n';
@@ -42,7 +43,7 @@ interface ActiveContactSubmission {
 export class ContactFacade {
   private readonly store = inject(ContactStore);
   private readonly repo = inject(CONTENT_READ_REPOSITORY);
-  private readonly http = inject(HttpClient);
+  private readonly fetchFn = inject(FETCH);
   private readonly endpoint = inject(CONTACT_ENDPOINT);
   private readonly antiSpam = inject(ANTI_SPAM_TOKEN_PORT);
   private readonly destroyRef = inject(DestroyRef);
@@ -272,29 +273,27 @@ export class ContactFacade {
   }
 
   private sendSubmission(submission: ActiveContactSubmission, payload: ContactSubmissionPayload): void {
-    const requestSubscription = this.http
-      .post<ContactApiResponse>(this.endpoint, payload, {
-        context: new HttpContext().set(BYPASS_GLOBAL_ERROR, true)
-      })
-      .pipe(timeout(CONTACT_SUBMIT_TIMEOUT_MS))
-      .subscribe({
-        next: () => {
-          if (this.clearActiveSubmission(submission)) {
-            this.store.markSucceeded();
-            submission.resolve(true);
-          }
-        },
-        error: (error: unknown) =>
-          this.failSubmission(submission, classifyContactHttpError(error, this.isOnline())),
-        complete: () => {
-          if (this.clearActiveSubmission(submission)) {
-            this.store.cancelSubmitting();
-            submission.resolve(false);
-          }
-        }
-      });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(new RequestTimeoutError(this.endpoint)), CONTACT_SUBMIT_TIMEOUT_MS);
+    const done = this.pendingTasks.add();
+    const settle = (): void => { clearTimeout(timer); done(); };
+    submission.subscription.add(() => controller.abort());
+    void this.postSubmission(payload, controller.signal)
+      .then(
+        () => this.completeSubmission(submission),
+        (error: unknown) => this.failSubmission(submission, classifyContactHttpError(error, this.isOnline()))
+      )
+      .finally(settle);
+  }
 
-    if (this.activeSubmission === submission) submission.subscription.add(requestSubscription);
-    else requestSubscription.unsubscribe();
+  private async postSubmission(payload: ContactSubmissionPayload, signal: AbortSignal): Promise<void> {
+    const headers = { 'Content-Type': 'application/json' };
+    await fetchOk(this.fetchFn, this.endpoint, { method: 'POST', headers, body: JSON.stringify(payload), signal });
+  }
+
+  private completeSubmission(submission: ActiveContactSubmission): void {
+    if (!this.clearActiveSubmission(submission)) return;
+    this.store.markSucceeded();
+    submission.resolve(true);
   }
 }

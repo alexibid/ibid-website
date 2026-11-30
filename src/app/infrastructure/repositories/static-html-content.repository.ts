@@ -1,7 +1,13 @@
-import { isPlatformServer } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Injectable, PLATFORM_ID, TransferState, inject, makeStateKey, type StateKey } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { PlatformLocation, isPlatformServer } from '@angular/common';
+import {
+  Injectable,
+  PLATFORM_ID,
+  PendingTasks,
+  TransferState,
+  inject,
+  makeStateKey,
+  type StateKey
+} from '@angular/core';
 import type { CmsPage, CmsUrl } from '../../domain/models/cms.interface';
 import type { PageType } from '../../domain/models/page-type.enum';
 import {
@@ -13,6 +19,11 @@ import type {
   ContentReadRepository,
   ContentRequestOptions
 } from '../../domain/repositories/content.repository';
+import { FETCH } from '../http/fetch.token';
+import { fetchOk } from '../http/fetch-ok';
+import { HttpStatusError } from '../http/http-request.errors';
+import { uiErrorForStatus } from '../http/http-status-ui-error';
+import { UiErrorService } from '../services/ui-error.service';
 
 const SAFE_PATH_SEGMENT = /^[a-zA-Z0-9._-]+$/;
 const ROUTES_MANIFEST_KEY = makeStateKey<StaticRoutesManifest>('static-routes-manifest');
@@ -23,6 +34,14 @@ const EMPTY_MANIFEST: StaticRoutesManifest = {
   media: []
 };
 const DEFAULT_REQUEST: ContentRequestOptions = { priority: 'auto' };
+
+function readJson(response: Response): Promise<unknown> {
+  return response.json();
+}
+
+function readText(response: Response): Promise<string> {
+  return response.text();
+}
 
 function makeHtmlStateKey(lang: string, pageId: string): StateKey<string> {
   return makeStateKey<string>(`static-page-html:${lang}:${pageId}`);
@@ -46,7 +65,10 @@ function assertSafePathSegment(value: string, label: string): string {
   providedIn: 'root'
 })
 export class StaticHtmlContentRepository implements ContentReadRepository {
-  private readonly http = inject(HttpClient);
+  private readonly fetchFn = inject(FETCH);
+  private readonly platformLocation = inject(PlatformLocation);
+  private readonly pendingTasks = inject(PendingTasks);
+  private readonly uiError = inject(UiErrorService);
   private readonly transferState = inject(TransferState);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -131,7 +153,7 @@ export class StaticHtmlContentRepository implements ContentReadRepository {
 
   private async fetchManifest(): Promise<StaticRoutesManifest> {
     try {
-      const raw: unknown = await firstValueFrom(this.http.get<unknown>('/pages/routes.json'));
+      const raw: unknown = await this.request('/pages/routes.json', DEFAULT_REQUEST, readJson);
       if (!isStaticRoutesManifest(raw)) {
         throw new Error('Invalid static routes manifest');
       }
@@ -175,9 +197,7 @@ export class StaticHtmlContentRepository implements ContentReadRepository {
     options: ContentRequestOptions
   ): Promise<string> {
     try {
-      const html = await firstValueFrom(
-        this.http.get(`/pages/${cacheKey}.html`, { responseType: 'text', priority: options.priority })
-      );
+      const html = await this.request(`/pages/${cacheKey}.html`, options, readText);
       this.htmlCache.set(cacheKey, html);
       if (isPlatformServer(this.platformId)) {
         this.transferState.set(stateKey, html);
@@ -185,6 +205,32 @@ export class StaticHtmlContentRepository implements ContentReadRepository {
       return html;
     } finally {
       this.pendingHtml.delete(cacheKey);
+    }
+  }
+
+  private async request<T>(
+    path: string,
+    options: ContentRequestOptions,
+    read: (response: Response) => Promise<T>
+  ): Promise<T> {
+    const done = this.pendingTasks.add();
+    try {
+      return await read(await fetchOk(this.fetchFn, this.resolveUrl(path), { priority: options.priority }));
+    } catch (error: unknown) {
+      this.reportFailure(error);
+      throw error;
+    } finally {
+      done();
+    }
+  }
+
+  private resolveUrl(path: string): string {
+    return isPlatformServer(this.platformId) ? new URL(path, this.platformLocation.href).href : path;
+  }
+
+  private reportFailure(error: unknown): void {
+    if (error instanceof HttpStatusError) {
+      this.uiError.showError(uiErrorForStatus(error.status));
     }
   }
 }

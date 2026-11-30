@@ -3,7 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes.development';
 import { RoutingService } from './infrastructure/services/routing.service';
-import { ADMIN_CONTENT_REPOSITORY } from './infrastructure/tokens/content-repository.token';
+import { ADMIN_CONTENT_REPOSITORY } from './infrastructure/tokens/admin-content-repository.token';
 import { ADMIN_NAVIGATION_FIXTURES } from '../mocks/app-routes.mock';
 import { createMockAdminRepository } from '../mocks/admin.mock';
 

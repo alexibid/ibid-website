@@ -1,5 +1,3 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -10,6 +8,8 @@ import { CONTACT_HTTP_FIXTURES, CONTACT_LAYOUT_FIXTURES } from '../../../../mock
 import { createMockContentReadRepository } from '../../../../mocks/static-html.mock';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { Exit } from './exit';
+import { FETCH } from '../../../infrastructure/http/fetch.token';
+import { type FetchStub, createFetchStub } from '../../../../mocks/fetch-stub.mock';
 
 function requireHost(fixture: ComponentFixture<Exit>): HTMLElement {
   const root: unknown = fixture.nativeElement;
@@ -48,7 +48,7 @@ describe('Exit layout and pagination parity', () => {
   let fixture: ComponentFixture<Exit>;
   let bookService: BookService;
   let nav: BookNavigationDirective;
-  let httpMock: HttpTestingController;
+  let httpMock: FetchStub;
   let originalInnerWidth: number;
 
   beforeEach(async () => {
@@ -56,12 +56,12 @@ describe('Exit layout and pagination parity', () => {
     const mockRepo = createMockContentReadRepository({
       loadSections: vi.fn(async () => [...CONTACT_LAYOUT_FIXTURES.fullExitSections])
     });
+    httpMock = createFetchStub();
     await TestBed.configureTestingModule({
       imports: [Exit],
       providers: [
         provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
+        { provide: FETCH, useValue: httpMock.fetch },
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: CONTENT_READ_REPOSITORY, useValue: mockRepo },
         { provide: ANTI_SPAM_TOKEN_PORT, useValue: CONTACT_HTTP_FIXTURES.antiSpam.createMockPort() }
@@ -69,7 +69,6 @@ describe('Exit layout and pagination parity', () => {
     }).compileComponents();
 
     bookService = TestBed.inject(BookService);
-    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Exit);
     nav = fixture.debugElement.injector.get(BookNavigationDirective);
     Object.defineProperty(requireHost(fixture), 'scrollTo', { value: vi.fn(), configurable: true });
