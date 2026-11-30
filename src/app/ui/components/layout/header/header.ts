@@ -1,9 +1,17 @@
-import { Component, ChangeDetectionStrategy, ElementRef, computed, signal, viewChild } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LangSelector } from '../lang-selector/lang-selector';
 import { Settings } from '../settings/settings';
 import { BookmarkNav } from '../bookmark-nav/bookmark-nav';
 import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
+import { BookService } from '../../../../infrastructure/services/book.service';
+import { RoutingService } from '../../../../infrastructure/services/routing.service';
+import { PageType } from '../../../../domain/models/page-type.enum';
+import { TranslatePipe } from '../../../pipes/translate.pipe';
+
+interface CurrentChapter {
+  readonly numeral: string;
+  readonly title: string;
+}
 
 type MenuState = 'closed' | 'previewing' | 'pinned';
 
@@ -11,17 +19,27 @@ type MenuState = 'closed' | 'previewing' | 'pinned';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-header',
   standalone: true,
-  imports: [CommonModule, LangSelector, Settings, BookmarkNav, ClickOutsideDirective],
+  imports: [CommonModule, TranslatePipe, Settings, BookmarkNav, ClickOutsideDirective],
   templateUrl: './header.html',
   host: {
     '(document:keydown.escape)': 'dismissMenu()'
   }
 })
 export class Header {
+  private readonly bookService = inject(BookService);
+  private readonly routingService = inject(RoutingService);
   private readonly menuState = signal<MenuState>('closed');
   private readonly menuTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('menuTrigger');
 
   protected readonly isMenuOpen = computed(() => this.menuState() !== 'closed');
+  protected readonly currentChapter = computed(() => this.findChapter(this.bookService.activeChapterSlug()));
+
+  private findChapter(slug: string): CurrentChapter | undefined {
+    this.bookService.routesMetadata();
+    if (!this.routingService.hasPage(slug, PageType.Chapter)) return undefined;
+    const page = this.routingService.getPage(slug);
+    return { numeral: page.metadata?.location ?? '', title: page.title };
+  }
 
   protected toggleMenu(): void {
     this.menuState.update((state) => (state === 'pinned' ? 'closed' : 'pinned'));

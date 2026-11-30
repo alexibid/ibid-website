@@ -6,6 +6,7 @@ import { DRIZZLE_DB, type DatabaseClient } from '../database/database.provider';
 import { media, pages, urls } from '../database/schema';
 import { FILE_SYSTEM, type FileSystemPort } from '../storage/file-system.service';
 import { sanitizePageHtml } from './html-sanitizer.util';
+import { useMobileSnapshotOnDesktop } from './feature-snapshot.util';
 import { exportFeatureVariants, useFeatureVariants } from './feature-variant.util';
 import { loadImageDimensions } from './image-dimensions.util';
 import { enrichPageImages } from './image-figure.util';
@@ -38,7 +39,10 @@ export class StaticExportService {
       this.db.select().from(media),
     ]);
 
-    const preparedPages = pageRows.map((row) => toPreparedPage(row, this.config.staticPagesDir));
+    const preparedPages = pageRows.map((row) => {
+      const page = toPreparedPage(row, this.config.staticPagesDir);
+      return { ...page, sanitizedHtml: useMobileSnapshotOnDesktop(page.sanitizedHtml) };
+    });
     const featureVariants = await exportFeatureVariants(
       this.fs,
       this.config.mediaDir,

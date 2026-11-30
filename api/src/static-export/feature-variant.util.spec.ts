@@ -38,23 +38,19 @@ describe('featureVariantSize', () => {
 });
 
 describe('exportFeatureVariants', () => {
-  it('should write a WebP and an AVIF at the exact 1x size of each feature image', async () => {
+  it('should write a WebP at the exact 1x size of each feature image', async () => {
     const fs = await createMediaFileSystem();
 
     const variants = await exportFeatureVariants(fs, fixtures.mediaDir, [fixtures.featurePairHtml]);
-    const [desktopWebp, desktopAvif, mobileWebp, mobileAvif] = await Promise.all(
+    const [desktopWebp, mobileWebp] = await Promise.all(
       fixtures.variantFiles.map((file) => metadataOf(fs.getFile(file))),
     );
 
-    expect(variants.get(fixtures.desktopSource)).toBe(fixtures.desktopVariant);
-    expect(variants.get(fixtures.mobileSource)).toBe(fixtures.mobileVariant);
-    expect([desktopWebp.format, desktopAvif.format]).toEqual(['webp', 'heif']);
-    [desktopWebp, desktopAvif].forEach((variant) =>
-      expect([variant.width, variant.height]).toEqual([720, 1102]),
-    );
-    [mobileWebp, mobileAvif].forEach((variant) =>
-      expect([variant.width, variant.height]).toEqual([372, 726]),
-    );
+    expect(variants.get(`desktop ${fixtures.desktopSource}`)).toBe(fixtures.desktopVariant);
+    expect(variants.get(`mobile ${fixtures.mobileSource}`)).toBe(fixtures.mobileVariant);
+    expect([desktopWebp.format, mobileWebp.format]).toEqual(['webp', 'webp']);
+    expect([desktopWebp.width, desktopWebp.height]).toEqual([720, 1102]);
+    expect([mobileWebp.width, mobileWebp.height]).toEqual([377, 736]);
   });
 
   it('should keep a small original at its own size instead of upscaling it', async () => {
@@ -62,7 +58,7 @@ describe('exportFeatureVariants', () => {
 
     const variants = await exportFeatureVariants(fs, fixtures.mediaDir, [fixtures.smallFeatureHtml]);
 
-    expect(variants.get(fixtures.smallSource)).toBe(fixtures.smallVariant);
+    expect(variants.get(`desktop ${fixtures.smallSource}`)).toBe(fixtures.smallVariant);
   });
 
   it('should reuse variants that already exist without encoding them again', async () => {
@@ -71,7 +67,7 @@ describe('exportFeatureVariants', () => {
 
     const variants = await exportFeatureVariants(fs, fixtures.mediaDir, [fixtures.featurePairHtml]);
 
-    expect(variants.get(fixtures.desktopSource)).toBe(fixtures.desktopVariant);
+    expect(variants.get(`desktop ${fixtures.desktopSource}`)).toBe(fixtures.desktopVariant);
     expect(fs.getAtomicWrites()).toEqual([]);
     fixtures.variantFiles.forEach((file) =>
       expect(fs.getFile(file)).toBe(fixtures.existingVariantContent),
@@ -92,7 +88,7 @@ describe('exportFeatureVariants', () => {
 
 describe('useFeatureVariants', () => {
   it('should point each exported feature image at its variant and leave the others untouched', () => {
-    const variants = new Map([[fixtures.desktopSource, fixtures.desktopVariant]]);
+    const variants = new Map([[`desktop ${fixtures.desktopSource}`, fixtures.desktopVariant]]);
 
     const html = useFeatureVariants(fixtures.featurePairHtml, variants);
 

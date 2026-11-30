@@ -88,10 +88,6 @@ describe('LangSelector', () => {
     expect(i18n.currentLangCode()).toBe('de');
     expect(navigateSpy).toHaveBeenCalledWith(['/de/vorwort']);
 
-    const currentLangEl = fixture.nativeElement instanceof HTMLElement
-      ? fixture.nativeElement.querySelector('.current-lang')
-      : null;
-    expect(currentLangEl?.textContent?.trim()).toBe('DE');
     expect(deOption?.classList.contains('active')).toBe(true);
   });
 

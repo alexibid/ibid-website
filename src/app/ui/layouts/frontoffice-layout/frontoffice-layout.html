@@ -1,6 +1,6 @@
 <website-header></website-header>
 
-<main class="book-pages" #contentVolume>
+<main class="book-pages" [class.book-pages--turn-covered]="bookService.isContentCovered()" #contentVolume>
   <router-outlet></router-outlet>
 </main>
 

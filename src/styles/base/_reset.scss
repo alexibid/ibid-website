@@ -9,6 +9,10 @@ body {
   font-size: 16px;
 }
 
+html {
+  background-color: var(--desk-bottom-edge);
+}
+
 .sr-only,
 .hidden {
   position: absolute;

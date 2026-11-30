@@ -15,17 +15,17 @@
   break-inside: avoid-column;
   break-after: avoid-column;
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: calc(1 * var(--text-unit));
 }
 
 .page-number,
 .page-subheader {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: calc(0.75 * var(--text-unit));
   text-transform: uppercase;
   letter-spacing: 0.15em;
   opacity: 0.5;
-  margin-bottom: 2rem;
+  margin-bottom: calc(2 * var(--text-unit));
   font-weight: 500;
   display: block;
 }
@@ -46,7 +46,7 @@
 
 .page-title {
   font-family: var(--font-title);
-  font-size: 2.25rem;
+  font-size: calc(2.25 * var(--text-unit));
   margin-bottom: 0;
   font-weight: 400;
   line-height: var(--book-line-height);
@@ -87,13 +87,13 @@
   }
 
   h2 {
-    font-size: 1.75rem;
-    margin: 1.5rem 0 1rem;
+    font-size: calc(1.75 * var(--text-unit));
+    margin: calc(1.5 * var(--text-unit)) 0 calc(1 * var(--text-unit));
   }
 
   h3 {
-    font-size: 1.25rem;
-    margin: 1rem 0 0.5rem;
+    font-size: calc(1.25 * var(--text-unit));
+    margin: calc(1 * var(--text-unit)) 0 calc(0.5 * var(--text-unit));
   }
 
   h2:has(+ p > em:only-child),
@@ -111,9 +111,9 @@
   p {
     display: block;
     width: 100%;
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 calc(0.5 * var(--text-unit)) 0;
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: calc(1 * var(--text-unit));
     line-height: var(--book-line-height);
     color: var(--color-text);
     text-align: left;
@@ -129,14 +129,14 @@
   ol {
     list-style: none;
     padding: 0;
-    margin: 0 0 0.75rem 0;
+    margin: 0 0 calc(0.75 * var(--text-unit)) 0;
   }
 
   li {
     display: block;
-    margin-bottom: 0.75rem;
+    margin-bottom: calc(0.75 * var(--text-unit));
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: calc(1 * var(--text-unit));
     line-height: var(--book-line-height);
     color: var(--color-text);
   }
@@ -160,7 +160,7 @@
     display: block;
     width: 100%;
     border-bottom: 1px dotted rgba(0, 0, 0, 0.15);
-    padding-bottom: 0.25rem;
+    padding-bottom: calc(0.25 * var(--text-unit));
 
     &:hover {
       text-decoration: none;
@@ -194,7 +194,15 @@
     object-fit: contain;
     border-radius: 2px;
     break-inside: avoid-column;
-    margin-bottom: 1rem;
+    margin-bottom: calc(1 * var(--text-unit));
+
+    @media (max-width: 767.98px) {
+      width: calc(100% + 40px + var(--book-padding-w-mobile));
+      max-width: none;
+      max-height: none;
+      margin-left: -40px;
+      border-radius: 0;
+    }
   }
 
   .img-landscape-a {
@@ -210,7 +218,7 @@
     break-after: column;
     display: block;
     object-fit: cover;
-    object-position: center;
+    object-position: top;
     border-radius: 0;
     box-sizing: border-box;
     margin: calc(0px - var(--book-padding-h-mobile)) calc(0px - var(--book-padding-w-mobile))

@@ -5,15 +5,22 @@ import { readWebpDimensions, type ImageDimensions } from './image-dimensions.uti
 
 export type FeatureVariantsBySource = ReadonlyMap<string, string>;
 
+type FormFactor = 'desktop' | 'mobile';
+
+interface FeatureImageRequest {
+  readonly source: string;
+  readonly formFactor: FormFactor;
+}
+
 interface QualityLadder {
   readonly start: number;
   readonly floor: number;
 }
 
-interface FeatureVariantTarget extends ImageDimensions {
+interface FeatureVariantTarget {
+  readonly width: number;
   readonly webp: QualityLadder;
   readonly webpBudgetBytes: number;
-  readonly avif: QualityLadder;
 }
 
 interface FeatureVariantPlan {
@@ -22,28 +29,19 @@ interface FeatureVariantPlan {
   readonly target: FeatureVariantTarget;
 }
 
-interface FeatureVariantFiles {
-  readonly webpPath: string;
-  readonly avifPath: string;
-}
-
 type Encoder = (quality: number) => Promise<Buffer>;
 
-export const FEATURE_VARIANT_TARGETS: Readonly<Record<'desktop' | 'mobile', FeatureVariantTarget>> =
+export const FEATURE_VARIANT_TARGETS: Readonly<Record<FormFactor, FeatureVariantTarget>> =
   {
     desktop: {
       width: 720,
-      height: 1102,
       webp: { start: 75, floor: 75 },
       webpBudgetBytes: Number.POSITIVE_INFINITY,
-      avif: { start: 55, floor: 40 },
     },
     mobile: {
-      width: 372,
-      height: 726,
+      width: 377,
       webp: { start: 70, floor: 60 },
       webpBudgetBytes: 16 * 1024,
-      avif: { start: 50, floor: 40 },
     },
   };
 
@@ -59,55 +57,43 @@ export async function exportFeatureVariants(
   mediaDir: string,
   htmlPages: readonly string[],
 ): Promise<FeatureVariantsBySource> {
-  const targetsBySource = new Map(
-    htmlPages.flatMap(featureImageTags).map((tag): [string, FeatureVariantTarget] => [
-      sourceOf(tag),
-      targetOf(tag),
-    ]),
+  const requests = new Map(
+    htmlPages.flatMap(featureImageTags).map((tag) => [keyOf(tag), requestOf(tag)] as const),
   );
   const entries = await Promise.all(
-    [...targetsBySource].map(([source, target]) =>
-      exportSourceVariants(fs, mediaDir, { source, target }),
-    ),
+    [...requests].map(async ([key, request]): Promise<[string, string][]> => {
+      const variant = await exportSourceVariant(fs, mediaDir, request);
+      return variant === undefined ? [] : [[key, variant]];
+    }),
   );
   return new Map(entries.flat());
 }
 
 export function useFeatureVariants(html: string, variants: FeatureVariantsBySource): string {
   return html.replace(FEATURE_IMAGE_TAG, (tag) => {
-    const source = sourceOf(tag);
-    const variant = variants.get(source);
-    return variant === undefined ? tag : tag.replace(`src="${source}"`, `src="${variant}"`);
+    const variant = variants.get(keyOf(tag));
+    return variant === undefined ? tag : tag.replace(`src="${sourceOf(tag)}"`, `src="${variant}"`);
   });
 }
 
 export function featureVariantSize(
   original: ImageDimensions,
-  target: ImageDimensions,
+  target: Pick<ImageDimensions, 'width'>,
 ): ImageDimensions {
-  const coverScale = Math.max(target.width / original.width, target.height / original.height);
-  const scale = Math.min(1, coverScale);
+  const scale = Math.min(1, target.width / original.width);
   return {
     width: Math.round(original.width * scale),
     height: Math.round(original.height * scale),
   };
 }
 
-export async function encodeFeatureVariant(
-  plan: FeatureVariantPlan,
-): Promise<{ readonly webp: Buffer; readonly avif: Buffer }> {
+export async function encodeFeatureVariant(plan: FeatureVariantPlan): Promise<Buffer> {
   const resized = (): Sharp => sharp(plan.original).resize(plan.size.width, plan.size.height);
-  const webp = await encodeWithin(
+  return encodeWithin(
     (quality) => resized().webp({ quality, effort: ENCODER_EFFORT }).toBuffer(),
     plan.target.webp,
     plan.target.webpBudgetBytes,
   );
-  const avif = await encodeWithin(
-    (quality) => resized().avif({ quality, effort: ENCODER_EFFORT }).toBuffer(),
-    plan.target.avif,
-    webp.length,
-  );
-  return { webp, avif };
 }
 
 async function encodeWithin(
@@ -122,39 +108,33 @@ async function encodeWithin(
     : encodeWithin(encode, { ...ladder, start: nextQuality }, limitBytes);
 }
 
-async function exportSourceVariants(
+async function exportSourceVariant(
   fs: FileSystemPort,
   mediaDir: string,
-  image: { readonly source: string; readonly target: FeatureVariantTarget },
-): Promise<[string, string][]> {
-  const fileName = LOCAL_WEBP_SOURCE.exec(image.source)?.[1];
+  request: FeatureImageRequest,
+): Promise<string | undefined> {
+  const fileName = LOCAL_WEBP_SOURCE.exec(request.source)?.[1];
   const filePath = join(mediaDir, fileName ?? '');
   if (fileName === undefined || !(await fs.exists(filePath))) {
-    return [];
+    return undefined;
   }
   const original = await fs.readBuffer(filePath);
-  const size = featureVariantSize(readWebpDimensions(original), image.target);
+  const target = FEATURE_VARIANT_TARGETS[request.formFactor];
+  const size = featureVariantSize(readWebpDimensions(original), target);
   const variantName = `${fileName.slice(0, -WEBP_EXTENSION.length)}-${size.width}x${size.height}`;
-  const files = {
-    webpPath: join(mediaDir, `${variantName}.webp`),
-    avifPath: join(mediaDir, `${variantName}.avif`),
-  };
-  await ensureVariantFiles(fs, files, { original, size, target: image.target });
-  return [[image.source, `/images/${variantName}.webp`]];
+  await ensureVariantFile(fs, join(mediaDir, `${variantName}.webp`), { original, size, target });
+  return `/images/${variantName}.webp`;
 }
 
-async function ensureVariantFiles(
+async function ensureVariantFile(
   fs: FileSystemPort,
-  files: FeatureVariantFiles,
+  filePath: string,
   plan: FeatureVariantPlan,
 ): Promise<void> {
-  const existing = await Promise.all([fs.exists(files.webpPath), fs.exists(files.avifPath)]);
-  if (existing.every(Boolean)) {
+  if (await fs.exists(filePath)) {
     return;
   }
-  const encoded = await encodeFeatureVariant(plan);
-  await fs.writeFileAtomic(files.webpPath, encoded.webp);
-  await fs.writeFileAtomic(files.avifPath, encoded.avif);
+  await fs.writeFileAtomic(filePath, await encodeFeatureVariant(plan));
 }
 
 function featureImageTags(html: string): string[] {
@@ -165,8 +145,12 @@ function sourceOf(tag: string): string {
   return SOURCE_ATTRIBUTE.exec(tag)?.[1] ?? '';
 }
 
-function targetOf(tag: string): FeatureVariantTarget {
-  return /\bimg-feature--desktop\b/.test(tag)
-    ? FEATURE_VARIANT_TARGETS.desktop
-    : FEATURE_VARIANT_TARGETS.mobile;
+function requestOf(tag: string): FeatureImageRequest {
+  const formFactor = /\bimg-feature--desktop\b/.test(tag) ? 'desktop' : 'mobile';
+  return { source: sourceOf(tag), formFactor };
+}
+
+function keyOf(tag: string): string {
+  const { source, formFactor } = requestOf(tag);
+  return `${formFactor} ${source}`;
 }

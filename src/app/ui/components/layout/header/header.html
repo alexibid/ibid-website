@@ -36,8 +36,16 @@
       ></website-bookmark-nav>
     </div>
 
+    @if (currentChapter(); as chapter) {
+      <p class="header-chapter">
+        @if (chapter.numeral) {
+          {{ 'chapter' | translate }} {{ chapter.numeral }} ·
+        }
+        {{ chapter.title }}
+      </p>
+    }
+
     <div class="header-actions">
-      <website-lang-selector></website-lang-selector>
       <website-settings></website-settings>
     </div>
   </div>

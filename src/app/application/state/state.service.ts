@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Router, ActivatedRoute, NavigationEnd, type NavigationExtras } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import {
-  BookService, type EstimateOptions, buildPaginationViewportKey, readStoredPageCounts, writeStoredPageCounts
+  BookService, turnCoverDelayMs, type EstimateOptions, buildPaginationViewportKey, readStoredPageCounts, writeStoredPageCounts
 } from '../../infrastructure/services/book.service';
 import { I18nService } from '../../infrastructure/services/i18n.service';
 import { RoutingService } from '../../infrastructure/services/routing.service';
@@ -222,7 +222,7 @@ export class StateService implements OnDestroy {
       this.navigationTimer = undefined;
       const navPromise = extras ? this.router?.navigate([targetUrl], extras) : this.router?.navigate([targetUrl]);
       void Promise.resolve(navPromise).catch(() => false).finally(() => this.isTransitioning.set(false));
-    }, 450);
+    }, this.isDesktop() ? 450 : turnCoverDelayMs(direction));
   }
 
   public syncAllChapterPageCounts(host: HTMLElement, deps: BookPaginationDeps, estimate: ChapterEstimator): Promise<void> {

@@ -3,6 +3,9 @@
 :root {
   --color-bg: #f4f0e6;
   --desk-bg: #f4f0e6;
+  --text-scale: 1;
+  --text-unit: calc(1rem * var(--text-scale));
+  --desk-bottom-edge: #c5c2ba;
   --color-text: #2f302b;
   --color-grey-700: #525049;
   --color-spine: rgba(0, 0, 0, 0.05);

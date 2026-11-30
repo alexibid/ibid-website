@@ -20,7 +20,8 @@ const {
   desktopViewportWidth,
   desktopScrollWidth,
   navigationDelayMs,
-  scrollLockMs
+  scrollLockMs,
+  mobileTurnMs
 } = BOOK_NAVIGATION_FIXTURES;
 const lastSpreadScroll = BOOK_NAVIGATION_FIXTURES.scrollWidth - viewportWidth;
 
@@ -86,15 +87,19 @@ describe('BookNavigationDirective', () => {
   }
 
   function swipeOver(target: Node): void {
-    const { touchStartY, touchEndY } = BOOK_NAVIGATION_SCENARIOS.textAreaGestures;
-    const touchAt = (type: string, clientY: number): TouchEvent => {
+    const { touchStartX, touchEndX } = BOOK_NAVIGATION_SCENARIOS.textAreaGestures;
+    const touchAt = (type: string, clientX: number): TouchEvent => {
       const event = new TouchEvent(type);
-      Object.defineProperty(event, 'touches', { value: [{ clientY }] });
+      Object.defineProperty(event, 'touches', { value: [{ clientX, clientY: 0 }] });
       target.dispatchEvent(event);
       return event;
     };
-    directive.onTouchStart(touchAt('touchstart', touchStartY));
-    directive.onTouchMove(touchAt('touchmove', touchEndY));
+    directive.onTouchStart(touchAt('touchstart', touchStartX));
+    directive.onTouchMove(touchAt('touchmove', touchEndX));
+  }
+
+  async function mobileTurnSettles(): Promise<void> {
+    await vi.advanceTimersByTimeAsync(mobileTurnMs);
   }
 
   function resetDirective(): void {
@@ -112,14 +117,28 @@ describe('BookNavigationDirective', () => {
     TestBed.resetTestingModule();
   });
 
-  it('should scroll one spread and update the current page when next is clicked within the chapter', () => {
+  it('should scroll one spread and update the current page when next is clicked within the chapter', async () => {
     createDirective('/preface', 0);
 
     bookService.navigationRequest.next(1);
+    await mobileTurnSettles();
 
     expect(harness.host.scrollLeft).toBe(viewportWidth);
     expect(bookService.currentChapterPage()).toBe(2);
     expect(harness.router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should keep the current page on a phone until the backward leaf has covered it', async () => {
+    createDirective('/preface', viewportWidth);
+
+    bookService.navigationRequest.next(-1);
+    await vi.advanceTimersByTimeAsync(navigationDelayMs);
+    expect(harness.host.scrollLeft).toBe(viewportWidth);
+    expect(bookService.isContentCovered()).toBe(false);
+
+    await mobileTurnSettles();
+    expect(harness.host.scrollLeft).toBe(0);
+    expect(bookService.isContentCovered()).toBe(false);
   });
 
   it('should show the next two pages on desktop when next is clicked and go back on previous in desktop and mobile', async () => {
@@ -138,6 +157,7 @@ describe('BookNavigationDirective', () => {
     createDirective('/preface', viewportWidth);
 
     bookService.navigationRequest.next(-1);
+    await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(0);
     expect(bookService.currentChapterPage()).toBe(1);
   });
@@ -222,11 +242,13 @@ describe('BookNavigationDirective', () => {
 
     harness.host.scrollLeft = lastSpreadScroll;
     bookService.navigationRequest.next(-1);
+    await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(viewportWidth);
     expect(bookService.currentChapterPage()).toBe(2);
 
     await vi.advanceTimersByTimeAsync(scrollLockMs);
     bookService.navigationRequest.next(-1);
+    await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(0);
     expect(bookService.currentChapterPage()).toBe(1);
   });
@@ -238,6 +260,7 @@ describe('BookNavigationDirective', () => {
 
       bookService.navigationRequest.next(1);
       bookService.navigationRequest.next(1);
+      await mobileTurnSettles();
       expect(harness.host.scrollLeft).toBe(lastSpreadScroll);
       expect(bookService.currentChapterPage()).toBe(3);
       await vi.advanceTimersByTimeAsync(scrollLockMs);
@@ -279,17 +302,21 @@ describe('BookNavigationDirective', () => {
     expect(harness.router.navigate).not.toHaveBeenCalled();
 
     wheelOver(fitting);
+    await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(viewportWidth);
     await vi.advanceTimersByTimeAsync(scrollLockMs);
     swipeOver(fitting);
+    await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(lastSpreadScroll);
 
     await vi.advanceTimersByTimeAsync(scrollLockMs);
     harness.host.scrollLeft = 0;
     wheelOver(paragraph);
+    await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(viewportWidth);
     await vi.advanceTimersByTimeAsync(scrollLockMs);
     swipeOver(paragraph);
+    await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(lastSpreadScroll);
   });
 });

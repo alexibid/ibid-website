@@ -27,7 +27,7 @@ import { CommonModule } from '@angular/common';
 export class FrontofficeLayout {
   public globalState = inject(StateService);
   private readonly coverMotion = inject(CoverMotionState);
-  private readonly bookService = inject(BookService);
+  protected readonly bookService = inject(BookService);
   private readonly stylesheets = inject(PageStylesheetService);
 
   protected readonly isCoverClosed = computed(

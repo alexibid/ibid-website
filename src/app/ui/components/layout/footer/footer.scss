@@ -2,7 +2,7 @@
 
 .book-footer {
   position: fixed;
-  top: calc(50vh + var(--book-height-mobile) / 2);
+  top: calc(50dvh + var(--book-height-mobile) / 2);
   bottom: 0;
   left: 0;
   width: 100%;
@@ -14,7 +14,7 @@
   padding-top: 4px;
 
   @media (min-width: 768px) {
-    top: calc(50vh + var(--book-height-desktop) / 2);
+    top: calc(50dvh + var(--book-height-desktop) / 2);
     padding-top: 8px;
   }
 
@@ -40,6 +40,11 @@
       justify-content: space-between;
       padding: 0 40px;
     }
+  }
+
+  .page-num--on-image {
+    color: #fff;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.75);
   }
 
   .footer-content {

@@ -3,7 +3,7 @@
 .book-header {
   position: fixed;
   top: 0;
-  bottom: calc(50vh + var(--book-height-mobile) / 2);
+  bottom: calc(50dvh + var(--book-height-mobile) / 2);
   left: 0;
   width: 100%;
   z-index: 100;
@@ -13,7 +13,7 @@
   padding-bottom: 4px;
 
   @media (min-width: 768px) {
-    bottom: calc(50vh + var(--book-height-desktop) / 2);
+    bottom: calc(50dvh + var(--book-height-desktop) / 2);
   }
 
   .header-content {
@@ -22,13 +22,36 @@
     pointer-events: none;
     display: flex;
     justify-content: space-between;
+    align-items: last baseline;
+    align-self: flex-end;
 
     @media (min-width: 768px) {
       width: var(--book-width-desktop);
     }
   }
 
+  .header-chapter {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    font-family: var(--font-title);
+    font-size: 0.65rem;
+    line-height: 1.8;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-grey-700);
+
+    @media (min-width: 768px) {
+      font-size: 0.75rem;
+    }
+  }
+
   .header-actions {
+    align-self: flex-end;
     display: flex;
     align-items: flex-end;
     gap: 15px;

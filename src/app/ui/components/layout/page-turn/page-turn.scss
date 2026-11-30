@@ -4,7 +4,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   width: var(--book-width-mobile);
-  aspect-ratio: var(--book-ratio-mobile);
+  height: var(--book-height-mobile);
   z-index: 9999;
   pointer-events: none;
   perspective: 2000px;
@@ -12,6 +12,7 @@
 
   @media (min-width: 768px) {
     width: var(--book-width-desktop);
+    height: auto;
     aspect-ratio: var(--book-ratio-desktop);
   }
 }
@@ -24,6 +25,10 @@
   transform-style: preserve-3d;
   transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.1s;
   opacity: 0;
+
+  @media (max-width: 767.98px) {
+    transition-duration: 0.5s, 0.1s;
+  }
 
   @media (min-width: 768px) {
     width: 50%;
@@ -40,6 +45,10 @@
       
       &.do-flip {
         transform: rotateY(0deg);
+      }
+
+      &:not(.is-active) {
+        transition: none;
       }
     }
   }

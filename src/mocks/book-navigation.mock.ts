@@ -22,6 +22,7 @@ export const BOOK_NAVIGATION_FIXTURES = {
   desktopHomeScrollWidth: 1600,
   navigationDelayMs: 450,
   scrollLockMs: 500,
+  mobileTurnMs: 950,
   anchorId: 'section-anchor',
   anchorOffsetLeft: 800,
   anchorDelayMs: 100,
@@ -156,7 +157,7 @@ export const BOOK_NAVIGATION_SCENARIOS = {
     { label: 'first chapter first page to cover keeping cover open', url: '/preface', expectedTarget: '/', expectedCoverOpen: true }
   ],
   textAreaGestures: {
-    wheelDeltaY: 40, touchStartY: 300, touchEndY: 200, visibleHeight: 100,
+    wheelDeltaY: 40, touchStartX: 300, touchEndX: 200, visibleHeight: 100,
     overflowingScrollHeight: 400, fittingScrollHeight: 100, typedText: 'Typed message'
   },
   turnForwardState: TURN_FORWARD_NAVIGATION_STATE,

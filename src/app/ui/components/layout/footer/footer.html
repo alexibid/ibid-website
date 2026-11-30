@@ -1,10 +1,10 @@
 <footer class="book-footer">
   @if (globalState.currentState().page > 0) {
   <div class="pagination-footer">
-    <span class="page-num page-left" [style.visibility]="pageTurn().leftPageNum() > 0 ? 'visible' : 'hidden'">
+    <span class="page-num page-left" [class.page-num--on-image]="bookService.featureSides().left" [style.visibility]="pageTurn().leftPageNum() > 0 ? 'visible' : 'hidden'">
       {{ pageTurn().leftPageNum() }}
     </span>
-    <span class="page-num page-right footer-desktop-only"
+    <span class="page-num page-right footer-desktop-only" [class.page-num--on-image]="bookService.featureSides().right"
       [style.visibility]="pageTurn().rightPageNum() > 0 ? 'visible' : 'hidden'">
       {{ pageTurn().rightPageNum() }}
     </span>

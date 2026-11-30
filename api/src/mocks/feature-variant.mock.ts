@@ -40,13 +40,11 @@ export const FEATURE_VARIANT_FIXTURES = {
   smallFeatureHtml: SMALL_FEATURE_HTML,
   unexportableFeaturesHtml: UNEXPORTABLE_FEATURES_HTML,
   desktopVariant: '/images/cover-feature-720x1102.webp',
-  mobileVariant: '/images/cover-feature-mobile-372x726.webp',
+  mobileVariant: '/images/cover-feature-mobile-377x736.webp',
   smallVariant: '/images/small-feature-300x460.webp',
   variantFiles: [
     `${MEDIA_DIR}/cover-feature-720x1102.webp`,
-    `${MEDIA_DIR}/cover-feature-720x1102.avif`,
-    `${MEDIA_DIR}/cover-feature-mobile-372x726.webp`,
-    `${MEDIA_DIR}/cover-feature-mobile-372x726.avif`,
+    `${MEDIA_DIR}/cover-feature-mobile-377x736.webp`,
   ],
   existingVariantContent: Buffer.from('existing variant'),
 } as const;

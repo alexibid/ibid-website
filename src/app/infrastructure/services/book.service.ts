@@ -138,18 +138,24 @@ export function writeStoredPageCounts(cacheKey: string, counts: ReadonlyMap<stri
   } catch {}
 }
 
+function readTextScale(): number {
+  return parseFloat(document.documentElement.style.getPropertyValue('--text-scale')) || 1;
+}
+
 export function buildPaginationViewportKey(
   host: HTMLElement,
   context: { readonly isDesktop: boolean; readonly signature: string }
 ): string {
   const fontState = document.fonts?.status === 'loaded' ? 'f1' : 'f0';
-  return `${host.clientWidth}x${host.clientHeight}:${context.isDesktop}:${fontState}:${context.signature}`;
+  const scale = readTextScale();
+  const textState = scale === 1 ? fontState : `${fontState}x${scale}`;
+  return `${host.clientWidth}x${host.clientHeight}:${context.isDesktop}:${textState}:${context.signature}`;
 }
 
 export function readLayoutMetrics(host: HTMLElement, options: EstimateOptions): LayoutMetrics {
   const { isDesktop } = options;
   const styles = getComputedStyle(host);
-  const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const rootFontSize = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) * readTextScale();
   const parsePixels = (rawValue: string, fallback: number): number => parseFloat(rawValue) || fallback;
   const [paddingLeft, paddingRight] = [parsePixels(styles.paddingLeft, isDesktop ? 60 : 40), parsePixels(styles.paddingRight, isDesktop ? 60 : 30)];
   const columnHeight = Math.max(1, host.clientHeight - parsePixels(styles.paddingTop, isDesktop ? 50 : 20) - parsePixels(styles.paddingBottom, isDesktop ? 50 : 20));
@@ -169,6 +175,40 @@ export function readLayoutMetrics(host: HTMLElement, options: EstimateOptions): 
   };
 }
 
+export interface FeatureSides {
+  readonly left: boolean;
+  readonly right: boolean;
+}
+
+export function readFeatureSides(host: HTMLElement): FeatureSides {
+  const page = host.getBoundingClientRect?.();
+  const pictures = page ? [...host.querySelectorAll('.img-feature')] : [];
+  const offsets = pictures
+    .map((picture) => picture.getBoundingClientRect())
+    .filter((box) => page && box.width > 0 && box.left >= page.left - 1 && box.left < page.right - 1)
+    .map((box) => box.left - (page?.left ?? 0));
+  const middle = (page?.width ?? 0) / 2;
+  return { left: offsets.some((offset) => offset < middle - 1), right: offsets.some((offset) => offset >= middle - 1) };
+}
+
+const DESKTOP_TURN_MS = 900;
+const PHONE_TURN_MS = 580;
+const PHONE_MIDDLE_OF_TURN_MS = 290;
+const LEAF_FADED_IN_MS = 120;
+const LEAF_LANDED_MS = 540;
+const FIRST_DESKTOP_WIDTH = 768;
+
+// On a phone a forward leaf covers the page as the turn starts; a backward one only as it lands.
+export function turnCoverDelayMs(direction: number): number {
+  return direction === 1 ? LEAF_FADED_IN_MS : LEAF_LANDED_MS;
+}
+
+function turnTimingOf(direction: number): { readonly endMs: number; readonly revealMs: number } {
+  const isPhone = typeof window !== 'undefined' && window.innerWidth < FIRST_DESKTOP_WIDTH;
+  if (!isPhone) return { endMs: DESKTOP_TURN_MS, revealMs: DESKTOP_TURN_MS };
+  return { endMs: PHONE_TURN_MS, revealMs: direction === 1 ? PHONE_MIDDLE_OF_TURN_MS : PHONE_TURN_MS };
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -176,6 +216,8 @@ export class BookService {
   private readonly chapterPageCounts = new Map<string, number>();
   private readonly routeTypes = new Map<string, PageType>();
   private flipTimer: ReturnType<typeof setTimeout> | undefined;
+  private coverTimer: ReturnType<typeof setTimeout> | undefined;
+  private revealTimer: ReturnType<typeof setTimeout> | undefined;
 
   public readonly pageCountsUpdated = signal<number>(0);
   public readonly activeChapterSlug = signal<string>('');
@@ -183,6 +225,8 @@ export class BookService {
   public readonly currentChapterPage = signal<number>(1);
   public readonly isFlipping = signal<boolean>(false);
   public readonly flipDirection = signal<number>(1);
+  public readonly isContentCovered = signal<boolean>(false);
+  public readonly featureSides = signal<FeatureSides>({ left: false, right: false });
   public readonly dynamicRouteOrder = signal<string[]>([]);
   public readonly routesMetadata = signal<{ slug: string; title: string; type: PageType }[]>([]);
   public readonly indexRevealRequested = signal<boolean>(false);
@@ -196,10 +240,16 @@ export class BookService {
     clearTimeout(this.flipTimer);
     this.flipDirection.set(direction);
     this.isFlipping.set(true);
+    clearTimeout(this.coverTimer);
+    this.isContentCovered.set(false);
+    this.coverTimer = setTimeout(() => this.isContentCovered.set(true), turnCoverDelayMs(direction));
+    const { endMs, revealMs } = turnTimingOf(direction);
+    clearTimeout(this.revealTimer);
+    this.revealTimer = setTimeout(() => this.isContentCovered.set(false), revealMs);
     this.flipTimer = setTimeout(() => {
       this.flipTimer = undefined;
       this.isFlipping.set(false);
-    }, 900);
+    }, endMs);
   }
 
   setRouteOrder(routes: { slug: string; title: string; type: PageType }[]): void {
