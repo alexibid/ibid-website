@@ -104,22 +104,29 @@ function populateProbeContent(probe: HTMLElement, host: HTMLElement, page: CmsRo
   prependProbeCover(probe, parts.cover);
 }
 
-function measureChapterWithDom(host: HTMLElement, page: CmsRouteData, options: EstimateOptions): number {
+// Reading after the browser's own rendering step keeps the probe from forcing a synchronous layout.
+function afterNextRendering(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+}
+
+async function measureChapterWithDom(host: HTMLElement, page: CmsRouteData, options: EstimateOptions): Promise<number> {
   const parent = host.parentElement;
   if (!parent || host.clientWidth <= 0 || host.clientHeight <= 0) return 0;
   const hostStyles = getComputedStyle(host);
   if (hostStyles.columnCount === 'auto' && !(parseFloat(hostStyles.columnWidth) > 0)) return 0;
   const probe = createChapterProbe(host);
+  const columnWidth = options.isDesktop ? host.clientWidth / 2 : host.clientWidth;
   populateProbeContent(probe, host, page);
   parent.appendChild(probe);
   try {
-    const columnWidth = options.isDesktop ? host.clientWidth / 2 : host.clientWidth;
+    await afterNextRendering();
     if (probe.scrollWidth <= 0 || columnWidth <= 0) return 0;
     let totalColumns = Math.max(1, Math.round(probe.scrollWidth / columnWidth));
     if (options.isDesktop && totalColumns % 2 !== 0) {
       const blankPage = document.createElement('div');
       blankPage.className = 'page-blank';
       probe.appendChild(blankPage);
+      await afterNextRendering();
       totalColumns = Math.max(1, Math.round(probe.scrollWidth / columnWidth));
     }
     return totalColumns;
@@ -128,8 +135,8 @@ function measureChapterWithDom(host: HTMLElement, page: CmsRouteData, options: E
   }
 }
 
-export function estimateChapterPageCount(host: HTMLElement, page: CmsRouteData, options: EstimateOptions): number {
-  const measuredColumns = measureChapterWithDom(host, page, options);
+export async function estimateChapterPageCount(host: HTMLElement, page: CmsRouteData, options: EstimateOptions): Promise<number> {
+  const measuredColumns = await measureChapterWithDom(host, page, options);
   if (measuredColumns > 0) return measuredColumns;
   const { blocks, columnHeight } = buildFallbackBlocks(host, page, options);
   return countColumnPages(blocks, { columnHeight, isDesktop: options.isDesktop });

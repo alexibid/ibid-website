@@ -20,7 +20,7 @@ export type BookPaginationDeps = {
   readonly contentRepo: ContentReadRepository; readonly isDesktop: boolean;
 };
 
-export type ChapterEstimator = (host: HTMLElement, page: CmsRouteData, options: EstimateOptions) => number;
+export type ChapterEstimator = (host: HTMLElement, page: CmsRouteData, options: EstimateOptions) => number | Promise<number>;
 
 const chapterCountCache = new Map<string, Map<string, number>>();
 const domMeasuredKeys = new Set<string>();
@@ -79,7 +79,8 @@ export async function syncAllChapterPageCounts(host: HTMLElement, deps: BookPagi
   const options: EstimateOptions = { isDesktop: deps.isDesktop };
   for (const { slug, page } of pages) {
     const measured = domMeasuredKeys.has(`${key}\0${slug}`);
-    const count = measured ? deps.bookService.getChapterPages(slug) : estimate(host, page, options);
+    const count = measured ? deps.bookService.getChapterPages(slug) : await estimate(host, page, options);
+    if (epoch !== syncEpoch) return;
     nextCache.set(slug, count);
     if (!measured) deps.bookService.setPageCount(slug, count);
   }

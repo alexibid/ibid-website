@@ -1,9 +1,10 @@
 .page-break-spacer {
-  display: block;
-  break-after: column;
-  height: 100%;
+  display: none;
 
   @media (min-width: 768px) {
+    display: block;
+    break-after: column;
+    height: 100%;
     width: 1px;
   }
 }

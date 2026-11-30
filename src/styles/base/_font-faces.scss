@@ -10,7 +10,6 @@ $times-regular: local('Times New Roman'), local('TimesNewRomanPSMT');
 $times-italic: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
 $georgia-regular: local('Georgia');
 $georgia-bold: local('Georgia Bold'), local('Georgia-Bold');
-$arial-regular: local('Arial'), local('ArialMT');
 
 $faces: (
   (
@@ -33,17 +32,6 @@ $faces: (
     size-adjust: 92.72%,
     ascent-override: 79.27%,
     descent-override: 28.58%,
-    line-gap-override: 0%
-  ),
-  (
-    family: 'Work Sans',
-    file: 'work-sans-latin-v1',
-    style: normal,
-    weight: 300 600,
-    fallback: $arial-regular,
-    size-adjust: 110.02%,
-    ascent-override: 84.53%,
-    descent-override: 22.09%,
     line-gap-override: 0%
   ),
   (
