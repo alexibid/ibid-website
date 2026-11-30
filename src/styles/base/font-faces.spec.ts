@@ -2,6 +2,10 @@ import { FONT_EXPECTATIONS, SITE_FILES, STYLE_READERS } from '../../mocks/font-d
 import { readFontFile } from '../../mocks/woff2.mock';
 
 const { families, contentCharacters, acceptedGaps, charactersOutsideLatin } = FONT_EXPECTATIONS;
+const nativeStackLeaders: readonly string[] = FONT_EXPECTATIONS.nativeStackLeaders;
+
+const webFontStacks = (css: string) =>
+  STYLE_READERS.stacks(css).filter(([family]) => !nativeStackLeaders.includes(family));
 
 describe('Site web fonts', () => {
   const css = SITE_FILES.compiledStyles();
@@ -20,8 +24,8 @@ describe('Site web fonts', () => {
     });
   });
 
-  it('should keep the three families as Latin subsets, Newsreader without opsz and one static italic 400', () => {
-    const stacked = new Set(STYLE_READERS.stacks(css).map(stack => stack[0]));
+  it('should keep the two web families as Latin subsets, Newsreader without opsz and one static italic 400', () => {
+    const stacked = new Set(webFontStacks(css).map(stack => stack[0]));
     const italics = files.filter(file => file.family === 'Newsreader' && file.style === 'italic');
 
     expect([...new Set(files.map(file => file.family))].sort()).toEqual([...families]);
@@ -62,6 +66,6 @@ describe('Site web fonts', () => {
         expect(fallback?.descriptors.get(descriptor), `${font.url} ${descriptor}`).toMatch(/^[\d.]+%$/);
       });
     });
-    STYLE_READERS.stacks(css).forEach(([family, next]) => expect(next).toBe(`${family} Fallback`));
+    webFontStacks(css).forEach(([family, next]) => expect(next).toBe(`${family} Fallback`));
   });
 });

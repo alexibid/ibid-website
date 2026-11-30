@@ -3,7 +3,8 @@ import { compile } from 'sass';
 import type {} from 'vite';
 
 export const FONT_EXPECTATIONS = {
-  families: ['Newsreader', 'Noto Rashi Hebrew', 'Work Sans'],
+  families: ['Newsreader', 'Noto Rashi Hebrew'],
+  nativeStackLeaders: ['Avenir Next'],
   contentCharacters:
     'AZaz09 ¡¿ª º«»®°·×ÀÁÄÉÍÖÜßàáâãäçèéêíîñóôõöùúûüœ–—’“”„•\u202f‹›€²',
   acceptedGaps: [{ family: 'Noto Rashi Hebrew', character: '²' }],
