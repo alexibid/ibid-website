@@ -25,6 +25,7 @@
           "node tools/projects/ibid-website/crawler-files/build-crawler-files.mjs dist/ibid-website/browser",
           "node tools/hashed-images/hash-images.mjs dist/ibid-website/browser",
           "node tools/static-css/build-static-css.mjs tools/projects/ibid-website/static-css/static-css.config.mjs dist/ibid-website/browser",
+          "node tools/projects/ibid-website/localized-root/build-localized-root.mjs dist/ibid-website/browser",
           "node tools/projects/ibid-website/static-css/build-service-worker.mjs dist/ibid-website/browser",
           "node tools/static-css/check-size.mjs tools/projects/ibid-website/static-css/static-css.config.mjs dist/ibid-website"
         ],
