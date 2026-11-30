@@ -13,8 +13,8 @@ test.describe('Public site journey', () => {
     await page.goBack();
     await expect(page.locator('website-cover#cover')).toBeVisible();
 
-    await page.locator('.lang-btn').click();
-    await page.locator('.lang-dropdown button', { hasText: 'EN' }).click();
+    await page.getByRole('button', { name: 'Definições', exact: true }).click();
+    await page.getByRole('group', { name: 'Idioma' }).getByRole('button', { name: 'EN', exact: true }).click();
     await expect(page).toHaveURL(/.*\/en/);
 
     await page.goto(chapter.route);
