@@ -1,3 +1,14 @@
+## 0.0.6 (2026-11-30)
+
+### 🚀 Features
+
+- **ibid-website:** adapt the book to phones with swipe, text size menu and chapter title (3c16972)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** serve exact webp feature images that count as largest contentful paint (18270d9)
+- **ibid-website:** inline lcp previews, cap the fold at 14 kb and drop admin from the public build (2679a66)
+
 ## 0.0.5 (2026-11-29)
 
 ### 🐛 Bug Fixes
