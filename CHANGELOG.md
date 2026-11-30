@@ -1,3 +1,12 @@
+## 0.0.7 (2026-11-30)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** choose the language from the settings menu in the public journey (2524462)
+- **ibid-website:** use native sans fonts and drop the blank phone page before the index (00972e4)
+- **ibid-website:** measure chapter pages after rendering and add the localized home step (70ecb8c)
+- **workspace:** add ibid-website build steps, update xlsx and bump ibid-website (54a253c)
+
 ## 0.0.6 (2026-11-30)
 
 ### 🚀 Features
