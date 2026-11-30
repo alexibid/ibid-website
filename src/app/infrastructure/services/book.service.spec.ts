@@ -1,3 +1,4 @@
+import { computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BOOK_NAVIGATION_FIXTURES } from '../../../mocks/book-navigation.mock';
 import { BookService } from './book.service';
@@ -50,5 +51,17 @@ describe('BookService', () => {
     expect(bookService.getStartingPage('chapter-one')).toBe(5);
     expect(bookService.getChapterPages('preface')).toBe(4);
     expect(bookService.getTotalPages()).toBe(10);
+  });
+
+  it('should update the index start pages and the total when the chapter page counts arrive', () => {
+    bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
+    const chapterOneStart = computed(() => bookService.getStartingPage('chapter-one'));
+    const totalPages = computed(() => bookService.getTotalPages());
+    expect([chapterOneStart(), totalPages()]).toEqual([2, 2]);
+
+    bookService.setPageCount('preface', 4);
+    bookService.setPageCount('chapter-one', 6);
+
+    expect([chapterOneStart(), totalPages()]).toEqual([5, 10]);
   });
 });

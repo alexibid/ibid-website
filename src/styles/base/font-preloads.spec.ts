@@ -7,7 +7,8 @@ async function builtHead(): Promise<Document> {
   const markup = buildHeadMarkup({
     criticalCss: serializeUnits(bundle, criticalIdsOf(bundle.units, [])),
     files: BUILD_FIXTURES.pageStylesheets,
-    fonts: fontPreloadsOf(BUILD_FIXTURES.firstViewMeasurements)
+    fonts: fontPreloadsOf(BUILD_FIXTURES.firstViewMeasurements),
+    images: []
   });
   return new DOMParser().parseFromString(`<head>${markup}</head>`, 'text/html');
 }

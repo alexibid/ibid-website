@@ -3,6 +3,7 @@ import type {} from 'vite';
 import { vi } from 'vitest';
 
 interface FontPreload { readonly path: string; readonly media: string; }
+interface ImagePreload { readonly href: string; readonly type?: string; readonly media?: string; }
 interface CssBundle { readonly units: readonly unknown[]; }
 interface ViewportFonts { readonly viewport: { readonly name: string }; readonly fonts: readonly string[]; }
 interface BreakpointMedia { readonly mobile: string; readonly desktop: string; }
@@ -38,6 +39,7 @@ interface PageHeadTool {
     readonly criticalCss: string;
     readonly files: readonly (FontPreload & { readonly bundle: string })[];
     readonly fonts: readonly FontPreload[];
+    readonly images: readonly ImagePreload[];
   }) => string;
 }
 
@@ -57,12 +59,14 @@ export interface SiteSizeBudgets {
   readonly failuresOf: (result: PageSizes) => readonly string[];
 }
 
+const SITE_STATIC_CSS_CONFIG = 'tools/projects/ibid-website/static-css/static-css.config.mjs';
+
 function loadTool<Tool>(name: string): Promise<Tool> {
   return vi.importActual<Tool>(resolve('tools/static-css', `${name}.mjs`));
 }
 
 async function loadSiteConfig(): Promise<StaticCssConfig['default']> {
-  const config = await vi.importActual<StaticCssConfig>(resolve('apps/ibid-website/tools/static-css/static-css.config.mjs'));
+  const config = await vi.importActual<StaticCssConfig>(resolve(SITE_STATIC_CSS_CONFIG));
   return config.default;
 }
 

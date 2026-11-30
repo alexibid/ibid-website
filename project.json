@@ -11,10 +11,9 @@
       "dependsOn": ["build-app"],
       "inputs": [
         "production",
-        "{projectRoot}/tools/static-css/**/*",
-        "{projectRoot}/tools/crawler-files/**/*",
-        "{projectRoot}/tools/public-bundle/**/*",
+        "{workspaceRoot}/tools/projects/ibid-website/**/*",
         "{workspaceRoot}/tools/public-bundle/**/*",
+        "{workspaceRoot}/tools/hashed-images/**/*",
         "{workspaceRoot}/tools/static-css/**/*",
         "{workspaceRoot}/tools/builder/config-module.mjs"
       ],
@@ -22,11 +21,12 @@
       "cache": true,
       "options": {
         "commands": [
-          "node tools/public-bundle/check-public-bundle.mjs apps/ibid-website/tools/public-bundle/public-bundle.config.mjs dist/ibid-website",
-          "node apps/ibid-website/tools/crawler-files/build-crawler-files.mjs dist/ibid-website/browser",
-          "node tools/static-css/build-static-css.mjs apps/ibid-website/tools/static-css/static-css.config.mjs dist/ibid-website/browser",
-          "node apps/ibid-website/tools/static-css/build-service-worker.mjs dist/ibid-website/browser",
-          "node tools/static-css/check-size.mjs apps/ibid-website/tools/static-css/static-css.config.mjs dist/ibid-website"
+          "node tools/public-bundle/check-public-bundle.mjs tools/projects/ibid-website/public-bundle/public-bundle.config.mjs dist/ibid-website",
+          "node tools/projects/ibid-website/crawler-files/build-crawler-files.mjs dist/ibid-website/browser",
+          "node tools/hashed-images/hash-images.mjs dist/ibid-website/browser",
+          "node tools/static-css/build-static-css.mjs tools/projects/ibid-website/static-css/static-css.config.mjs dist/ibid-website/browser",
+          "node tools/projects/ibid-website/static-css/build-service-worker.mjs dist/ibid-website/browser",
+          "node tools/static-css/check-size.mjs tools/projects/ibid-website/static-css/static-css.config.mjs dist/ibid-website"
         ],
         "parallel": false
       }
@@ -35,7 +35,7 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "node apps/ibid-website/tools/content-source/resolve-content.mjs"
+        "command": "node tools/projects/ibid-website/content-source/resolve-content.mjs"
       }
     },
     "build-app": {
@@ -198,7 +198,9 @@
       "inputs": [
         "default",
         "^production",
+        "{workspaceRoot}/tools/projects/ibid-website/**/*",
         "{workspaceRoot}/tools/public-bundle/**/*",
+        "{workspaceRoot}/tools/hashed-images/**/*",
         "{workspaceRoot}/tools/static-css/**/*",
         "{workspaceRoot}/tools/builder/config-module.mjs"
       ],

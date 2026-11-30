@@ -38,7 +38,7 @@ interface PublicBundleConfig {
 }
 
 const PUBLIC_BUNDLE_CHECKER = 'tools/public-bundle/check-public-bundle.mjs';
-const PUBLIC_BUNDLE_CONFIG = 'apps/ibid-website/tools/public-bundle/public-bundle.config.mjs';
+const PUBLIC_BUNDLE_CONFIG = 'tools/projects/ibid-website/public-bundle/public-bundle.config.mjs';
 
 export interface FileReplacement {
   readonly replace: string;

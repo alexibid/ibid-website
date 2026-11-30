@@ -1,7 +1,6 @@
 import { isRecord } from '../common/type-guards.util';
 import { ConfigService } from '../config/config.service';
 import { createMockDrizzleDb } from '../mocks/drizzle-db.mock';
-import { createDetailedWebp, FEATURE_PREVIEW_FIXTURES } from '../mocks/feature-preview.mock';
 import { createMockFileSystem } from '../mocks/file-system.mock';
 import { CONFIG_MOCK_ENVS, STATIC_EXPORT_FIXTURES } from '../mocks/static-export-fixtures.mock';
 import { StaticExportService } from './static-export.service';
@@ -55,30 +54,6 @@ describe('StaticExportService', () => {
       const filePath = `${config.staticPagesDir}/${page.lang}/${page.id}.html`;
       expect(fs.getFile(filePath)).toBeDefined();
     }
-  });
-
-  it('should export the first feature picture with inline previews built from the media folder', async () => {
-    const config = new ConfigService(CONFIG_MOCK_ENVS.configured);
-    const db = createMockDrizzleDb();
-    const chapter = {
-      ...STATIC_EXPORT_FIXTURES.pages[0],
-      id: 'chapter-preview',
-      content: FEATURE_PREVIEW_FIXTURES.chapterHtml,
-    };
-    db.seedTableRows('pages', [chapter]);
-    db.seedTableRows('urls', []);
-    db.seedTableRows('media', []);
-    const fs = createMockFileSystem({
-      [`${config.mediaDir}/cover-feature.webp`]: await createDetailedWebp(720, 1102),
-      [`${config.mediaDir}/cover-feature-mobile.webp`]: await createDetailedWebp(540, 1054),
-    });
-
-    await new StaticExportService(db, fs, config).exportAll();
-
-    const html = String(
-      fs.getFile(`${config.staticPagesDir}/${chapter.lang}/chapter-preview.html`),
-    );
-    expect(html.match(/data-preview="data:image\/webp;base64,/g)).toHaveLength(2);
   });
 
   it('should delete orphaned html files and empty subdirectories without ever deleting routes.json', async () => {

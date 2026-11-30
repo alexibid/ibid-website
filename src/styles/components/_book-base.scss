@@ -230,58 +230,6 @@
     display: contents;
   }
 
-  .feature-preview {
-    display: grid;
-    overflow: hidden;
-  }
-
-  .feature-preview__placeholder,
-  .feature-preview__image {
-    grid-area: 1 / 1;
-    width: 100%;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-    object-fit: cover;
-    object-position: center;
-    border-radius: 0;
-    break-inside: auto;
-  }
-
-  .feature-preview__placeholder {
-    filter: blur(var(--feature-preview-blur));
-  }
-
-  .feature-preview__placeholder--mobile {
-    @media (min-width: 768px) {
-      display: none;
-    }
-  }
-
-  .feature-preview__placeholder--desktop {
-    display: none;
-
-    @media (min-width: 768px) {
-      display: block;
-    }
-  }
-
-  .feature-preview__image {
-    z-index: 1;
-    filter: blur(0);
-    transition: filter var(--feature-preview-duration) var(--feature-preview-easing);
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  }
-
-  .feature-preview__image--loading {
-    @media (scripting: enabled) {
-      filter: blur(var(--feature-preview-blur));
-    }
-  }
-
   source {
     display: none;
   }

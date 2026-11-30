@@ -219,6 +219,7 @@ export class BookService {
   }
 
   getChapterPages(slug: string): number {
+    this.pageCountsUpdated();
     return this.chapterPageCounts.get(slug) || 1;
   }
 
@@ -238,7 +239,7 @@ export class BookService {
     for (const route of this.dynamicRouteOrder()) {
       if (route === slug) break;
       if (this.routeTypes.get(route) === PageType.Chapter) {
-        startingPage += this.chapterPageCounts.get(route) || 1;
+        startingPage += this.getChapterPages(route);
       }
     }
     return startingPage;
@@ -248,7 +249,7 @@ export class BookService {
     let total = 0;
     for (const route of this.dynamicRouteOrder()) {
       if (this.routeTypes.get(route) === PageType.Chapter) {
-        total += this.chapterPageCounts.get(route) || 1;
+        total += this.getChapterPages(route);
       }
     }
     return total;

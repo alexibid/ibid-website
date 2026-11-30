@@ -1,3 +1,4 @@
+import { FEATURE_PICTURE_FIXTURES } from '../../../../mocks/feature-picture.mock';
 import { OFFLINE_PICTURE_FIXTURES, collectPictureReferences } from '../../../../mocks/offline-pictures.mock';
 import { prependProbeCover, splitChapterCover } from './chapter-cover';
 
@@ -19,5 +20,17 @@ describe('prependProbeCover', () => {
     expect(references.length).toBe(2);
     references.forEach(reference => expect(reference.startsWith(placeholderPrefix)).toBe(true));
     pictureFileUrls.forEach(url => expect(probe.innerHTML).not.toContain(url));
+  });
+
+  it('should never let the measuring copy request the WebP files of a feature picture source', () => {
+    const probe = document.createElement('div');
+
+    prependProbeCover(probe, splitChapterCover(FEATURE_PICTURE_FIXTURES.variantChapterHtml).cover);
+
+    const references = collectPictureReferences(probe);
+    expect(probe.querySelectorAll('source')).toHaveLength(1);
+    expect(references).toHaveLength(2);
+    references.forEach(reference => expect(reference.startsWith(placeholderPrefix)).toBe(true));
+    FEATURE_PICTURE_FIXTURES.variantFileUrls.forEach(url => expect(probe.innerHTML).not.toContain(url));
   });
 });

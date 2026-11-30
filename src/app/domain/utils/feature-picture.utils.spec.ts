@@ -1,7 +1,7 @@
-import { FEATURE_PREVIEW_FIXTURES } from '../../../mocks/feature-preview.mock';
+import { FEATURE_PICTURE_FIXTURES } from '../../../mocks/feature-picture.mock';
 import { toFeaturePictures } from './feature-picture.utils';
 
-const fixtures = FEATURE_PREVIEW_FIXTURES;
+const fixtures = FEATURE_PICTURE_FIXTURES;
 
 function render(html: string): HTMLElement {
   const container = document.createElement('div');
@@ -9,48 +9,48 @@ function render(html: string): HTMLElement {
   return container;
 }
 
+function describeSources(container: HTMLElement): readonly (readonly (string | null)[])[] {
+  return Array.from(container.querySelectorAll('source'), source => [
+    source.getAttribute('type'), source.getAttribute('media'), source.getAttribute('srcset')
+  ]);
+}
+
 describe('toFeaturePictures', () => {
-  it('should stack the phone preview, the full picture and the desktop preview in one feature box', () => {
-    const frame = render(fixtures.previewedPair).firstElementChild;
-    const [mobilePreview, full, desktopPreview] = Array.from(frame?.children ?? []);
+  it('should offer only WebP for the desktop and the phone variant in one native picture', () => {
+    const container = render(fixtures.variantPair);
 
-    expect(frame?.className).toBe('img-feature feature-preview');
-    expect(mobilePreview.className).toBe('feature-preview__placeholder feature-preview__placeholder--mobile');
-    expect(mobilePreview.getAttribute('src')).toBe(fixtures.mobilePreview);
-    expect(desktopPreview.className).toBe('feature-preview__placeholder feature-preview__placeholder--desktop');
-    expect(desktopPreview.getAttribute('src')).toBe(fixtures.desktopPreview);
-    [mobilePreview, desktopPreview].forEach(preview => expect(preview.getAttribute('alt')).toBe(''));
-    expect(full.querySelector('source')?.getAttribute('srcset')).toBe(fixtures.fullSources[0]);
-    expect(full.querySelector('source')?.getAttribute('media')).toBe(fixtures.desktopMedia);
-    expect(full.querySelector('img')?.getAttribute('src')).toBe(fixtures.fullSources[1]);
+    expect(container.querySelectorAll('picture.img-feature-picture')).toHaveLength(1);
+    expect(describeSources(container)).toEqual([
+      ['image/webp', fixtures.desktopMedia, fixtures.variantFileUrls[0]]
+    ]);
+    expect(container.querySelector('img')?.getAttribute('src')).toBe(fixtures.variantFileUrls[1]);
   });
 
-  it('should put each preview in the page only once', () => {
-    const html = toFeaturePictures(fixtures.previewedPair);
+  it('should give every source a single file at its exact size, with no density descriptors', () => {
+    const container = render(fixtures.variantPair);
+    const desktopSource = container.querySelector('source');
+    const mobileImage = container.querySelector('img');
 
-    expect(html.split(fixtures.mobilePreview)).toHaveLength(2);
-    expect(html.split(fixtures.desktopPreview)).toHaveLength(2);
+    container.querySelectorAll('source').forEach(source =>
+      expect(source.getAttribute('srcset')).not.toMatch(fixtures.densityDescriptor)
+    );
+    expect(container.querySelector('img')?.hasAttribute('srcset')).toBe(false);
+    expect([desktopSource?.getAttribute('width'), desktopSource?.getAttribute('height')]).toEqual(['720', '1102']);
+    expect([mobileImage?.getAttribute('width'), mobileImage?.getAttribute('height')]).toEqual(['372', '726']);
   });
 
-  it('should keep the alt text and real size on the full picture and drop the preview attribute', () => {
-    const container = render(fixtures.previewedPair);
-    const image = container.querySelector('.feature-preview__image');
+  it('should keep the alt text and size on the phone image and drop its mobile modifier', () => {
+    const image = render(fixtures.variantPair).querySelector('img');
 
     expect(image?.getAttribute('alt')).toBe('Phone view');
-    expect([image?.getAttribute('width'), image?.getAttribute('height')]).toEqual(['540', '1054']);
-    expect(image?.classList.contains('img-feature')).toBe(false);
-    expect(image?.classList.contains('feature-preview__image--loading')).toBe(true);
-    expect(container.querySelector('[data-preview]')).toBeNull();
+    expect([image?.getAttribute('width'), image?.getAttribute('height')]).toEqual(['372', '726']);
+    expect(image?.className).toBe('cms-image img-feature');
   });
 
-  it('should render a picture without previews as a single feature picture', () => {
-    [fixtures.plainPair, fixtures.halfPreviewedPair].forEach(pair => {
-      const container = render(pair);
+  it('should offer no AVIF source for originals that have no exported variant', () => {
+    const container = render(fixtures.originalPair);
 
-      expect(container.querySelector('.feature-preview')).toBeNull();
-      expect(container.querySelectorAll('picture')).toHaveLength(1);
-      expect(container.querySelector('img')?.className).toBe('cms-image img-feature');
-      expect(container.innerHTML).not.toContain('data:image');
-    });
+    expect(describeSources(container)).toEqual([['image/webp', fixtures.desktopMedia, fixtures.originalSources[0]]]);
+    expect(container.querySelector('img')?.getAttribute('src')).toBe(fixtures.originalSources[1]);
   });
 });
