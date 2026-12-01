@@ -39,12 +39,20 @@ describe('toFeaturePictures', () => {
     expect([mobileImage?.getAttribute('width'), mobileImage?.getAttribute('height')]).toEqual(['372', '726']);
   });
 
-  it('should keep the alt text and size on the phone image and drop its mobile modifier', () => {
-    const image = render(fixtures.variantPair).querySelector('img');
+  it('should keep the srcset and sizes of each form factor so the browser picks the file by width', () => {
+    const container = render(fixtures.responsivePair);
+    const candidatesOf = (selector: string): readonly (string | null | undefined)[] =>
+      ['srcset', 'sizes'].map((name) => container.querySelector(selector)?.getAttribute(name));
 
-    expect(image?.getAttribute('alt')).toBe('Phone view');
-    expect([image?.getAttribute('width'), image?.getAttribute('height')]).toEqual(['372', '726']);
-    expect(image?.className).toBe('cms-image img-feature');
+    expect(candidatesOf('source')).toEqual([fixtures.desktopCandidates, fixtures.sizes]);
+    expect(candidatesOf('img')).toEqual([fixtures.mobileCandidates, fixtures.sizes]);
+  });
+
+  it('should hand the desktop blurred preview to the picture, beside the phone one', () => {
+    const image = render(fixtures.previewPair).querySelector('img');
+
+    expect(image?.getAttribute('data-preview-wide')).toBe(fixtures.widePreview);
+    expect(image?.getAttribute('data-preview')).not.toBe(fixtures.widePreview);
   });
 
   it('should offer no AVIF source for originals that have no exported variant', () => {

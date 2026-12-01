@@ -11,6 +11,7 @@ import {
   ALL_SUPPORTED_LANGUAGE_CODES,
   createMockContentReadRepository
 } from '../../../mocks/i18n.mock';
+import { SHARE_PAGE_FIXTURES } from '../../../mocks/share-page.mock';
 
 @Component({
   selector: 'website-meta-route-stub',
@@ -93,17 +94,6 @@ describe('MetaService', () => {
     expect(doc.documentElement.lang).toBe('fr');
   });
 
-  it('should generate hreflang alternate links including de and fr across sequential navigations', async () => {
-    await router.navigateByUrl('/de/vorwort');
-
-    const alternateLinks = Array.from(doc.querySelectorAll('link[rel="alternate"]'));
-    const hreflangs = alternateLinks.map((node) => node.getAttribute('hreflang'));
-
-    for (const code of ALL_SUPPORTED_LANGUAGE_CODES) {
-      expect(hreflangs).toContain(code);
-    }
-  });
-
   it('should point the canonical and alternate links at the public site origin', async () => {
     await router.navigateByUrl('/fr/preface');
 
@@ -130,5 +120,84 @@ describe('MetaService', () => {
 
     await router.navigateByUrl('/pt/prefacio');
     expect(readDescription(doc)).toBeNull();
+  });
+});
+
+function contentsOf(doc: Document, selector: string): readonly (string | null)[] {
+  return Array.from(doc.head.querySelectorAll(selector), (node) => node.getAttribute('content'));
+}
+
+function hrefsOf(doc: Document, selector: string): readonly (string | null)[] {
+  return Array.from(doc.head.querySelectorAll(selector), (node) => node.getAttribute('href'));
+}
+
+describe('MetaService on published pages', () => {
+  const fixtures = SHARE_PAGE_FIXTURES;
+  let router: Router;
+  let doc: Document;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: CONTENT_READ_REPOSITORY, useValue: fixtures.createRepository() },
+        provideRouter(fixtures.routesFor(MetaRouteStubComponent))
+      ]
+    });
+    router = TestBed.inject(Router);
+    doc = TestBed.inject(DOCUMENT);
+    await TestBed.inject(RoutingService).loadRoutes();
+    TestBed.inject(MetaService).init();
+  });
+
+  afterEach(() => {
+    doc.head.querySelectorAll(fixtures.headTags).forEach((node) => node.remove());
+    doc.documentElement.lang = '';
+    document.cookie = 'ibid-lang=; path=/; max-age=0';
+    window.history.replaceState(null, '', '/');
+    TestBed.resetTestingModule();
+  });
+
+  it('should keep one canonical and one alternate per language with x-default at the site root', async () => {
+    await router.navigateByUrl('/en');
+    await router.navigateByUrl('/de');
+
+    const alternates = Array.from(doc.head.querySelectorAll('link[rel="alternate"]'), (node) =>
+      node.getAttribute('hreflang')
+    );
+    expect(hrefsOf(doc, 'link[rel="canonical"]')).toEqual([`${SITE_ORIGIN}/de`]);
+    expect([...alternates].sort()).toEqual([...ALL_SUPPORTED_LANGUAGE_CODES, 'x-default'].sort());
+    expect(hrefsOf(doc, 'link[hreflang="x-default"]')).toEqual([`${SITE_ORIGIN}/`]);
+  });
+
+  it('should describe each page once with Open Graph, Twitter and the share image of its language', async () => {
+    for (const expected of fixtures.sharedPages) {
+      await router.navigateByUrl(expected.path);
+
+      expect(contentsOf(doc, 'meta[property="og:title"]')).toEqual([expected.title]);
+      expect(contentsOf(doc, 'meta[name="twitter:title"]')).toEqual([expected.title]);
+      expect(contentsOf(doc, 'meta[property="og:description"]')).toEqual([expected.description]);
+      expect(contentsOf(doc, 'meta[name="twitter:description"]')).toEqual([expected.description]);
+      expect(contentsOf(doc, 'meta[property="og:url"]')).toEqual([`${SITE_ORIGIN}${expected.path}`]);
+      expect(contentsOf(doc, 'meta[property="og:image"]')).toEqual([`${SITE_ORIGIN}${expected.image}`]);
+      expect(contentsOf(doc, 'meta[name="twitter:image"]')).toEqual([`${SITE_ORIGIN}${expected.image}`]);
+      expect(contentsOf(doc, 'meta[name="twitter:card"]')).toEqual(['summary_large_image']);
+      expect(contentsOf(doc, 'meta[property="og:locale"]')).toEqual([expected.locale]);
+      expect(contentsOf(doc, 'meta[property="og:locale:alternate"]')).toHaveLength(4);
+    }
+  });
+
+  it('should carry the Person block with the public profiles on every page', async () => {
+    const blocks = (): readonly unknown[] =>
+      Array.from(doc.head.querySelectorAll('script[type="application/ld+json"]'), (node) =>
+        JSON.parse(node.textContent ?? '')
+      );
+
+    for (const lang of ALL_SUPPORTED_LANGUAGE_CODES) {
+      await router.navigateByUrl(`/${lang}`);
+      expect(blocks()).toEqual([expect.objectContaining(fixtures.person)]);
+    }
+    await router.navigateByUrl('/en/preface');
+    expect(blocks()).toEqual([expect.objectContaining(fixtures.person)]);
   });
 });

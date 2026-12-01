@@ -11,7 +11,44 @@ const ORIGINAL_PAIR =
   featureImage('desktop', '/images/cover.webp', 'width="720" height="1102"') +
   featureImage('mobile', '/images/cover-mobile.webp', 'width="540" height="1054"');
 
+const DESKTOP_CANDIDATES = '/images/cover-1x.webp 720w, /images/cover-2x.webp 1440w';
+const MOBILE_CANDIDATES = '/images/cover-mobile-1x.webp 372w, /images/cover-mobile-2x.webp 744w';
+const SIZES = '(min-width: 768px) 49vw, 97vw';
+
+function responsive(candidates: string): string {
+  return `width="720" height="1102" srcset="${candidates}" sizes="${SIZES}"`;
+}
+
+const RESPONSIVE_PAIR =
+  featureImage('desktop', '/images/cover-1x.webp', responsive(DESKTOP_CANDIDATES)) +
+  featureImage('mobile', '/images/cover-mobile-1x.webp', responsive(MOBILE_CANDIDATES));
+
+const WIDE_PREVIEW = 'data:image/webp;base64,V0lERQ==';
+
+const PREVIEW_PAIR =
+  featureImage('desktop', '/images/cover-1x.webp', `data-preview="${WIDE_PREVIEW}"`) +
+  featureImage('mobile', '/images/cover-mobile-1x.webp', 'data-preview="data:image/webp;base64,UEhPTkU="');
+
+const LCP_PICTURE =
+  `<picture><source type="image/webp" media="(min-width: 768px)" srcset="${DESKTOP_CANDIDATES}" sizes="${SIZES}">` +
+  `<img src="/images/cover-mobile-1x.webp" srcset="${MOBILE_CANDIDATES}" sizes="${SIZES}" alt="Phone view"></picture>`;
+
+export const LCP_PRELOAD_FIXTURES = {
+  html: `<main>${LCP_PICTURE}</main>`,
+  imagePath: [0, 0, 1],
+  expectedPreloads: [
+    { srcset: DESKTOP_CANDIDATES, sizes: SIZES, media: '(min-width: 768px)', priority: 'high' },
+    { srcset: MOBILE_CANDIDATES, sizes: SIZES, media: '(max-width: 767.98px)', priority: 'high' }
+  ]
+} as const;
+
 export const FEATURE_PICTURE_FIXTURES = {
+  previewPair: PREVIEW_PAIR,
+  widePreview: WIDE_PREVIEW,
+  responsivePair: RESPONSIVE_PAIR,
+  desktopCandidates: DESKTOP_CANDIDATES,
+  mobileCandidates: MOBILE_CANDIDATES,
+  sizes: SIZES,
   variantPair: VARIANT_PAIR,
   originalPair: ORIGINAL_PAIR,
   variantChapterHtml: `${VARIANT_PAIR}<p>Body</p>`,

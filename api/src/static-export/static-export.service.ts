@@ -6,10 +6,9 @@ import { DRIZZLE_DB, type DatabaseClient } from '../database/database.provider';
 import { media, pages, urls } from '../database/schema';
 import { FILE_SYSTEM, type FileSystemPort } from '../storage/file-system.service';
 import { sanitizePageHtml } from './html-sanitizer.util';
-import { useMobileSnapshotOnDesktop } from './feature-snapshot.util';
-import { exportFeatureVariants, useFeatureVariants } from './feature-variant.util';
 import { loadImageDimensions } from './image-dimensions.util';
 import { enrichPageImages } from './image-figure.util';
+import { renderPagePictures } from './page-picture.util';
 import type {
   StaticExportResult,
   StaticMediaEntry,
@@ -39,18 +38,13 @@ export class StaticExportService {
       this.db.select().from(media),
     ]);
 
-    const preparedPages = pageRows.map((row) => {
-      const page = toPreparedPage(row, this.config.staticPagesDir);
-      return { ...page, sanitizedHtml: useMobileSnapshotOnDesktop(page.sanitizedHtml) };
-    });
-    const featureVariants = await exportFeatureVariants(
-      this.fs,
-      this.config.mediaDir,
+    const preparedPages = pageRows.map((row) => toPreparedPage(row, this.config.staticPagesDir));
+    const pictureHtml = await this.renderPictures(
       preparedPages.map((page) => page.sanitizedHtml),
     );
-    const sanitizedPages = preparedPages.map((page) => ({
+    const sanitizedPages = preparedPages.map((page, index) => ({
       ...page,
-      sanitizedHtml: useFeatureVariants(page.sanitizedHtml, featureVariants),
+      sanitizedHtml: pictureHtml[index],
     }));
     const imageDimensions = await loadImageDimensions(
       this.fs,
@@ -93,6 +87,10 @@ export class StaticExportService {
       prerenderRoutesExported: prerenderRoutes.length,
       manifest,
     };
+  }
+
+  renderPictures(htmlPages: readonly string[]): Promise<string[]> {
+    return renderPagePictures({ fs: this.fs, mediaDir: this.config.mediaDir }, htmlPages);
   }
 }
 

@@ -1,4 +1,4 @@
-import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import { EnvironmentProviders, Injector, inject, makeEnvironmentProviders } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { errorInterceptor } from './infrastructure/interceptors/error.interceptor';
@@ -6,6 +6,18 @@ import { CONTENT_READ_REPOSITORY } from './infrastructure/tokens/content-reposit
 import { ADMIN_CONTENT_REPOSITORY } from './infrastructure/tokens/admin-content-repository.token';
 import { StaticHtmlContentRepository } from './infrastructure/repositories/static-html-content.repository';
 import { ApiContentRepository } from './infrastructure/repositories/api-content.repository';
+import { API_RENDERED_PAGES } from './infrastructure/tokens/api-rendered-pages.token';
+
+function createRenderedApiContentRepository(): ApiContentRepository {
+  const injector = Injector.create({
+    parent: inject(Injector),
+    providers: [
+      { provide: API_RENDERED_PAGES, useValue: true },
+      { provide: ApiContentRepository, useClass: ApiContentRepository, deps: [] }
+    ]
+  });
+  return injector.get(ApiContentRepository);
+}
 
 export type ContentMode = 'static' | 'api';
 
@@ -13,7 +25,9 @@ export function provideContentRepositories(mode: ContentMode): EnvironmentProvid
   return makeEnvironmentProviders([
     {
       provide: CONTENT_READ_REPOSITORY,
-      useClass: mode === 'static' ? StaticHtmlContentRepository : ApiContentRepository
+      ...(mode === 'static'
+        ? { useClass: StaticHtmlContentRepository }
+        : { useFactory: createRenderedApiContentRepository })
     },
     {
       provide: ADMIN_CONTENT_REPOSITORY,

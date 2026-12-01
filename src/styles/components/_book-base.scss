@@ -195,6 +195,9 @@
     border-radius: 2px;
     break-inside: avoid-column;
     margin-bottom: calc(1 * var(--text-unit));
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
 
     @media (max-width: 767.98px) {
       width: calc(100% + 40px + var(--book-padding-w-mobile));
@@ -219,6 +222,9 @@
     display: block;
     object-fit: cover;
     object-position: top;
+    background-image: var(--picture-preview);
+    background-position: top;
+    background-size: cover;
     border-radius: 0;
     box-sizing: border-box;
     margin: calc(0px - var(--book-padding-h-mobile)) calc(0px - var(--book-padding-w-mobile))
@@ -231,6 +237,7 @@
       margin: calc(0px - var(--book-padding-h-desktop)) calc(0px - var(--book-padding-w-desktop));
       width: calc(100% + (2 * var(--book-padding-w-desktop)));
       height: var(--book-height-desktop);
+      background-image: var(--picture-preview-wide, var(--picture-preview));
     }
   }
 

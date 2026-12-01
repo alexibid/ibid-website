@@ -23,6 +23,7 @@
         "commands": [
           "node tools/public-bundle/check-public-bundle.mjs tools/projects/ibid-website/public-bundle/public-bundle.config.mjs dist/ibid-website",
           "node tools/projects/ibid-website/crawler-files/build-crawler-files.mjs dist/ibid-website/browser",
+          "node apps/ibid-website/scripts/build-llms.mjs dist/ibid-website/browser",
           "node tools/hashed-images/hash-images.mjs dist/ibid-website/browser",
           "node tools/static-css/build-static-css.mjs tools/projects/ibid-website/static-css/static-css.config.mjs dist/ibid-website/browser",
           "node tools/projects/ibid-website/localized-root/build-localized-root.mjs dist/ibid-website/browser",
@@ -30,6 +31,14 @@
           "node tools/static-css/check-size.mjs tools/projects/ibid-website/static-css/static-css.config.mjs dist/ibid-website"
         ],
         "parallel": false
+      }
+    },
+    "seo-check": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "cache": false,
+      "options": {
+        "command": "node apps/ibid-website/scripts/check-seo.mjs dist/ibid-website/browser"
       }
     },
     "resolve-content": {

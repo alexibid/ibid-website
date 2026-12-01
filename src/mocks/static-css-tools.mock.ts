@@ -3,7 +3,13 @@ import type {} from 'vite';
 import { vi } from 'vitest';
 
 interface FontPreload { readonly path: string; readonly media: string; }
-interface ImagePreload { readonly href: string; readonly type?: string; readonly media?: string; }
+interface ImagePreload {
+  readonly href?: string;
+  readonly srcset?: string;
+  readonly sizes?: string;
+  readonly type?: string;
+  readonly media?: string;
+}
 interface CssBundle { readonly units: readonly unknown[]; }
 interface ViewportFonts { readonly viewport: { readonly name: string }; readonly fonts: readonly string[]; }
 interface BreakpointMedia { readonly mobile: string; readonly desktop: string; }
@@ -43,11 +49,20 @@ interface PageHeadTool {
   }) => string;
 }
 
+interface HtmlPathsTool {
+  readonly lcpPreloadsOf: (
+    html: string,
+    paths: readonly (readonly number[])[],
+    mobileMedia: string
+  ) => readonly ImagePreload[];
+}
+
 interface SizeBudgetsTool {
   readonly failuresOf: (result: PageSizes, budgets: Readonly<Record<string, number>>) => readonly string[];
 }
 
 export interface SiteStaticCssTools extends PageHeadTool {
+  readonly lcpPreloadsOf: (html: string, paths: readonly (readonly number[])[]) => readonly ImagePreload[];
   readonly parseBundle: (name: string, css: string) => CssBundle;
   readonly serializeUnits: CssUnitsTool['serializeUnits'];
   readonly criticalIdsOf: CriticalSelectionTool['criticalIdsOf'];
@@ -75,7 +90,9 @@ export async function loadStaticCssTools(): Promise<SiteStaticCssTools> {
   const { parseBundle, serializeUnits } = await loadTool<CssUnitsTool>('css-units');
   const { criticalIdsOf, fontPreloadsOf } = await loadTool<CriticalSelectionTool>('critical-selection');
   const { buildHeadMarkup } = await loadTool<PageHeadTool>('page-head');
+  const { lcpPreloadsOf } = await loadTool<HtmlPathsTool>('html-paths');
   return {
+    lcpPreloadsOf: (html, paths) => lcpPreloadsOf(html, paths, media.mobile),
     parseBundle: (name, css) => parseBundle(name, css, media.desktop),
     serializeUnits,
     criticalIdsOf,

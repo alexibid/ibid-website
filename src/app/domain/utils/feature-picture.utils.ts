@@ -5,6 +5,7 @@ const WEBP_TYPE = 'image/webp';
 
 interface FeatureSource {
   readonly srcset: string;
+  readonly sizes: string;
   readonly width: string;
   readonly height: string;
 }
@@ -14,20 +15,23 @@ function attributeOf(attributes: string, name: string): string {
 }
 
 function toFeatureSource(attributes: string): FeatureSource {
-  const [srcset, width, height] = ['src', 'width', 'height'].map((name) => attributeOf(attributes, name));
-  return { srcset, width, height };
+  const [src, candidates, sizes, width, height] = ['src', 'srcset', 'sizes', 'width', 'height'].map((name) =>
+    attributeOf(attributes, name)
+  );
+  return { srcset: candidates || src, sizes, width, height };
 }
 
 function sourceTag(source: FeatureSource, conditions: string): string {
-  return `<source${conditions} srcset="${source.srcset}" width="${source.width}" height="${source.height}">`;
+  const sizes = source.sizes ? ` sizes="${source.sizes}"` : '';
+  return `<source${conditions} srcset="${source.srcset}"${sizes} width="${source.width}" height="${source.height}">`;
 }
 
-// WebP only: the host serves AVIF compressed and without a usable length, and Chrome then leaves the
-// image out of Largest Contentful Paint on slow connections.
 function toFeaturePicture(desktopAttributes: string, mobileAttributes: string): string {
   const desktop = toFeatureSource(desktopAttributes);
   const desktopSource = sourceTag(desktop, ` type="${WEBP_TYPE}" media="${DESKTOP_MEDIA}"`);
-  const image = `<img${mobileAttributes.replace(MOBILE_MODIFIER, '')}>`;
+  const preview = attributeOf(desktopAttributes, 'data-preview');
+  const widePreview = preview ? ` data-preview-wide="${preview}"` : '';
+  const image = `<img${mobileAttributes.replace(MOBILE_MODIFIER, '')}${widePreview}>`;
   return `<picture class="img-feature-picture">${desktopSource}${image}</picture>`;
 }
 

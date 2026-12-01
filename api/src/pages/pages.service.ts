@@ -63,6 +63,15 @@ export class PagesService {
     return toPageRecord(rows[0]);
   }
 
+  async findAllRendered(filter?: PageFilter): Promise<PageRecord[]> {
+    return this.toRendered(await this.findAll(filter));
+  }
+
+  async findOneRendered(id: string): Promise<PageRecord> {
+    const [rendered] = await this.toRendered([await this.findOne(id)]);
+    return rendered;
+  }
+
   async create(payload: CreatePageInput): Promise<PageRecord> {
     const id = payload.id?.trim() || randomUUID();
     const raw = await this.db
@@ -104,6 +113,11 @@ export class PagesService {
       throw new NotFoundException(`Page ${id} not found`);
     }
     await this.staticExport.exportAll();
+  }
+
+  private async toRendered(records: readonly PageRecord[]): Promise<PageRecord[]> {
+    const html = await this.staticExport.renderPictures(records.map((record) => record.content));
+    return records.map((record, index) => ({ ...record, content: html[index] }));
   }
 }
 

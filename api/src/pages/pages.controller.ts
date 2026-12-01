@@ -29,13 +29,19 @@ export class PagesController {
   findAll(
     @Query('type') type?: string,
     @Query('lang') lang?: string,
+    @Query('rendered') rendered?: string,
   ): Promise<PageRecord[]> {
-    return this.pagesService.findAll({ type, lang });
+    const filter = { type, lang };
+    return rendered === 'true'
+      ? this.pagesService.findAllRendered(filter)
+      : this.pagesService.findAll(filter);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<PageRecord> {
-    return this.pagesService.findOne(id);
+  findOne(@Param('id') id: string, @Query('rendered') rendered?: string): Promise<PageRecord> {
+    return rendered === 'true'
+      ? this.pagesService.findOneRendered(id)
+      : this.pagesService.findOne(id);
   }
 
   @Post()

@@ -13,6 +13,7 @@ import { isRecord, toPageType } from '../../domain/models/static-routes.model';
 import type { AdminContentRepository } from '../../domain/repositories/content.repository';
 import { BYPASS_GLOBAL_ERROR } from '../interceptors/error.interceptor';
 import { API_BASE_URL } from '../tokens/api-base-url.token';
+import { API_RENDERED_PAGES } from '../tokens/api-rendered-pages.token';
 
 export class ApiUnreachableError extends Error {
   constructor(message = 'Cannot reach the API server. Ensure ibid-website-api is running.') {
@@ -123,6 +124,7 @@ function toCmsUrlList(raw: unknown): CmsUrl[] {
 export class ApiContentRepository implements AdminContentRepository {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL).replace(/\/+$/, '');
+  private readonly rendered = inject(API_RENDERED_PAGES);
 
   async loadSections(type: PageType, lang: string): Promise<CmsPage[]> {
     return this.getPages({ type, lang });
@@ -144,6 +146,7 @@ export class ApiContentRepository implements AdminContentRepository {
     if (query?.lang) {
       params = params.set('lang', query.lang);
     }
+    params = this.withRendered(params);
     const raw = await this.send(
       this.http.get<unknown>(this.endpoint('/api/v1/pages'), this.readOptions(params))
     );
@@ -154,7 +157,7 @@ export class ApiContentRepository implements AdminContentRepository {
     const raw = await this.send(
       this.http.get<unknown>(
         this.endpoint(`/api/v1/pages/${encodeURIComponent(id)}`),
-        this.readOptions()
+        this.readOptions(this.withRendered(new HttpParams()))
       )
     );
     return toCmsPage(raw);
@@ -231,6 +234,10 @@ export class ApiContentRepository implements AdminContentRepository {
 
   private endpoint(path: string): string {
     return `${this.baseUrl}${path}`;
+  }
+
+  private withRendered(params: HttpParams): HttpParams {
+    return this.rendered ? params.set('rendered', 'true') : params;
   }
 
   private readOptions(params?: HttpParams): {

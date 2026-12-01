@@ -28,7 +28,7 @@ describe('Built page head', () => {
     const head = await builtHead();
     const preloads = Array.from(head.querySelectorAll('link[rel="preload"]'), link => link.getAttribute('as'));
 
-    expect(preloads).toEqual(['font', 'font', 'font', 'style']);
+    expect(preloads).toEqual(['font', 'font', 'font']);
     expect(head.querySelector('style')?.textContent).toContain('@font-face');
     expect(head.querySelector('style')?.textContent).not.toContain('.unused');
   });
