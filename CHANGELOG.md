@@ -1,3 +1,10 @@
+## 0.0.8 (2026-12-01)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** add picture previews, share tags and seo checks to the built pages (908c5b5)
+- **workspace:** add seo check to ci, noindex headers and static css picture handling (0a548c2)
+
 ## 0.0.7 (2026-11-30)
 
 ### 🐛 Bug Fixes
