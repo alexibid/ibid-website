@@ -1,8 +1,11 @@
 /
+/de
 /en
 /en/mock-chapter
 /en/mock-contacts
 /en/mock-index
+/es
+/fr
 /pt
 /pt/mock-capitulo
 /pt/mock-contactos

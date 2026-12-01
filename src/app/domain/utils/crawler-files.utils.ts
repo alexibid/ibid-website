@@ -19,6 +19,7 @@ const LINK_TAG = /<link\b[^>]*>/gi;
 const TAG_ATTRIBUTE = /([\w-]+)="([^"]*)"/g;
 const SITEMAP_PATH = '/sitemap.xml';
 const DISALLOWED_PATHS = ['/admin', '/api/'] as const;
+const ALLOWED_CRAWLERS = ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'] as const;
 const XML_ESCAPES: Readonly<Record<string, string>> = {
   '&': '&amp;',
   '<': '&lt;',
@@ -84,5 +85,6 @@ export function sitemapUrlOf(entries: readonly SitemapEntry[]): string {
 
 export function buildRobots(sitemapUrl: string): string {
   const disallowed = DISALLOWED_PATHS.map((path) => `Disallow: ${path}\n`).join('');
-  return `User-agent: *\nAllow: /\n${disallowed}\nSitemap: ${sitemapUrl}\n`;
+  const agents = ALLOWED_CRAWLERS.map((agent) => `User-agent: ${agent}\n`).join('');
+  return `${agents}Allow: /\n${disallowed}\nSitemap: ${sitemapUrl}\n`;
 }

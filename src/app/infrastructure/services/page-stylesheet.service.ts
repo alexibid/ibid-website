@@ -52,9 +52,10 @@ export class PageStylesheetService {
   }
 
   public applyDeferredMedia(): void {
-    const pending = this.document.head.querySelectorAll<HTMLLinkElement>(`link[${BUNDLE_ATTRIBUTE}][rel="preload"][media]`);
+    const pending = this.document.head.querySelectorAll<HTMLLinkElement>(`link[${BUNDLE_ATTRIBUTE}][media="print"][data-media]`);
     pending.forEach((link) => {
-      if (!this.document.defaultView?.matchMedia(link.media).matches) link.rel = 'stylesheet';
+      const media = link.dataset['media'] ?? '';
+      if (!this.document.defaultView?.matchMedia(media).matches) link.media = media;
     });
   }
 

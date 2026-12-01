@@ -5,6 +5,7 @@ import { Router, NavigationEnd, ActivatedRoute, Data } from '@angular/router';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { I18nService } from './i18n.service';
 import { RoutingService } from './routing.service';
+import { ShareTagsService } from './share-tags.service';
 import { extractLanguageFromPath } from '../../domain/constants/languages';
 import { SITE_ORIGIN } from '../../domain/constants/site';
 import { isRecord } from '../../domain/models/static-routes.model';
@@ -47,6 +48,7 @@ export class MetaService {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly i18n = inject(I18nService);
   private readonly cmsRouter = inject(RoutingService);
+  private readonly shareTags = inject(ShareTagsService);
 
   public init(): void {
     this.router.events
@@ -79,6 +81,13 @@ export class MetaService {
         this.applyDescription(metadataText(data, 'seoDescription'));
         this.cleanupSeoTags();
         this.generateMetaTags(stringField(data, 'location'));
+        this.shareTags.apply({
+          lang: currentLang,
+          path: this.router.url.split(/[?#]/)[0],
+          title: toDocumentTitle(data),
+          description: metadataText(data, 'seoDescription'),
+          isPage: Boolean(stringField(data, 'location'))
+        });
       });
   }
 
@@ -108,8 +117,7 @@ export class MetaService {
       translations.forEach((trans) => {
         this.createLinkElement('alternate', `${baseOrigin}${trans.url}`, trans.lang);
       });
-      const defaultTranslation = translations.find((t) => t.lang === 'pt') || translations[0];
-      this.createLinkElement('alternate', `${baseOrigin}${defaultTranslation.url}`, 'x-default');
+      this.createLinkElement('alternate', `${baseOrigin}/`, 'x-default');
     }
   }
 

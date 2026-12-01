@@ -8,7 +8,7 @@ test.describe('Public site journey', () => {
     await expect(page.locator('website-cover#cover')).toBeVisible();
 
     await page.goto(chapter.route);
-    await expect(page.locator('.page-body')).toBeVisible();
+    await expect(page.locator('.page-body:visible')).toBeVisible();
 
     await page.goBack();
     await expect(page.locator('website-cover#cover')).toBeVisible();
@@ -18,9 +18,15 @@ test.describe('Public site journey', () => {
     await expect(page).toHaveURL(/.*\/en/);
 
     await page.goto(chapter.route);
-    await expect(page.locator('h1', { hasText: chapter.title })).toBeVisible();
-    await expect(page.locator('h2', { hasText: chapter.section })).toBeVisible();
-    await expect(page.locator('h3', { hasText: chapter.subsection })).toBeVisible();
+    const headings = [
+      { level: 1, name: chapter.title },
+      { level: 2, name: chapter.section },
+      { level: 3, name: chapter.subsection }
+    ];
+    for (const { level, name } of headings) {
+      await expect(page.getByRole('heading', { level, name })).toBeVisible();
+      await expect(page.locator(`h${level}`, { hasText: name })).toHaveCount(1);
+    }
 
     await page.goto(missingRoute);
     await expect(page.locator('.not-found-container')).toBeVisible();

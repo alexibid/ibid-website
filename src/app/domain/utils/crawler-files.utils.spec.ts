@@ -53,12 +53,13 @@ describe('crawler files', () => {
     expect(sitemap).toContain(`<loc>${FAKE_ORIGIN}/a?b=1&amp;c=&lt;2&gt;</loc>`);
   });
 
-  it('should point robots at the sitemap on the canonical origin and keep crawlers off admin and api', () => {
+  it('should allow search and AI crawlers in robots, point them at the sitemap and keep them off admin and api', () => {
     const entries = sitemapEntriesOf([fakePage('/aa/fake', '/aa/fake')]);
     const robots = buildRobots(sitemapUrlOf(entries));
 
     expect(robots).toBe(
-      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${FAKE_ORIGIN}/sitemap.xml\n`
+      'User-agent: *\nUser-agent: GPTBot\nUser-agent: ClaudeBot\nUser-agent: PerplexityBot\nUser-agent: Google-Extended\n' +
+        `Allow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${FAKE_ORIGIN}/sitemap.xml\n`
     );
   });
 

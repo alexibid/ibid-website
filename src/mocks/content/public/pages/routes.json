@@ -149,6 +149,39 @@
       "metadata": {
         "location": "back-cover"
       }
+    },
+    {
+      "id": "mock-es-home-front-cover",
+      "title": "Portada de prueba",
+      "type": "home",
+      "lang": "es",
+      "location": "front-cover",
+      "metadata": {
+        "location": "front-cover",
+        "seoDescription": "Descripción ficticia de la portada de prueba."
+      }
+    },
+    {
+      "id": "mock-fr-home-front-cover",
+      "title": "Couverture de test",
+      "type": "home",
+      "lang": "fr",
+      "location": "front-cover",
+      "metadata": {
+        "location": "front-cover",
+        "seoDescription": "Description fictive de la couverture de test."
+      }
+    },
+    {
+      "id": "mock-de-home-front-cover",
+      "title": "Testumschlag",
+      "type": "home",
+      "lang": "de",
+      "location": "front-cover",
+      "metadata": {
+        "location": "front-cover",
+        "seoDescription": "Fiktive Beschreibung des Testumschlags."
+      }
     }
   ],
   "urls": [
@@ -235,6 +268,24 @@
       "url": "mock-contacts",
       "lang": "en",
       "pageId": "mock-en-exit-back-cover"
+    },
+    {
+      "id": "mock-es-home-front-cover-url",
+      "url": "",
+      "lang": "es",
+      "pageId": "mock-es-home-front-cover"
+    },
+    {
+      "id": "mock-fr-home-front-cover-url",
+      "url": "",
+      "lang": "fr",
+      "pageId": "mock-fr-home-front-cover"
+    },
+    {
+      "id": "mock-de-home-front-cover-url",
+      "url": "",
+      "lang": "de",
+      "pageId": "mock-de-home-front-cover"
     }
   ],
   "media": []
