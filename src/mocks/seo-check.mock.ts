@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import type {} from 'vite';
 import { vi } from 'vitest';
 import { SITE_ORIGIN } from '../app/domain/constants/site';
+import { pageAlternatesOf } from '../app/domain/utils/page-alternates.utils';
 import { buildSitemap, sitemapEntriesOf } from '../app/domain/utils/crawler-files.utils';
 
 export interface MockBuiltPage {
@@ -41,7 +42,9 @@ function homeOf(language: string): MockBuiltPage {
     title: `Fake ${language} home`,
     description: `Fake ${language} summary`,
     canonical: `/${language}`,
-    alternates: [...LANGUAGES.map((code) => [code, `/${code}`] as const), ['x-default', '/'] as const],
+    alternates: pageAlternatesOf(
+      LANGUAGES.map((code) => ({ hreflang: code, href: `${SITE_ORIGIN}/${code}` }))
+    ).map((alternate) => [alternate.hreflang, alternate.href.slice(SITE_ORIGIN.length)] as const),
     headings: 1,
     image: `/images/share-${language}.jpg`
   };

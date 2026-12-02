@@ -1,11 +1,8 @@
+import { type PageAlternate, pageAlternatesOf } from './page-alternates.utils.ts';
+
 export interface BuiltPage {
   readonly route: string;
   readonly html: string;
-}
-
-export interface PageAlternate {
-  readonly hreflang: string;
-  readonly href: string;
 }
 
 export interface SitemapEntry {
@@ -39,9 +36,11 @@ function isCanonicalFor(canonical: string, route: string): boolean {
 }
 
 function alternatesOf(links: readonly LinkAttributes[]): readonly PageAlternate[] {
-  return links
-    .filter((link) => link.get('rel') === 'alternate' && link.has('hreflang'))
-    .map((link) => ({ hreflang: link.get('hreflang') ?? '', href: link.get('href') ?? '' }));
+  return pageAlternatesOf(
+    links
+      .filter((link) => link.get('rel') === 'alternate' && link.has('hreflang'))
+      .map((link) => ({ hreflang: link.get('hreflang') ?? '', href: link.get('href') ?? '' }))
+  );
 }
 
 function sitemapEntryOf(page: BuiltPage): readonly SitemapEntry[] {

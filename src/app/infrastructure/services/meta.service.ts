@@ -8,6 +8,7 @@ import { RoutingService } from './routing.service';
 import { ShareTagsService } from './share-tags.service';
 import { extractLanguageFromPath } from '../../domain/constants/languages';
 import { SITE_ORIGIN } from '../../domain/constants/site';
+import { pageAlternatesOf } from '../../domain/utils/page-alternates.utils';
 import { isRecord } from '../../domain/models/static-routes.model';
 
 const BRAND = 'ibid.';
@@ -112,13 +113,11 @@ export class MetaService {
     if (!location) {
       return;
     }
-    const translations = this.cmsRouter.translationMap.get(location);
-    if (translations && translations.length > 0) {
-      translations.forEach((trans) => {
-        this.createLinkElement('alternate', `${baseOrigin}${trans.url}`, trans.lang);
-      });
-      this.createLinkElement('alternate', `${baseOrigin}/`, 'x-default');
-    }
+    const translations = this.cmsRouter.translationMap.get(location) ?? [];
+    const alternates = translations.map((trans) => ({ hreflang: trans.lang, href: `${baseOrigin}${trans.url}` }));
+    pageAlternatesOf(alternates).forEach((alternate) => {
+      this.createLinkElement('alternate', alternate.href, alternate.hreflang);
+    });
   }
 
   private createLinkElement(rel: string, href: string, hreflang?: string): void {
