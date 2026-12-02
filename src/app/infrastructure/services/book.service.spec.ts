@@ -57,7 +57,7 @@ describe('BookService', () => {
     bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
     const chapterOneStart = computed(() => bookService.getStartingPage('chapter-one'));
     const totalPages = computed(() => bookService.getTotalPages());
-    expect([chapterOneStart(), totalPages()]).toEqual([2, 2]);
+    expect([chapterOneStart(), totalPages()]).toEqual([0, 2]);
 
     bookService.setPageCount('preface', 4);
     bookService.setPageCount('chapter-one', 6);

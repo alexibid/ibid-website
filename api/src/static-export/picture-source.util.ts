@@ -28,11 +28,13 @@ const DENSITIES: readonly number[] = [1, 2, 3, 4];
 const IMAGE_TAG = /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const SOURCE_ATTRIBUTE = /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
 const LOCAL_WEBP_SOURCE = /^\/images\/([a-zA-Z0-9_-][a-zA-Z0-9._-]*)\.webp$/;
-const FULL_BLEED_CLASS = /\bclass="[^"]*\bimg-(?:feature|landscape)\b/;
+const FEATURE_CLASS = /\bclass="[^"]*\bimg-feature\b/;
 
 const PHONE_BOOK_WIDTH = 'min(97vw, calc((100vh - 100px) * 0.5128))';
 const DESKTOP_PAGE_WIDTH = 'min(49vw, calc((100vh - 100px) * 0.6536))';
-const DESKTOP_TEXT_WIDTH = `calc(${DESKTOP_PAGE_WIDTH} - 120px)`;
+const PAGE_MARGINS = '48px';
+const PHONE_TEXT_WIDTH = `calc(${PHONE_BOOK_WIDTH} - ${PAGE_MARGINS})`;
+const DESKTOP_TEXT_WIDTH = `calc(${DESKTOP_PAGE_WIDTH} - ${PAGE_MARGINS})`;
 
 export async function loadPictureSources(
   library: PictureLibrary,
@@ -56,11 +58,13 @@ export function usePictureSources(html: string, pictures: PictureSourcesBySource
 }
 
 function withPictureSource(tag: string, picture: PictureSource): string {
-  const sizes = FULL_BLEED_CLASS.test(tag) ? DESKTOP_PAGE_WIDTH : DESKTOP_TEXT_WIDTH;
+  const isFeature = FEATURE_CLASS.test(tag);
+  const desktopSize = isFeature ? DESKTOP_PAGE_WIDTH : DESKTOP_TEXT_WIDTH;
+  const phoneSize = isFeature ? PHONE_BOOK_WIDTH : PHONE_TEXT_WIDTH;
   const preview = picture.preview === undefined ? '' : ` data-preview="${picture.preview}"`;
   const attributes =
     ` src="${picture.src}" srcset="${picture.srcset}"` +
-    ` sizes="(min-width: 768px) ${sizes}, ${PHONE_BOOK_WIDTH}"${preview}`;
+    ` sizes="(min-width: 768px) ${desktopSize}, ${phoneSize}"${preview}`;
   return tag.replace(SOURCE_ATTRIBUTE, () => attributes);
 }
 

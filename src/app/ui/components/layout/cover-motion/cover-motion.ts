@@ -25,9 +25,16 @@ export class CoverMotion {
 
   protected readonly isHome = computed(() => this.bookService.activePageType() === PageType.Home);
 
-  protected settle(event: TransitionEvent): void {
-    if (event.target !== event.currentTarget) return;
+  protected settleSlide(event: TransitionEvent): void {
+    if (event.target !== event.currentTarget || !this.stateService.isDesktop()) return;
     if (this.coverMotion.isOpen()) return;
     this.coverMotion.land();
+  }
+
+  protected settleLeaf(event: TransitionEvent): void {
+    if (event.target !== event.currentTarget || this.stateService.isDesktop()) return;
+    if (this.coverMotion.isOpen()) return this.coverMotion.endTurn();
+    this.coverMotion.land();
+    this.coverMotion.endTurn();
   }
 }

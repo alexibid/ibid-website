@@ -6,10 +6,13 @@ import { PageType } from '../../../../domain/models/page-type.enum';
 import { BookService } from '../../../../infrastructure/services/book.service';
 import {
   BOOK_NAVIGATION_FIXTURES,
-  CHAPTER_PAGINATION_FIXTURES,
-  createBookPaginationDeps,
-  createRouterMock
+  createRouterMock,
+  stubMotionPreference
 } from '../../../../../mocks/book-navigation.mock';
+import {
+  CHAPTER_PAGINATION_FIXTURES,
+  createBookPaginationDeps
+} from '../../../../../mocks/chapter-pagination.mock';
 import { PageTurn } from '../page-turn/page-turn';
 import {
   Footer,
@@ -36,6 +39,8 @@ function queryButton(fixture: ComponentFixture<Footer>, selector: string): HTMLB
   return el;
 }
 
+const { prefaceSlug, prefaceUrl, chapterOneUrl } = BOOK_NAVIGATION_FIXTURES;
+
 describe('Footer', () => {
   let fixture: ComponentFixture<Footer>;
   let bookService: BookService;
@@ -46,7 +51,8 @@ describe('Footer', () => {
   beforeEach(async () => {
     sessionStorage.clear();
     vi.useFakeTimers();
-    router = createRouterMock('/preface', 'resolve');
+    stubMotionPreference(true);
+    router = createRouterMock(prefaceUrl, 'resolve');
     await TestBed.configureTestingModule({
       imports: [Footer],
       providers: [{ provide: Router, useValue: router }]
@@ -64,13 +70,14 @@ describe('Footer', () => {
   afterEach(() => {
     sessionStorage.clear();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     TestBed.resetTestingModule();
   });
 
   it('should render and update bottom page numbers for mobile single-page and desktop spread advances, and hide on cover and exit', () => {
-    bookService.setPageCount('preface', 4);
+    bookService.setPageCount(prefaceSlug, 4);
     bookService.activePageType.set(PageType.Chapter);
-    bookService.activeChapterSlug.set('preface');
+    bookService.activeChapterSlug.set(prefaceSlug);
 
     stateService.isDesktop.set(false);
     bookService.currentChapterPage.set(1);
@@ -140,8 +147,8 @@ describe('Footer', () => {
     bookService.navigationRequest.subscribe(direction => requests.push(direction));
     stateService.isDesktop.set(false);
     bookService.activePageType.set(PageType.Chapter);
-    bookService.activeChapterSlug.set('preface');
-    bookService.setPageCount('preface', 4);
+    bookService.activeChapterSlug.set(prefaceSlug);
+    bookService.setPageCount(prefaceSlug, 4);
     bookService.currentChapterPage.set(2);
     fixture.detectChanges();
 
@@ -186,8 +193,8 @@ describe('Footer', () => {
     bookService.navigationRequest.subscribe(direction => requests.push(direction));
     stateService.isDesktop.set(false);
     bookService.activePageType.set(PageType.Chapter);
-    bookService.activeChapterSlug.set('preface');
-    bookService.setPageCount('preface', 4);
+    bookService.activeChapterSlug.set(prefaceSlug);
+    bookService.setPageCount(prefaceSlug, 4);
     bookService.currentChapterPage.set(2);
     fixture.detectChanges();
 
@@ -209,7 +216,7 @@ describe('Footer', () => {
 
     await vi.advanceTimersByTimeAsync(BOOK_NAVIGATION_FIXTURES.navigationDelayMs);
     expect(router.navigate).toHaveBeenCalledTimes(1);
-    expect(router.navigate).toHaveBeenCalledWith(['/chapter-one']);
+    expect(router.navigate).toHaveBeenCalledWith([chapterOneUrl]);
     expect(stateService.isTransitioning()).toBe(false);
 
     await vi.advanceTimersByTimeAsync(BOOK_NAVIGATION_FIXTURES.navigationDelayMs);

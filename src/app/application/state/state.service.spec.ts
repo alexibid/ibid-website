@@ -4,12 +4,11 @@ import { provideRouter, Router } from '@angular/router';
 import { PageType } from '../../domain/models/page-type.enum';
 import { BookService } from '../../infrastructure/services/book.service';
 import { I18nService } from '../../infrastructure/services/i18n.service';
+import { BOOK_NAVIGATION_FIXTURES, STATE_SERVICE_FIXTURES } from '../../../mocks/book-navigation.mock';
 import {
-  BOOK_NAVIGATION_FIXTURES,
   CHAPTER_PAGINATION_FIXTURES,
-  createBookPaginationDeps,
-  STATE_SERVICE_FIXTURES
-} from '../../../mocks/book-navigation.mock';
+  createBookPaginationDeps
+} from '../../../mocks/chapter-pagination.mock';
 import { type ChapterEstimator, StateService } from './state.service';
 
 @Component({
@@ -25,12 +24,17 @@ const {
   enChapterPath,
   enChapterUrl,
   enChapterLang,
+  enExitUrl,
   ptCoverLang,
   prefaceSlug,
   chapterOneSlug,
   prefacePageCount,
   chapterOnePageCount
 } = STATE_SERVICE_FIXTURES;
+const {
+  currentSlug,
+  precedingSlugs: [first, second]
+} = CHAPTER_PAGINATION_FIXTURES;
 
 describe('StateService', () => {
   let stateService: StateService;
@@ -72,9 +76,9 @@ describe('StateService', () => {
     bookService.activeChapterSlug.set(chapterOneSlug);
     bookService.currentChapterPage.set(1);
 
-    expect(stateService.currentState().page).toBe(2);
-    expect(stateService.currentState().leftPage).toBe(1);
-    expect(stateService.currentState().rightPage).toBe(2);
+    expect(stateService.currentState().page).toBe(0);
+    expect(stateService.currentState().leftPage).toBe(-1);
+    expect(stateService.currentState().rightPage).toBe(0);
 
     bookService.setPageCount(prefaceSlug, prefacePageCount);
 
@@ -119,7 +123,7 @@ describe('StateService', () => {
     expect(bookService.activePageType()).toBe(PageType.Chapter);
     expect(i18n.currentLangCode()).toBe(enChapterLang);
     expect(stateService.prevLink()).toBe(`/${enPrefacePath}`);
-    expect(stateService.nextLink()).toBe('/en/exit');
+    expect(stateService.nextLink()).toBe(enExitUrl);
     expect(stateService.currentState().lang).toBe(enChapterLang);
     expect(stateService.currentState().page).toBe(prefacePageCount + 1);
     expect(stateService.currentState().leftPage).toBe(prefacePageCount + 1);
@@ -145,6 +149,7 @@ describe('StateService', () => {
     expect(bookService.flipDirection()).toBe(-1);
 
     await vi.advanceTimersByTimeAsync(BOOK_NAVIGATION_FIXTURES.navigationDelayMs);
+    await Promise.resolve();
     expect(stateService.isTransitioning()).toBe(false);
 
     navigateSpy.mockClear();
@@ -189,8 +194,8 @@ describe('StateService', () => {
     const estimator = vi.fn<ChapterEstimator>(() => 5);
     const getPage = vi.spyOn(deps.contentRepo, 'getPage');
 
-    deps.bookService.setPageCount('pt/first', 8);
-    stateService.recordMeasuredChapterPage(host, deps, { slug: 'pt/first', totalCols: 8 });
+    deps.bookService.setPageCount(first, 8);
+    stateService.recordMeasuredChapterPage(host, deps, { slug: first, totalCols: 8 });
 
     const syncPromise = stateService.syncAllChapterPageCounts(host, deps, estimator);
     expect(getPage).not.toHaveBeenCalled();
@@ -198,13 +203,29 @@ describe('StateService', () => {
     await syncPromise;
 
     expect(getPage.mock.calls).toEqual([
-      ['pt/first', { priority: 'low' }],
-      ['pt/second', { priority: 'low' }]
+      [first, { priority: 'low' }],
+      [second, { priority: 'low' }]
     ]);
 
     expect(estimator).toHaveBeenCalledTimes(2);
-    expect(deps.bookService.getChapterPages('pt/first')).toBe(8);
-    expect(deps.bookService.getChapterPages('pt/second')).toBe(5);
-    expect(deps.bookService.getChapterPages('pt/current')).toBe(5);
+    expect(deps.bookService.getChapterPages(first)).toBe(8);
+    expect(deps.bookService.getChapterPages(second)).toBe(5);
+    expect(deps.bookService.getChapterPages(currentSlug)).toBe(5);
+  });
+
+  it('should be desktop from 768 pixels wide and not below it after a resize', () => {
+    const originalWidth = window.innerWidth;
+    const resizeTo = (width: number): boolean => {
+      Object.defineProperty(window, 'innerWidth', { value: width, configurable: true, writable: true });
+      window.dispatchEvent(new Event('resize'));
+      return stateService.isDesktop();
+    };
+
+    try {
+      expect(resizeTo(767)).toBe(false);
+      expect(resizeTo(768)).toBe(true);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: originalWidth, configurable: true, writable: true });
+    }
   });
 });

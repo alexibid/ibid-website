@@ -10,6 +10,18 @@ describe('GlobalAlertComponent', () => {
   let uiError: UiErrorService;
 
   beforeEach(async () => {
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+      }
+    });
+    Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.removeAttribute('open');
+      }
+    });
     await TestBed.configureTestingModule({
       imports: [GlobalAlertComponent],
       providers: [{ provide: PLATFORM_ID, useValue: 'browser' }]
@@ -22,6 +34,8 @@ describe('GlobalAlertComponent', () => {
   });
 
   afterEach(() => {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
     document.cookie = 'ibid-lang=; path=/; max-age=0';
     TestBed.resetTestingModule();
   });
@@ -31,7 +45,7 @@ describe('GlobalAlertComponent', () => {
     if (!(root instanceof HTMLElement)) {
       return null;
     }
-    const dialog = root.querySelector('.global-alert-dialog');
+    const dialog = root.querySelector('.global-alert');
     if (!dialog) {
       return null;
     }
@@ -86,5 +100,29 @@ describe('GlobalAlertComponent', () => {
     button?.click();
     fixture.detectChanges();
     expect(readDialog()).toBeNull();
+  });
+
+  it('should name the dialog by its title and message, close on Escape and give the focus back to the opener', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+
+    uiError.showError('error-generic');
+    fixture.detectChanges();
+    const dialog = fixture.nativeElement.querySelector('.global-alert');
+    const textOf = (attribute: string): string | undefined =>
+      document.getElementById(dialog.getAttribute(attribute))?.textContent?.trim();
+
+    expect(dialog.open).toBe(true);
+    expect(dialog.getAttribute('role')).toBe('alertdialog');
+    expect(textOf('aria-labelledby')).toBe(dialog.querySelector('h2').textContent.trim());
+    expect(textOf('aria-describedby')).toBe(dialog.querySelector('p').textContent.trim());
+
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    fixture.detectChanges();
+
+    expect(readDialog()).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
   });
 });

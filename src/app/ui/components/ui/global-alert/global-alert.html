@@ -1,13 +1,16 @@
 @if (alertData(); as alert) {
-  <div class="global-alert-overlay">
-    <div class="global-alert-dialog">
-      <h2>{{ alert.title }}</h2>
-      <p>{{ alert.message }}</p>
-      
-      <button (click)="closeAlert()">
-        <!-- Fallback to 'Close' or the dictionary value if defined -->
-        {{ alert.close }}
-      </button>
-    </div>
-  </div>
+  <dialog
+    #alertDialog
+    class="global-alert"
+    role="alertdialog"
+    aria-labelledby="global-alert-title"
+    aria-describedby="global-alert-message"
+    (cancel)="closeAlert(); $event.preventDefault()"
+  >
+    <h2 class="global-alert__title" id="global-alert-title">{{ alert.title }}</h2>
+    <p class="global-alert__message" id="global-alert-message">{{ alert.message }}</p>
+    <button class="global-alert__close" type="button" autofocus (click)="closeAlert()">
+      {{ alert.close }}
+    </button>
+  </dialog>
 }

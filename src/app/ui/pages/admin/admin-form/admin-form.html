@@ -96,6 +96,7 @@
   <div class="modal-backdrop" (click)="closeImageModal()">
     <div class="image-modal" role="dialog" aria-modal="true"
       aria-labelledby="image-modal-title"
+      (keydown.escape)="closeImageModal()"
       (click)="$event.stopPropagation()">
       <header class="image-modal__header">
         <h3 class="image-modal__title" id="image-modal-title">Image Properties</h3>

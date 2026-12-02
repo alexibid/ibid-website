@@ -265,6 +265,7 @@ describe('Exit', () => {
     for (const [field, editedValue] of fieldCases) {
       field.focus();
       expect(document.activeElement).toBe(field);
+      scrollToSpy.mockClear();
       for (const scrollLeft of [midScrollLeft, 0, endScrollLeft]) {
         root.scrollLeft = scrollLeft;
         for (const key of CONTACT_FORM_FIXTURES.editingKeys) {

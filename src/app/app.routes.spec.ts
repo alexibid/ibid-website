@@ -21,6 +21,9 @@ import {
   PUBLISHED_BOOK
 } from '../mocks/app-routes.mock';
 import { createMockContactFacade } from '../mocks/contact-facade.mock';
+import { stubMotionPreference } from '../mocks/book-navigation.mock';
+
+const HOME_COVER_AUTO_OPEN_MS = 4000;
 
 function deepestRoute(router: Router): ActivatedRouteSnapshot {
   let current = router.routerState.snapshot.root;
@@ -109,6 +112,7 @@ describe('published book', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
+    stubMotionPreference(true);
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
@@ -120,6 +124,7 @@ describe('published book', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     sessionStorage.clear();
     document.cookie = 'ibid-lang=; path=/; max-age=0';
     TestBed.resetTestingModule();
@@ -174,24 +179,37 @@ describe('published book', () => {
     expect(headingsOf(await visit(harness, PUBLISHED_BOOK.exitUrl))).toHaveLength(1);
   });
 
-  it('should show the index by itself 5 seconds after opening its address, not on the language home', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    const harness = await openBook();
+  describe('cover opening by itself', () => {
     const isCoverOpen = (root: HTMLElement): boolean =>
       root.querySelector('website-cover-motion')?.classList.contains('cover-motion--open') ?? false;
-    const wait = async (milliseconds: number): Promise<void> => {
+
+    async function waitFor(harness: RouterTestingHarness, milliseconds: number): Promise<void> {
       await vi.advanceTimersByTimeAsync(milliseconds);
       harness.detectChanges();
-    };
+    }
 
-    const home = await visit(harness, PUBLISHED_BOOK.homeUrl);
-    await wait(PUBLISHED_BOOK.indexRevealDelayMs);
-    expect(isCoverOpen(home)).toBe(false);
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    });
 
-    const index = await visit(harness, PUBLISHED_BOOK.indexUrl);
-    await wait(PUBLISHED_BOOK.indexRevealDelayMs - 1);
-    expect(isCoverOpen(index)).toBe(false);
-    await wait(1);
-    expect(isCoverOpen(index)).toBe(true);
+    it('should open the language home cover by itself after 4 seconds', async () => {
+      const harness = await openBook();
+
+      const home = await visit(harness, PUBLISHED_BOOK.homeUrl);
+      await waitFor(harness, HOME_COVER_AUTO_OPEN_MS - 1);
+      expect(isCoverOpen(home)).toBe(false);
+      await waitFor(harness, 1);
+      expect(isCoverOpen(home)).toBe(true);
+    });
+
+    it('should show the index by itself after the same 4 seconds when opening its address', async () => {
+      const harness = await openBook();
+
+      const index = await visit(harness, PUBLISHED_BOOK.indexUrl);
+      await waitFor(harness, HOME_COVER_AUTO_OPEN_MS - 1);
+      expect(isCoverOpen(index)).toBe(false);
+      await waitFor(harness, 1);
+      expect(isCoverOpen(index)).toBe(true);
+    });
   });
 });

@@ -203,11 +203,31 @@
         }
       }
     },
-    "test": {
-      "executor": "@angular/build:unit-test",
+    "test-node": {
+      "executor": "nx:run-commands",
+      "cache": true,
       "inputs": [
         "default",
         "^production",
+        "{workspaceRoot}/tools/vitest/**/*",
+        "{projectRoot}/vitest.node.config.mts",
+        "{workspaceRoot}/tools/projects/ibid-website/**/*",
+        "{workspaceRoot}/tools/public-bundle/**/*",
+        "{workspaceRoot}/tools/hashed-images/**/*",
+        "{workspaceRoot}/tools/static-css/**/*",
+        "{workspaceRoot}/tools/builder/config-module.mjs"
+      ],
+      "options": {
+        "command": "npx vitest run -c apps/ibid-website/vitest.node.config.mts"
+      }
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "dependsOn": ["test-node"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/tools/vitest/**/*",
         "{workspaceRoot}/tools/projects/ibid-website/**/*",
         "{workspaceRoot}/tools/public-bundle/**/*",
         "{workspaceRoot}/tools/hashed-images/**/*",
@@ -216,7 +236,17 @@
       ],
       "options": {
         "tsConfig": "apps/ibid-website/tsconfig.spec.json",
-        "buildTarget": "ibid-website:build-app:development,unit-test"
+        "buildTarget": "ibid-website:build-app:development,unit-test",
+        "exclude": [
+          "app/app.delivery.spec.ts",
+          "app/app.hosting.spec.ts",
+          "app/app.public-build.spec.ts",
+          "app/app.seo-check.spec.ts",
+          "styles/fold-budget.spec.ts",
+          "styles/base/font-faces.spec.ts",
+          "styles/base/font-preloads.spec.ts",
+          "styles/base/image-preloads.spec.ts"
+        ]
       }
     },
     "serve-e2e": {

@@ -108,7 +108,7 @@ export class MetaService {
 
   private generateMetaTags(location: string): void {
     const baseOrigin = SITE_ORIGIN;
-    const currentPath = this.router.url.split('?')[0];
+    const currentPath = this.router.url.split(/[?#]/)[0];
     this.createLinkElement('canonical', `${baseOrigin}${currentPath}`);
     if (!location) {
       return;

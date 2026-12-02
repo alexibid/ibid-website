@@ -42,18 +42,9 @@ export class StaticExportService {
     const pictureHtml = await this.renderPictures(
       preparedPages.map((page) => page.sanitizedHtml),
     );
-    const sanitizedPages = preparedPages.map((page, index) => ({
+    const exportPages = preparedPages.map((page, index) => ({
       ...page,
       sanitizedHtml: pictureHtml[index],
-    }));
-    const imageDimensions = await loadImageDimensions(
-      this.fs,
-      this.config.mediaDir,
-      sanitizedPages.map((page) => page.sanitizedHtml),
-    );
-    const exportPages = sanitizedPages.map((page) => ({
-      ...page,
-      sanitizedHtml: enrichPageImages(page.sanitizedHtml, imageDimensions),
     }));
     const manifest: StaticRoutesManifest = {
       version: 1,
@@ -89,8 +80,13 @@ export class StaticExportService {
     };
   }
 
-  renderPictures(htmlPages: readonly string[]): Promise<string[]> {
-    return renderPagePictures({ fs: this.fs, mediaDir: this.config.mediaDir }, htmlPages);
+  async renderPictures(htmlPages: readonly string[]): Promise<string[]> {
+    const pictureHtml = await renderPagePictures(
+      { fs: this.fs, mediaDir: this.config.mediaDir },
+      htmlPages,
+    );
+    const imageDimensions = await loadImageDimensions(this.fs, this.config.mediaDir, pictureHtml);
+    return pictureHtml.map((html) => enrichPageImages(html, imageDimensions));
   }
 }
 

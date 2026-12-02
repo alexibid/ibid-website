@@ -2,105 +2,18 @@ import { Injectable, OnDestroy, computed, effect, inject, signal, PLATFORM_ID } 
 import { isPlatformBrowser } from '@angular/common';
 import { Router, ActivatedRoute, NavigationEnd, type NavigationExtras } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import {
-  BookService, turnCoverDelayMs, type EstimateOptions, buildPaginationViewportKey, readStoredPageCounts, writeStoredPageCounts
-} from '../../infrastructure/services/book.service';
+import { BookService, turnCoverDelayMs } from '../../infrastructure/services/book.service';
 import { I18nService } from '../../infrastructure/services/i18n.service';
-import { RoutingService } from '../../infrastructure/services/routing.service';
 import { PageType } from '../../domain/models/page-type.enum';
-import { CmsPage, type CmsRouteData } from '../../domain/models/cms.interface';
-import type {
-  ContentReadRepository, ContentRequestOptions
-} from '../../domain/repositories/content.repository';
+import { CmsPage } from '../../domain/models/cms.interface';
 import { isPageType } from '../../domain/models/static-routes.model';
-import { afterPageLoadIdle } from './page-idle';
+import {
+  type BookPaginationDeps, type ChapterEstimator, recordMeasuredChapterPage, syncAllChapterPageCounts
+} from './chapter-page-counts';
 
-export type BookPaginationDeps = {
-  readonly bookService: BookService; readonly routingService: RoutingService;
-  readonly contentRepo: ContentReadRepository; readonly isDesktop: boolean;
-};
-
-export type ChapterEstimator = (host: HTMLElement, page: CmsRouteData, options: EstimateOptions) => number | Promise<number>;
-
-const chapterCountCache = new Map<string, Map<string, number>>();
-const domMeasuredKeys = new Set<string>();
-let syncEpoch = 0;
-const BACKGROUND_REQUEST: ContentRequestOptions = { priority: 'low' };
-
-function listChapterSlugs(deps: BookPaginationDeps): readonly string[] {
-  return deps.bookService.dynamicRouteOrder().filter(slug => deps.routingService.hasPage(slug, PageType.Chapter));
-}
-
-function buildChapterViewportKey(host: HTMLElement, deps: BookPaginationDeps, slugs: readonly string[]): string {
-  const signature = slugs.map(slug => {
-    const page = deps.routingService.getPage(slug);
-    return `${slug}:${page.pageId}:${page.title.length}:${page.content.length}`;
-  }).join('|');
-  return buildPaginationViewportKey(host, { isDesktop: deps.isDesktop, signature });
-}
-
-async function loadChapterPages(slugs: readonly string[], deps: BookPaginationDeps): Promise<readonly { readonly slug: string; readonly page: CmsRouteData }[]> {
-  await afterPageLoadIdle();
-  return Promise.all(slugs.map(async slug => {
-    const basePage = deps.routingService.getPage(slug);
-    if (basePage.content !== '') return { slug, page: basePage };
-    const fullPage = await deps.contentRepo.getPage(basePage.pageId, BACKGROUND_REQUEST);
-    return { slug, page: { ...basePage, title: fullPage.title || basePage.title, content: fullPage.content } };
-  }));
-}
-
-function scheduleFontResync(host: HTMLElement, deps: BookPaginationDeps, context: { readonly epoch: number; readonly estimate: ChapterEstimator }): void {
-  if (!document.fonts || document.fonts.status === 'loaded') return;
-  void document.fonts.ready.then(() => {
-    if (context.epoch === syncEpoch && host.isConnected && document.fonts.status === 'loaded') {
-      void syncAllChapterPageCounts(host, deps, context.estimate);
-    }
-  });
-}
-
-export async function syncAllChapterPageCounts(host: HTMLElement, deps: BookPaginationDeps, estimate: ChapterEstimator): Promise<void> {
-  const slugs = host.clientWidth > 0 && host.clientHeight > 0 ? listChapterSlugs(deps) : [];
-  if (slugs.length === 0) return;
-  const initialKey = buildChapterViewportKey(host, deps, slugs);
-  const cached = chapterCountCache.get(initialKey) ?? readStoredPageCounts(initialKey);
-  if (slugs.every(slug => cached.has(slug))) {
-    chapterCountCache.set(initialKey, cached);
-    slugs.forEach(slug => deps.bookService.setPageCount(slug, cached.get(slug) ?? 1));
-    return;
-  }
-  const epoch = ++syncEpoch;
-  const pages = await loadChapterPages(slugs, deps);
-  const fontsReady = document.fonts?.ready ?? Promise.resolve();
-  await Promise.race([fontsReady, new Promise(resolve => setTimeout(resolve, 250))]);
-  if (epoch !== syncEpoch) return;
-  scheduleFontResync(host, deps, { epoch, estimate });
-  const key = buildChapterViewportKey(host, deps, slugs);
-  const nextCache = new Map<string, number>();
-  const options: EstimateOptions = { isDesktop: deps.isDesktop };
-  for (const { slug, page } of pages) {
-    const measured = domMeasuredKeys.has(`${key}\0${slug}`);
-    const count = measured ? deps.bookService.getChapterPages(slug) : await estimate(host, page, options);
-    if (epoch !== syncEpoch) return;
-    nextCache.set(slug, count);
-    if (!measured) deps.bookService.setPageCount(slug, count);
-  }
-  chapterCountCache.set(key, nextCache);
-  writeStoredPageCounts(key, nextCache);
-}
-
-export function recordMeasuredChapterPage(
-  host: HTMLElement, deps: BookPaginationDeps, entry: { readonly slug: string; readonly totalCols: number }
-): void {
-  if (host.clientWidth <= 0 || host.clientHeight <= 0) return;
-  const slugs = listChapterSlugs(deps);
-  if (!slugs.includes(entry.slug)) return;
-  const key = buildChapterViewportKey(host, deps, slugs);
-  domMeasuredKeys.add(`${key}\0${entry.slug}`);
-  const counts = chapterCountCache.get(key) ?? readStoredPageCounts(key);
-  counts.set(entry.slug, entry.totalCols);
-  chapterCountCache.set(key, counts);
-  writeStoredPageCounts(key, counts);
-}
+export {
+  recordMeasuredChapterPage, syncAllChapterPageCounts, type BookPaginationDeps, type ChapterEstimator
+} from './chapter-page-counts';
 
 @Injectable({
   providedIn: 'root'
@@ -128,6 +41,10 @@ export class StateService implements OnDestroy {
 
   public readonly isDesktopCoverStage = computed(
     () => this.isDesktop() && this.bookService.activePageType() === PageType.Home
+  );
+
+  public readonly isCoverStage = computed(
+    () => this.bookService.activePageType() === PageType.Home
   );
 
   public readonly isOnCover = computed(() => {
@@ -170,9 +87,7 @@ export class StateService implements OnDestroy {
       this.bookService.activePageType(),
       this.bookService.currentChapterPage()
     ];
-    const absoluteColumnIndex = type === PageType.Chapter
-      ? (this.bookService.getStartingPage(slug) || 1) + pageInChapter - 1
-      : 0;
+    const absoluteColumnIndex = this.numberOf(type, slug, pageInChapter);
     const spreadNumber = Math.ceil(absoluteColumnIndex / 2);
     return {
       page: absoluteColumnIndex, rightPage: spreadNumber * 2, leftPage: spreadNumber * 2 - 1,
@@ -203,6 +118,12 @@ export class StateService implements OnDestroy {
 
   ngOnDestroy(): void {
     this.cancelScheduledNavigation();
+  }
+
+  private numberOf(type: PageType | null, slug: string, pageInChapter: number): number {
+    const isNumbered = type === PageType.Chapter || (type === PageType.Exit && !this.isOnCover());
+    const startingPage = isNumbered ? this.bookService.getStartingPage(slug) : 0;
+    return startingPage > 0 ? startingPage + pageInChapter - 1 : 0;
   }
 
   public resolveSlugFromUrl(rawUrl: string): string {

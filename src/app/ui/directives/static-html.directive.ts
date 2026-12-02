@@ -1,6 +1,6 @@
 import { Directive, ElementRef, SecurityContext, effect, inject, input } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { showPicturePreviews } from './picture-previews';
+import { showPicturePreviews, withLazyLoading } from './picture-previews';
 
 function contentSignature(root: ParentNode): string {
   const images = Array.from(root.querySelectorAll('img, source'), (node) => node.getAttribute('src') ?? node.getAttribute('srcset'));
@@ -31,8 +31,9 @@ export class StaticHtmlDirective {
   private render(html: string): void {
     if (this.keepsPrerendered(html)) return;
     this.prerenderedSignature = '';
-    this.element.innerHTML = html;
-    showPicturePreviews(this.element, this.websiteStaticHtml());
+    const rawHtml = this.websiteStaticHtml();
+    this.element.innerHTML = withLazyLoading(html, rawHtml);
+    showPicturePreviews(this.element, rawHtml);
   }
 
   private keepsPrerendered(html: string): boolean {

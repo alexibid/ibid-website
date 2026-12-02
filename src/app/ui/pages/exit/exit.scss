@@ -129,7 +129,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: calc(0.125 * var(--text-unit));
+  @media (min-width: 768px) {
+    gap: calc(0.2 * var(--text-unit));
+  }
   margin-bottom: var(--contact-group-gap);
   padding-bottom: var(--contact-error-reserve);
   break-inside: avoid-column;
@@ -138,7 +141,7 @@
   }
   &__label {
     @extend %contact-copy;
-    font-size: 0.8rem;
+    font-size: calc(0.8 * var(--text-unit));
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -234,7 +237,7 @@
 }
 %contact-notice {
   @extend %contact-copy;
-  font-size: 0.8rem;
+  font-size: var(--contact-notice-font-size);
   color: var(--color-grey-700);
   break-inside: avoid-column;
 }

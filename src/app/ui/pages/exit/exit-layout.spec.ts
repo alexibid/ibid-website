@@ -68,13 +68,14 @@ describe('Exit layout and pagination parity', () => {
       ]
     }).compileComponents();
 
+    vi.useFakeTimers();
     bookService = TestBed.inject(BookService);
     fixture = TestBed.createComponent(Exit);
     nav = fixture.debugElement.injector.get(BookNavigationDirective);
     Object.defineProperty(requireHost(fixture), 'scrollTo', { value: vi.fn(), configurable: true });
     fixture.componentRef.setInput('lang', CONTACT_LAYOUT_FIXTURES.exitLang);
     fixture.detectChanges();
-    await fixture.whenStable();
+    await CONTACT_HTTP_FIXTURES.flushMicrotasks();
     fixture.detectChanges();
   });
 
@@ -97,7 +98,6 @@ describe('Exit layout and pagination parity', () => {
     Object.defineProperty(root, 'clientHeight', { value: CONTACT_LAYOUT_FIXTURES.desktopViewport.height, configurable: true });
     Object.defineProperty(root, 'scrollWidth', { get: () => currentScrollWidth, configurable: true });
 
-    vi.useFakeTimers();
     setViewportWidth(CONTACT_LAYOUT_FIXTURES.desktopViewport.width);
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(350);
@@ -191,6 +191,19 @@ describe('Exit layout and pagination parity', () => {
       if (this.id === 'back-cover') return CONTACT_LAYOUT_FIXTURES.paddedScrollWidth;
       return 0;
     });
+    const realGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this === root) {
+        return new DOMRect(0, 0, CONTACT_LAYOUT_FIXTURES.desktopViewport.width, CONTACT_LAYOUT_FIXTURES.desktopViewport.height);
+      }
+      if (this.classList.contains('form-confirmation')) {
+        return new DOMRect(CONTACT_LAYOUT_FIXTURES.desktopViewport.width - currentScrollLeft, 0, 100, 100);
+      }
+      if (this.id === 'back-cover') {
+        return new DOMRect(CONTACT_LAYOUT_FIXTURES.paddedScrollWidth - currentScrollLeft, 0, 100, 100);
+      }
+      return realGetBoundingClientRect.call(this);
+    });
 
     fillContactForm(root, CONTACT_LAYOUT_FIXTURES.validSubmission);
 
@@ -199,7 +212,8 @@ describe('Exit layout and pagination parity', () => {
     submitButton.click();
     await CONTACT_HTTP_FIXTURES.flushMicrotasks();
     httpMock.expectOne(CONTACT_HTTP_FIXTURES.contactEndpoint).flush(CONTACT_HTTP_FIXTURES.successBody);
-    await fixture.whenStable();
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(20);
     fixture.detectChanges();
 
     expect(scrollToSpy).toHaveBeenCalledWith({ left: CONTACT_LAYOUT_FIXTURES.desktopViewport.width, behavior: 'instant' });

@@ -5,13 +5,13 @@ import { PageType } from '../../../domain/models/page-type.enum';
 import { BookService } from '../../../infrastructure/services/book.service';
 import { RoutingService } from '../../../infrastructure/services/routing.service';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
+import { createActivatedRouteMock } from '../../../../mocks/book-navigation.mock';
 import {
   CHAPTER_PAGINATION_FIXTURES,
-  createActivatedRouteMock,
   createChapterPaginationContentRepoMock,
   createChapterRouterMock,
   createRoutingServiceMock
-} from '../../../../mocks/book-navigation.mock';
+} from '../../../../mocks/chapter-pagination.mock';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { Chapter } from './chapter';
 

@@ -1,8 +1,10 @@
-import { Component, computed, effect, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BookFacade } from '../../../application/facades/book.facade';
 import { I18nService } from '../../../infrastructure/services/i18n.service';
 import { StateService } from '../../../application/state/state.service';
+import { CoverAutoOpenState } from '../../../application/state/cover-auto-open.state';
+import { PageNumbersService } from '../../../infrastructure/services/page-numbers.service';
 import { BookService } from '../../../infrastructure/services/book.service';
 import { RoutingService } from '../../../infrastructure/services/routing.service';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
@@ -18,7 +20,7 @@ import { Cover } from '../../components/cover/cover';
 
 const INDEX_LOCATION = 'index';
 const INDEX_SECTION_ID = 'menu';
-const COVER_TO_INDEX_DELAY_MS = 5000;
+const COVER_TO_INDEX_DELAY_MS = 4000;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +47,9 @@ export class Home {
   private readonly routingService = inject(RoutingService);
   private readonly contentRepo = inject(CONTENT_READ_REPOSITORY);
   public readonly stateService = inject(StateService);
+  private readonly coverAutoOpen = inject(CoverAutoOpenState);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly pageNumbers = inject(PageNumbersService);
 
   public readonly sections = this.facade.sections;
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
@@ -97,16 +102,30 @@ export class Home {
     });
 
     this.scheduleIndexReveal();
+    this.destroyRef.onDestroy(() => this.coverAutoOpen.cancel());
   }
 
   private scheduleIndexReveal(): void {
     effect((onCleanup) => {
-      if (!this.isIndexPage() || this.sections().length === 0 || !this.stateService.isBrowser) return;
-      const timerId = this.bookService.indexRevealRequested()
-        ? setTimeout(() => this.revealRequestedIndex())
-        : setTimeout(() => this.nav.revealSectionFromCover(INDEX_SECTION_ID), COVER_TO_INDEX_DELAY_MS);
-      onCleanup(() => clearTimeout(timerId));
+      if (this.sections().length === 0 || !this.stateService.isBrowser) return;
+      if (this.isIndexPage() && this.bookService.indexRevealRequested()) {
+        const requestedId = setTimeout(() => this.revealRequestedIndex());
+        onCleanup(() => clearTimeout(requestedId));
+        return;
+      }
+      if (!this.coverAutoOpen.isPending()) return;
+      const stopListening = this.coverAutoOpen.listenForUserInput();
+      const timerId = setTimeout(() => this.openCoverToIndex(), COVER_TO_INDEX_DELAY_MS);
+      onCleanup(() => {
+        clearTimeout(timerId);
+        stopListening();
+      });
     });
+  }
+
+  private openCoverToIndex(): void {
+    this.coverAutoOpen.finish();
+    this.nav.revealSectionFromCover(INDEX_SECTION_ID);
   }
 
   private revealRequestedIndex(): void {

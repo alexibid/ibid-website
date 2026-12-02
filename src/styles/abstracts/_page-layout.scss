@@ -2,23 +2,18 @@
   display: block;
   width: 100%;
   height: 100%;
-  padding: var(--book-padding-h-mobile) var(--book-padding-w-mobile) var(--book-padding-h-mobile) 40px;
+  padding: var(--book-margin);
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: hidden;
+  overflow-wrap: anywhere;
 
   column-fill: auto;
-  column-width: calc(var(--book-width-mobile) - 40px - var(--book-padding-w-mobile));
-  column-gap: calc(40px + var(--book-padding-w-mobile));
+  column-width: calc(var(--book-width-mobile) - 2 * var(--book-margin));
+  column-gap: calc(2 * var(--book-margin));
 
   @media (min-width: 768px) {
-    width: 100%;
-    margin-left: 0;
-    padding: var(--book-padding-h-desktop) var(--book-padding-w-desktop);
-
     column-count: 2;
     column-width: auto;
-    column-gap: calc(2 * var(--book-padding-w-desktop));
-    column-fill: auto;
   }
 }

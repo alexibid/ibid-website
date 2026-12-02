@@ -1,5 +1,6 @@
 .cms-figure {
   margin: 0 0 calc(1 * var(--text-unit));
+  max-width: 100%;
   break-inside: avoid-column;
 
   &__caption {

@@ -5,7 +5,7 @@ import { CONFIG_MOCK_ENVS } from './static-export-fixtures.mock';
 const MEDIA_DIR = CONFIG_MOCK_ENVS.configured['MEDIA_DIR'] ?? '';
 
 const PAGE_HTML =
-  '<img class="cms-image img-landscape" src="/images/photo.webp" alt="Photo">' +
+  '<img class="cms-image img-feature" src="/images/photo.webp" alt="Photo">' +
   '<img class="cms-image" src="/images/diagram.webp" alt="Diagram">' +
   '<img src="https://cdn.example.com/remote.webp" alt="Remote">';
 

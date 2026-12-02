@@ -38,7 +38,7 @@ describe('exported content pictures', () => {
     const pageWidth = attributesOf(photo, ['sizes'])['sizes'];
     const textWidth = attributesOf(diagram, ['sizes'])['sizes'];
     expect(pageWidth).toMatch(/^\(min-width: 768px\) min\(49vw.+, min\(97vw/);
-    expect(textWidth).toMatch(/^\(min-width: 768px\) calc\(.+ - 120px\), min\(97vw/);
+    expect(textWidth).toMatch(/^\(min-width: 768px\) calc\(.+ - 48px\), calc\(min\(97vw/);
     expect(photo).toContain('data-preview="data:image/webp;base64,');
     expect(diagram).not.toContain('data-preview');
     expect(html).toContain(fixtures.remoteTag);

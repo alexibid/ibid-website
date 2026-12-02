@@ -1,7 +1,6 @@
 import {Component, inject, HostBinding, signal, effect, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BookService } from '../../../../infrastructure/services/book.service';
-import { PageType } from '../../../../domain/models/page-type.enum';
 import { StateService } from '../../../../application/state/state.service';
 
 @Component({
@@ -24,33 +23,37 @@ export class PageTurn {
 
   public leftPageNum = computed(() => {
     const s = this.state();
-    if (s.type !== PageType.Chapter) return 0;
+    if (s.page <= 0) return 0;
     return this.stateService.isDesktop() ? s.leftPage : s.page;
   });
 
   public rightPageNum = computed(() => {
     const s = this.state();
-    if (s.type !== PageType.Chapter) return 0;
+    if (s.page <= 0) return 0;
     return this.stateService.isDesktop() ? s.rightPage : s.page;
   });
 
   constructor() {
-    effect(() => {
+    effect((onCleanup) => {
       const isFlipping = this.bookService.isFlipping();
-      const dir = this.bookService.flipDirection();
+      const direction = this.bookService.flipDirection();
 
-      if (isFlipping) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (dir === 1) this.flippedNext.set(true);
-            if (dir === -1) this.flippedPrev.set(true);
-          });
-        });
-      } else {
+      if (!isFlipping) {
         this.flippedNext.set(false);
         this.flippedPrev.set(false);
+        return;
       }
+
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => this.turnLeaf(direction));
+      });
+      onCleanup(() => cancelAnimationFrame(frame));
     });
+  }
+
+  private turnLeaf(direction: number): void {
+    this.flippedNext.set(direction === 1);
+    this.flippedPrev.set(direction === -1);
   }
 
   @HostBinding('class.page-turn--to-cover') get isToCover() {

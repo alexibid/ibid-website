@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
+import { CoverAutoOpenState } from '../../../../application/state/cover-auto-open.state';
 import { TextSizeService } from '../../../../infrastructure/services/text-size.service';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { LangSelector } from '../lang-selector/lang-selector';
@@ -23,7 +24,15 @@ export class Settings {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 
+  private readonly coverAutoOpen = inject(CoverAutoOpenState);
+
   protected readonly isOpen = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (this.isOpen()) this.coverAutoOpen.cancel();
+    });
+  }
 
   protected toggle(): void {
     this.isOpen.update((open) => !open);

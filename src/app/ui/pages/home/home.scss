@@ -16,14 +16,14 @@
 .index-list {
   list-style: none;
   padding: 0;
-  margin: 0 0 2rem 0;
+  margin: 0 0 calc(2 * var(--text-unit)) 0;
   break-after: column;
 
   &__item {
     display: block;
     font-family: var(--font-serif);
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
+    font-size: calc(1.5 * var(--text-unit));
+    margin-bottom: calc(1 * var(--text-unit));
     opacity: 0.9;
     break-inside: avoid-column;
   }
@@ -37,7 +37,7 @@
     font: inherit;
     text-decoration: none;
     cursor: pointer;
-    font-size: 1.35rem;
+    font-size: calc(1.35 * var(--text-unit));
 
     &::after {
       content: "";
@@ -72,7 +72,7 @@
     order: 3;
     flex-shrink: 0;
     font-family: var(--font-sans);
-    font-size: 1.2rem;
+    font-size: calc(1.2 * var(--text-unit));
     opacity: 0.5;
   }
 }

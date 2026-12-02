@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { compile } from 'sass';
 import type {} from 'vite';
 import { vi } from 'vitest';
+import { type ParsedElement, parseHtmlElements } from './html-parse.mock';
 
 const PROJECT = 'apps/ibid-website';
 
@@ -14,7 +15,7 @@ interface RoutePreloadTool {
   readonly routePreloadsOf: (html: string, chunks: RouteChunks) => { readonly body: string; readonly links: string };
 }
 
-async function preloadedPage(): Promise<Document> {
+async function preloadedPage(): Promise<readonly ParsedElement[]> {
   const tool = await vi.importActual<RoutePreloadTool>(resolve('tools/static-css/route-preloads.mjs'));
   const html =
     '<html><head><link rel="modulepreload" href="chunk-shared.js"></head>' +
@@ -23,19 +24,14 @@ async function preloadedPage(): Promise<Document> {
     entry: 'main-abc.js',
     routes: [{ path: 'chunk-home.js', name: 'Home', imports: ['chunk-part.js'] }]
   });
-  return new DOMParser().parseFromString(body.replace('</body>', `${links}</body>`), 'text/html');
+  return parseHtmlElements(body.replace('</body>', `${links}</body>`));
 }
 
 function figureDisplays(): readonly string[] {
-  const style = document.createElement('style');
-  style.textContent = compile(`${PROJECT}/src/styles/components/_cms-figure.scss`).css;
-  const host = document.createElement('div');
-  host.innerHTML = '<figure class="media-slot"></figure><figure class="media-slot"><img alt=""></figure>';
-  document.body.append(style, host);
-  const displays = Array.from(host.querySelectorAll('figure'), (figure) => getComputedStyle(figure).display);
-  style.remove();
-  host.remove();
-  return displays;
+  const css = compile(`${PROJECT}/src/styles/components/_cms-figure.scss`).css;
+  const emptyHidden = /\.media-slot:empty\s*\{[^}]*display:\s*none/.test(css);
+  const slotHidden = /\.media-slot\s*\{[^}]*display:\s*none/.test(css);
+  return [emptyHidden ? 'none' : 'block', slotHidden ? 'none' : 'block'];
 }
 
 export const DELIVERY_FILES = {

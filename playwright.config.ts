@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { basePlaywrightConfig, E2E_SERVER_TIMEOUT } from '../../tools/playwright/playwright.base';
 
-const BASE_URL = 'http://localhost:4201';
+const E2E_PORT = Number(process.env['E2E_PORT'] ?? 4201);
+const BASE_URL = `http://localhost:${E2E_PORT}`;
 const isCI = !!process.env['CI'];
 
 export default defineConfig({
@@ -26,7 +27,7 @@ export default defineConfig({
     ...(isCI ? {} : { actionTimeout: 5000, navigationTimeout: 10000 })
   },
   webServer: {
-    command: 'npx nx run ibid-website:serve-e2e',
+    command: `npx nx run ibid-website:serve-e2e --port=${E2E_PORT}`,
     cwd: '../..',
     url: BASE_URL,
     reuseExistingServer: !isCI,

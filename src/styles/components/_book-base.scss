@@ -67,10 +67,19 @@
   scroll-snap-align: start;
 
   @media (min-width: 768px) {
-    width: calc(200% + (var(--book-padding-w-desktop) * 2));
+    width: calc(200% + 2 * var(--book-margin));
     display: flex;
     justify-content: center;
     align-items: center;
+  }
+
+  &--front {
+    @media (max-width: 767.98px) {
+      margin: calc(0px - var(--book-margin));
+      width: calc(100% + 2 * var(--book-margin));
+      height: var(--book-height-mobile);
+      break-after: column;
+    }
   }
 }
 
@@ -180,10 +189,34 @@
     }
   }
 
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: calc(1 * var(--text-unit));
+    font-family: var(--font-body);
+    font-size: calc(1 * var(--text-unit));
+    line-height: var(--book-line-height);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  th,
+  td {
+    padding: calc(0.5 * var(--text-unit));
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+    text-align: left;
+    vertical-align: top;
+  }
+
   em {
     font-style: italic;
     font-family: var(--font-serif);
     opacity: 0.8;
+  }
+
+  img,
+  table {
+    max-width: 100%;
   }
 
   img {
@@ -198,22 +231,17 @@
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
-
-    @media (max-width: 767.98px) {
-      width: calc(100% + 40px + var(--book-padding-w-mobile));
-      max-width: none;
-      max-height: none;
-      margin-left: -40px;
-      border-radius: 0;
-    }
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font: inherit;
   }
 
   .img-landscape-a {
-    @include full-bleed-image(50vh, 55vh, 24px);
+    @include contained-image(50vh, 55vh, 24px);
   }
 
   .img-landscape-b {
-    @include full-bleed-image(65vh, 70vh, 32px);
+    @include contained-image(65vh, 70vh, 32px);
   }
 
   .img-feature {
@@ -227,15 +255,13 @@
     background-size: cover;
     border-radius: 0;
     box-sizing: border-box;
-    margin: calc(0px - var(--book-padding-h-mobile)) calc(0px - var(--book-padding-w-mobile))
-      calc(0px - var(--book-padding-h-mobile)) -40px;
-    width: calc(100% + 40px + var(--book-padding-w-mobile));
+    margin: calc(0px - var(--book-margin));
+    width: calc(100% + 2 * var(--book-margin));
+    max-width: none;
     height: var(--book-height-mobile);
     max-height: none;
 
     @media (min-width: 768px) {
-      margin: calc(0px - var(--book-padding-h-desktop)) calc(0px - var(--book-padding-w-desktop));
-      width: calc(100% + (2 * var(--book-padding-w-desktop)));
       height: var(--book-height-desktop);
       background-image: var(--picture-preview-wide, var(--picture-preview));
     }

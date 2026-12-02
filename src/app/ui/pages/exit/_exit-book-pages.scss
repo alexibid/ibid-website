@@ -1,5 +1,11 @@
 @mixin exit-book-pages {
   .book-cover-page--back {
+    @media (max-width: 767.98px) {
+      margin: calc(0px - var(--book-margin));
+      width: calc(100% + 2 * var(--book-margin));
+      height: var(--book-height-mobile);
+      break-before: column;
+    }
     @media (min-width: 768px) {
       break-before: column;
     }
@@ -15,12 +21,12 @@
   }
   :where(.page-section--about) {
     ul {
-      margin: 1.5rem 0;
+      margin: calc(1.5 * var(--text-unit)) 0;
     }
     li {
       font-family: var(--font-serif);
-      font-size: 1.35rem;
-      margin-bottom: 1rem;
+      font-size: calc(1.35 * var(--text-unit));
+      margin-bottom: calc(1 * var(--text-unit));
       opacity: 0.9;
       break-inside: avoid-column;
     }

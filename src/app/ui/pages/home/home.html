@@ -1,7 +1,7 @@
 @if (sections().length > 0) {
 <div class="page-body">
   @if (stateService.coverData(); as cover) {
-  <website-cover id="cover" class="book-cover-page" [data]="cover" [isHeading]="!isIndexPage()"></website-cover>
+  <website-cover id="cover" class="book-cover-page book-cover-page--front" [attr.aria-hidden]="isIndexPage() ? 'true' : null" [data]="cover" [isHeading]="!isIndexPage()"></website-cover>
   <div class="page-break-spacer"></div>
   }
 
@@ -24,7 +24,7 @@
       <li class="index-list__item">
         <a class="index-list__link" [routerLink]="['/' + route.slug]">
           <span class="index-list__title">{{ route.title }}</span>
-          <span class="index-list__page">{{ ('' + bookService.getStartingPage(route.slug)).slice(-3) }}</span>
+          <span class="index-list__page">{{ pageNumbers.labelOf(route.slug) }}</span>
         </a>
       </li>
       }
@@ -34,7 +34,7 @@
         <li class="index-list__item">
           <a class="index-list__link" [routerLink]="['/' + route.slug]">
             <span class="index-list__title">{{ route.title }}</span>
-            <span class="index-list__page">{{ ('' + bookService.getStartingPage(route.slug)).slice(-3) }}</span>
+            <span class="index-list__page">{{ pageNumbers.labelOf(route.slug) }}</span>
           </a>
         </li>
         }

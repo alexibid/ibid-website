@@ -3,13 +3,15 @@ import { isPlatformBrowser } from '@angular/common';
 import { Subject } from 'rxjs';
 import { PageType } from '../../domain/models/page-type.enum';
 import { isRecord } from '../../domain/models/static-routes.model';
+import { countColumnPages, type FlowBlock } from '../../domain/utils/column-count.utils';
+
+export { countColumnPages, type FlowBlock };
 
 export type ImageDimensions = { readonly width: number; readonly height: number };
 export type LineFontSpec = { readonly size: number; readonly weight: number; readonly family: string; readonly serif: string };
-export type FlowBlock = { readonly marginTop: number; readonly height: number; readonly marginBottom: number; readonly keepWithNext?: boolean; readonly fullColumn?: boolean };
 export type EstimateOptions = { readonly isDesktop: boolean };
 export type LayoutMetrics = {
-  readonly columnWidth: number; readonly columnHeight: number; readonly bleedWidth: number;
+  readonly columnWidth: number; readonly columnHeight: number;
   readonly viewportHeight: number; readonly rootFontSize: number; readonly lineHeight: number;
   readonly headingGap: number; readonly isDesktop: boolean; readonly bodyFont: LineFontSpec;
   readonly titleFontSpec: LineFontSpec; readonly titleFont: string; readonly serifFont: string;
@@ -88,37 +90,6 @@ export function measureTextLines(source: Node | string, maxWidth: number, spec: 
   return state.lineCount;
 }
 
-function measureKeepGroupHeight(blocks: readonly FlowBlock[], startIndex: number): number {
-  let totalHeight = blocks[startIndex].height;
-  for (let index = startIndex; blocks[index].keepWithNext && index + 1 < blocks.length && !blocks[index + 1].fullColumn; index++) {
-    totalHeight += Math.max(blocks[index].marginBottom, blocks[index + 1].marginTop) + blocks[index + 1].height;
-  }
-  return totalHeight;
-}
-
-export function countColumnPages(
-  blocks: readonly FlowBlock[],
-  limits: { readonly columnHeight: number; readonly isDesktop: boolean }
-): number {
-  let [columnCount, usedHeight, previousMargin] = [1, 0, 0];
-  for (let index = 0; index < blocks.length; index++) {
-    const block = blocks[index];
-    if (block.fullColumn) {
-      if (usedHeight > 0) columnCount++;
-      if (index < blocks.length - 1) columnCount++;
-      [usedHeight, previousMargin] = [0, 0];
-      continue;
-    }
-    if (usedHeight > 0 && usedHeight + Math.max(previousMargin, block.marginTop) + measureKeepGroupHeight(blocks, index) > limits.columnHeight + 0.25) {
-      columnCount++;
-      [usedHeight, previousMargin] = [0, 0];
-    }
-    usedHeight += (usedHeight === 0 ? 0 : Math.max(previousMargin, block.marginTop)) + block.height;
-    previousMargin = block.marginBottom;
-  }
-  return limits.isDesktop ? columnCount + (columnCount % 2) : columnCount;
-}
-
 export function readStoredPageCounts(cacheKey: string): Map<string, number> {
   const counts = new Map<string, number>();
   try {
@@ -157,15 +128,15 @@ export function readLayoutMetrics(host: HTMLElement, options: EstimateOptions): 
   const styles = getComputedStyle(host);
   const rootFontSize = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) * readTextScale();
   const parsePixels = (rawValue: string, fallback: number): number => parseFloat(rawValue) || fallback;
-  const [paddingLeft, paddingRight] = [parsePixels(styles.paddingLeft, isDesktop ? 60 : 40), parsePixels(styles.paddingRight, isDesktop ? 60 : 30)];
-  const columnHeight = Math.max(1, host.clientHeight - parsePixels(styles.paddingTop, isDesktop ? 50 : 20) - parsePixels(styles.paddingBottom, isDesktop ? 50 : 20));
+  const [paddingLeft, paddingRight] = [parsePixels(styles.paddingLeft, 24), parsePixels(styles.paddingRight, 24)];
+  const columnHeight = Math.max(1, host.clientHeight - parsePixels(styles.paddingTop, 24) - parsePixels(styles.paddingBottom, 24));
   const contentWidth = host.clientWidth - paddingLeft - paddingRight;
-  const columnWidth = Math.max(1, isDesktop ? (contentWidth - parsePixels(styles.columnGap, 120)) / 2 : contentWidth);
+  const columnWidth = Math.max(1, isDesktop ? (contentWidth - parsePixels(styles.columnGap, 48)) / 2 : contentWidth);
   const gapRaw = styles.getPropertyValue('--book-heading-gap').trim();
   const readFont = (property: string, fallback: string): string => styles.getPropertyValue(property).trim() || fallback;
   const [bodyFamily, titleFont, serifFont] = [readFont('--font-body', "'Noto Rashi Hebrew', serif"), readFont('--font-title', "'Newsreader', serif"), readFont('--font-serif', "'Newsreader', serif")];
   return {
-    columnWidth, columnHeight, bleedWidth: isDesktop ? 2 * paddingRight : paddingLeft + paddingRight,
+    columnWidth, columnHeight,
     viewportHeight: window.innerHeight || host.clientHeight, rootFontSize,
     lineHeight: parsePixels(styles.getPropertyValue('--book-line-height'), 1.1),
     headingGap: gapRaw.endsWith('rem') ? parseFloat(gapRaw) * rootFontSize : parsePixels(gapRaw, 0.5 * rootFontSize),
@@ -198,7 +169,6 @@ const LEAF_FADED_IN_MS = 120;
 const LEAF_LANDED_MS = 540;
 const FIRST_DESKTOP_WIDTH = 768;
 
-// On a phone a forward leaf covers the page as the turn starts; a backward one only as it lands.
 export function turnCoverDelayMs(direction: number): number {
   return direction === 1 ? LEAF_FADED_IN_MS : LEAF_LANDED_MS;
 }
@@ -214,6 +184,7 @@ function turnTimingOf(direction: number): { readonly endMs: number; readonly rev
 })
 export class BookService {
   private readonly chapterPageCounts = new Map<string, number>();
+  private readonly numberedPageCounts = new Map<string, number>();
   private readonly routeTypes = new Map<string, PageType>();
   private flipTimer: ReturnType<typeof setTimeout> | undefined;
   private coverTimer: ReturnType<typeof setTimeout> | undefined;
@@ -262,10 +233,22 @@ export class BookService {
   }
 
   setPageCount(slug: string, count: number): void {
-    if (this.chapterPageCounts.get(slug) !== count) {
-      this.chapterPageCounts.set(slug, count);
+    const isNewNumbering = this.numberedPageCounts.get(slug) !== count;
+    this.numberedPageCounts.set(slug, count);
+    if (!this.storeMeasuredCount(slug, count) && isNewNumbering) {
       this.pageCountsUpdated.update(value => value + 1);
     }
+  }
+
+  setMeasuredPageCount(slug: string, count: number): void {
+    this.storeMeasuredCount(slug, count);
+  }
+
+  private storeMeasuredCount(slug: string, count: number): boolean {
+    if (this.chapterPageCounts.get(slug) === count) return false;
+    this.chapterPageCounts.set(slug, count);
+    this.pageCountsUpdated.update(value => value + 1);
+    return true;
   }
 
   getChapterPages(slug: string): number {
@@ -285,12 +268,14 @@ export class BookService {
   }
 
   getStartingPage(slug: string): number {
+    this.pageCountsUpdated();
     let startingPage = 1;
     for (const route of this.dynamicRouteOrder()) {
       if (route === slug) break;
-      if (this.routeTypes.get(route) === PageType.Chapter) {
-        startingPage += this.getChapterPages(route);
-      }
+      if (this.routeTypes.get(route) !== PageType.Chapter) continue;
+      const count = this.numberedPageCounts.get(route);
+      if (count === undefined) return 0;
+      startingPage += count;
     }
     return startingPage;
   }

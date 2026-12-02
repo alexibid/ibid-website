@@ -32,7 +32,7 @@
           [placeholder]="'contacts.name-placeholder' | translate" [value]="facade.name()"
           (input)="updateField('name', $event)" (blur)="onFieldBlur('name')" />
         @if (facade.errors().name; as nameError) {
-        <span id="name-error" class="field-error">{{ nameError | translate }}</span>
+        <span id="name-error" class="field-error" role="alert">{{ nameError | translate }}</span>
         }
       </div>
       <div class="form-group" [class.form-group--error]="!!facade.errors().email">
@@ -43,7 +43,7 @@
           [placeholder]="'contacts.email-placeholder' | translate" [value]="facade.email()"
           (input)="updateField('email', $event)" (blur)="onFieldBlur('email')" />
         @if (facade.errors().email; as emailError) {
-        <span id="email-error" class="field-error">{{ emailError | translate }}</span>
+        <span id="email-error" class="field-error" role="alert">{{ emailError | translate }}</span>
         }
       </div>
       <div class="form-group" [class.form-group--error]="!!facade.errors().message">
@@ -54,7 +54,7 @@
           [placeholder]="'contacts.message-placeholder' | translate" [value]="facade.message()"
           (input)="updateField('message', $event)" (blur)="onFieldBlur('message')"></textarea>
         @if (facade.errors().message; as messageError) {
-        <span id="message-error" class="field-error">{{ messageError | translate }}</span>
+        <span id="message-error" class="field-error" role="alert">{{ messageError | translate }}</span>
         }
       </div>
       <input type="text" name="honeypot" class="contact-honeypot" tabindex="-1" aria-hidden="true"

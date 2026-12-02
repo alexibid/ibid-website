@@ -1,4 +1,7 @@
-import {Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy, Component, ElementRef, PLATFORM_ID, computed, effect, inject, viewChild
+} from '@angular/core';
 import { UiErrorService } from '../../../../infrastructure/services/ui-error.service';
 import { I18nService } from '../../../../infrastructure/services/i18n.service';
 
@@ -29,6 +32,9 @@ function textOf(translations: unknown, key: string): AlertText | undefined {
 export class GlobalAlertComponent {
   private readonly uiService = inject(UiErrorService);
   private readonly i18nService = inject(I18nService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly alertDialog = viewChild<ElementRef<HTMLDialogElement>>('alertDialog');
+  private focusedBeforeOpen: HTMLElement | undefined;
   
   protected readonly alertData = computed(() => {
     const errType = this.uiService.currentError();
@@ -42,7 +48,20 @@ export class GlobalAlertComponent {
     return { ...message, close };
   });
 
+  constructor() {
+    effect(() => this.openDialog(this.alertDialog()?.nativeElement));
+  }
+
   protected closeAlert(): void {
     this.uiService.clearError();
+    this.focusedBeforeOpen?.focus();
+    this.focusedBeforeOpen = undefined;
+  }
+
+  private openDialog(dialog: HTMLDialogElement | undefined): void {
+    if (!this.isBrowser || !dialog || dialog.open) return;
+    const active = document.activeElement;
+    this.focusedBeforeOpen = active instanceof HTMLElement ? active : undefined;
+    dialog.showModal();
   }
 }

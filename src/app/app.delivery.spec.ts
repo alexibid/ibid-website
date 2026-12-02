@@ -2,8 +2,12 @@ import { DELIVERY_FILES } from '../mocks/delivery.mock';
 
 describe('delivery of the public site', () => {
   it('should fetch every script and module preload of a built page at low priority', async () => {
-    const page = await DELIVERY_FILES.preloadedPage();
-    const fetched = Array.from(page.querySelectorAll('script[src], link[rel="modulepreload"]'));
+    const elements = await DELIVERY_FILES.preloadedPage();
+    const fetched = elements.filter(
+      (node) =>
+        (node.tagName === 'script' && node.hasAttribute('src')) ||
+        (node.tagName === 'link' && node.getAttribute('rel') === 'modulepreload')
+    );
 
     expect(fetched.map((node) => node.getAttribute('href') ?? node.getAttribute('src')).sort()).toEqual(
       ['chunk-home.js', 'chunk-part.js', 'chunk-shared.js', 'main-abc.js', 'main-abc.js']

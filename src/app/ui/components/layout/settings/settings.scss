@@ -15,12 +15,11 @@
   align-items: flex-end;
   justify-content: center;
   opacity: 0.8;
-  transition: opacity 0.2s, background 0.2s;
+  transition: opacity 0.2s;
   border-radius: 20px;
 
   &:hover {
     opacity: 1;
-    background: rgba(0,0,0,0.05);
   }
 
   &:focus-visible {

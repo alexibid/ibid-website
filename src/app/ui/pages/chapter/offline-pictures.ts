@@ -18,7 +18,10 @@ function replacePictureFiles(root: DocumentFragment): void {
     image.removeAttribute('srcset');
     image.setAttribute('src', toSizedPlaceholder(image));
   });
-  root.querySelectorAll('source').forEach(source => source.setAttribute('srcset', toSizedPlaceholder(source)));
+  root.querySelectorAll('source').forEach(source => {
+    const sized = readImageDimensions(source).width > 0 ? source : source.parentElement?.querySelector('img') ?? source;
+    source.setAttribute('srcset', toSizedPlaceholder(sized));
+  });
 }
 
 export function parseWithoutPictureFiles(html: string): DocumentFragment {

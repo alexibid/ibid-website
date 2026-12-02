@@ -98,8 +98,10 @@ export const PUBLISHED_BOOK = {
   homeUrl: '/es',
   indexUrl: '/es/indice',
   chapterUrl: '/es/trayectoria-frontend',
+  chapterSlug: 'es/trayectoria-frontend',
   productUrl: '/es/oh-save-me',
   exitUrl: '/es/contacto',
+  exitSlug: 'es/contacto',
   unknownUrl: '/es/pagina-que-no-existe',
   coverTitle: BOOK_COVER.title,
   indexTitle: BOOK_INDEX.title,
@@ -111,7 +113,7 @@ export const PUBLISHED_BOOK = {
     { url: '/es/oh-save-me', title: `${BOOK_PRODUCT.title} | ibid.` },
     { url: '/es/contacto', title: `ibid. | ${BOOK_EXIT.title}` }
   ],
-  menuLinks: ['/es/indice', '/es/trayectoria-frontend', '/es/oh-save-me', '/es/contacto'],
+  menuLinks: ['/es', '/es/indice', '/es/trayectoria-frontend', '/es/oh-save-me', '/es/contacto'],
   indexRevealDelayMs: 5000
 };
 

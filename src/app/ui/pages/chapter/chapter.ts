@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -6,87 +6,24 @@ import { BookFacade } from '../../../application/facades/book.facade';
 import { type BookPaginationDeps, StateService } from '../../../application/state/state.service';
 import type { CmsPageMetadata, CmsRouteData } from '../../../domain/models/cms.interface';
 import { PageType } from '../../../domain/models/page-type.enum';
+import { evenedColumns } from '../../../domain/utils/page-balance.utils';
 import { isRecord, toPageType } from '../../../domain/models/static-routes.model';
-import {
-  BookService, type EstimateOptions, type FlowBlock, type LayoutMetrics,
-  countColumnPages, measureTextLines, readLayoutMetrics
-} from '../../../infrastructure/services/book.service';
+import { BookService, type EstimateOptions, countColumnPages } from '../../../infrastructure/services/book.service';
 import { RoutingService } from '../../../infrastructure/services/routing.service';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
-import { BookNavigationDirective } from '../../directives/book-navigation.directive';
+import { BookNavigationDirective, BookPageWindowDirective } from '../../directives/book-directives';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { StaticHtmlDirective } from '../../directives/static-html.directive';
+import { ChapterPageAddress } from './chapter-page-address';
 import { prependProbeCover, splitChapterCover } from './chapter-cover';
-import { parseWithoutPictureFiles, readImageDimensions } from './offline-pictures';
-
-function createImageBlocks(element: Element, metrics: LayoutMetrics): readonly FlowBlock[] {
-  if ((element.classList.contains('img-feature--desktop') && !metrics.isDesktop) || (element.classList.contains('img-feature--mobile') && metrics.isDesktop)) return [];
-  if (element.classList.contains('img-feature')) return [{ marginTop: 0, height: metrics.columnHeight, marginBottom: 0, fullColumn: true }];
-  const [isLandscapeA, isLandscapeB] = [element.classList.contains('img-landscape-a'), element.classList.contains('img-landscape-b')];
-  const ratio = isLandscapeA ? (metrics.isDesktop ? 0.55 : 0.5) : isLandscapeB ? (metrics.isDesktop ? 0.7 : 0.65) : 0.75;
-  const dimensions = readImageDimensions(element);
-  const imageWidth = isLandscapeA || isLandscapeB ? metrics.columnWidth + metrics.bleedWidth : metrics.columnWidth;
-  const height = dimensions.width > 0 ? Math.min(ratio * metrics.viewportHeight, (imageWidth * dimensions.height) / dimensions.width) : 0;
-  return [{ marginTop: isLandscapeA ? 24 : isLandscapeB ? 32 : 0, height, marginBottom: isLandscapeA ? 24 : isLandscapeB ? 32 : metrics.rootFontSize }];
-}
-
-function createHeadingBlock(element: Element, nextTagName: string, metrics: LayoutMetrics): FlowBlock {
-  const isHeading2 = element.tagName === 'H2';
-  const fontSize = (isHeading2 ? 1.75 : 1.25) * metrics.rootFontSize;
-  const lines = measureTextLines(element, metrics.columnWidth, { size: fontSize, weight: 600, family: metrics.titleFont, serif: metrics.serifFont });
-  const isNextHeading = nextTagName === 'H2' || nextTagName === 'H3';
-  const marginBottom = nextTagName === 'P' ? 0 : isNextHeading ? metrics.headingGap : (isHeading2 ? 1 : 0.5) * metrics.rootFontSize;
-  return { marginTop: (isHeading2 ? 1.5 : 1) * metrics.rootFontSize, height: lines * fontSize * metrics.lineHeight, marginBottom, keepWithNext: true };
-}
-
-function createParagraphBlock(element: Element, nextTagName: string, metrics: LayoutMetrics): FlowBlock {
-  const hasOnlyStrong = element.children.length === 1 && element.children[0].tagName === 'STRONG';
-  const isSubheading = hasOnlyStrong && (element.textContent ?? '').trim() === (element.children[0].textContent ?? '').trim();
-  const isNextHeading = nextTagName === 'H2' || nextTagName === 'H3';
-  const marginBottom = hasOnlyStrong ? 0.2 * metrics.rootFontSize : isNextHeading ? metrics.headingGap : 0.5 * metrics.rootFontSize;
-  return { marginTop: 0, height: measureTextLines(element, metrics.columnWidth, metrics.bodyFont) * metrics.rootFontSize * metrics.lineHeight, marginBottom, keepWithNext: isSubheading };
-}
-
-function createListBlocks(element: Element, metrics: LayoutMetrics): readonly FlowBlock[] {
-  return Array.from(element.children).flatMap(listItem => {
-    const lineCount = measureTextLines(listItem, metrics.columnWidth, metrics.bodyFont);
-    return Array.from({ length: lineCount }, (_, lineIndex) => ({
-      marginTop: 0, height: metrics.rootFontSize * metrics.lineHeight, marginBottom: lineIndex === lineCount - 1 ? 0.75 * metrics.rootFontSize : 0
-    }));
-  });
-}
-
-function createTableBlocks(element: Element, metrics: LayoutMetrics): readonly FlowBlock[] {
-  return Array.from(element.querySelectorAll('tr')).map(row => {
-    const cells = Array.from(row.children);
-    const cellWidth = Math.max(1, metrics.columnWidth / Math.max(1, cells.length));
-    const lines = Math.max(1, ...cells.map(cell => measureTextLines(cell, cellWidth, metrics.bodyFont)));
-    return { marginTop: 0, height: lines * metrics.rootFontSize * metrics.lineHeight + 4, marginBottom: 0 };
-  });
-}
-
-function buildFallbackBlocks(host: HTMLElement, page: CmsRouteData, options: EstimateOptions): { readonly blocks: readonly FlowBlock[]; readonly columnHeight: number } {
-  const metrics = readLayoutMetrics(host, options);
-  const titleLines = measureTextLines(page.title, metrics.columnWidth, metrics.titleFontSpec);
-  const blocks: FlowBlock[] = [{ marginTop: 0, height: 14.4 + 2 * metrics.rootFontSize + titleLines * 2.25 * metrics.rootFontSize * metrics.lineHeight, marginBottom: metrics.rootFontSize, keepWithNext: true }];
-  const elements = Array.from(new DOMParser().parseFromString(page.content, 'text/html').body.children);
-  for (let index = 0; index < elements.length; index++) {
-    const [element, nextTagName] = [elements[index], elements[index + 1]?.tagName ?? ''];
-    if (element.tagName === 'IMG') blocks.push(...createImageBlocks(element, metrics));
-    else if (element.tagName === 'H2' || element.tagName === 'H3') blocks.push(createHeadingBlock(element, nextTagName, metrics));
-    else if (element.tagName === 'P') blocks.push(createParagraphBlock(element, nextTagName, metrics));
-    else if (element.tagName === 'UL' || element.tagName === 'OL') blocks.push(...createListBlocks(element, metrics));
-    else if (element.tagName === 'TABLE') blocks.push(...createTableBlocks(element, metrics));
-    else if (element.tagName === 'FIGURE' && blocks.length > 0) blocks[blocks.length - 1] = { ...blocks[blocks.length - 1], marginBottom: Math.max(blocks[blocks.length - 1].marginBottom, metrics.rootFontSize) };
-  }
-  return { blocks, columnHeight: metrics.columnHeight };
-}
+import { buildFallbackBlocks } from './chapter-fallback-blocks';
+import { parseWithoutPictureFiles } from './offline-pictures';
 
 function createChapterProbe(host: HTMLElement): HTMLElement {
   const bounds = host.getBoundingClientRect();
   const [probeWidth, probeHeight] = [bounds.width > 0 ? bounds.width : host.clientWidth, bounds.height > 0 ? bounds.height : host.clientHeight];
   const probe = document.createElement('div');
-  probe.className = host.className;
+  probe.className = 'book-page';
   probe.style.cssText = `position:absolute;top:0;left:0;width:${probeWidth}px;height:${probeHeight}px;visibility:hidden;pointer-events:none;z-index:-1;`;
   return probe;
 }
@@ -104,7 +41,6 @@ function populateProbeContent(probe: HTMLElement, host: HTMLElement, page: CmsRo
   prependProbeCover(probe, parts.cover);
 }
 
-// Reading after the browser's own rendering step keeps the probe from forcing a synchronous layout.
 function afterNextRendering(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 }
@@ -121,15 +57,7 @@ async function measureChapterWithDom(host: HTMLElement, page: CmsRouteData, opti
   try {
     await afterNextRendering();
     if (probe.scrollWidth <= 0 || columnWidth <= 0) return 0;
-    let totalColumns = Math.max(1, Math.round(probe.scrollWidth / columnWidth));
-    if (options.isDesktop && totalColumns % 2 !== 0) {
-      const blankPage = document.createElement('div');
-      blankPage.className = 'page-blank';
-      probe.appendChild(blankPage);
-      await afterNextRendering();
-      totalColumns = Math.max(1, Math.round(probe.scrollWidth / columnWidth));
-    }
-    return totalColumns;
+    return evenedColumns(Math.max(1, Math.round(probe.scrollWidth / columnWidth)), options.isDesktop);
   } finally {
     probe.remove();
   }
@@ -142,10 +70,18 @@ export async function estimateChapterPageCount(host: HTMLElement, page: CmsRoute
   return countColumnPages(blocks, { columnHeight, isDesktop: options.isDesktop });
 }
 
+function sameRouteData(a: CmsRouteData | null, b: CmsRouteData | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.pageId === b.pageId && a.title === b.title && a.lang === b.lang
+    && a.type === b.type && a.content === b.content && a.location === b.location
+    && a.metadata?.location === b.metadata?.location;
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush, selector: 'website-chapter', standalone: true,
   imports: [TranslatePipe, StaticHtmlDirective], templateUrl: './chapter.html',
-  hostDirectives: [{ directive: BookNavigationDirective, outputs: ['pageMeasured'] }],
+  hostDirectives: [{ directive: BookNavigationDirective, outputs: ['pageMeasured'] }, BookPageWindowDirective],
   host: { class: 'book-page', '(pageMeasured)': 'onPageMeasured($event)' }
 })
 export class Chapter implements OnInit, OnDestroy {
@@ -165,7 +101,7 @@ export class Chapter implements OnInit, OnDestroy {
   private readonly contentRepo = inject(CONTENT_READ_REPOSITORY);
   public readonly stateService = inject(StateService);
 
-  private readonly routePageData = signal<CmsRouteData | null>(null);
+  private readonly routePageData = signal<CmsRouteData | null>(null, { equal: sameRouteData });
   private readonly basePageData = computed<CmsRouteData | null>(() => {
     const pageId = this.pageId() ?? '';
     const title = this.title() ?? '';
@@ -176,7 +112,7 @@ export class Chapter implements OnInit, OnDestroy {
       type: toPageType(this.type(), PageType.Chapter), content,
       metadata: this.metadata() ?? { location: this.location() }, location: this.location()
     };
-  });
+  }, { equal: sameRouteData });
 
   public readonly pageData = computed<CmsRouteData | null>(() => {
     const base = this.basePageData();
@@ -187,16 +123,18 @@ export class Chapter implements OnInit, OnDestroy {
       content: loaded.content, metadata: loaded.metadata ?? base.metadata,
       location: loaded.metadata?.location ?? base.location
     };
-  });
+  }, { equal: sameRouteData });
 
   protected readonly parts = computed(() => splitChapterCover(this.pageData()?.content ?? ''));
 
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
+  private readonly address = new ChapterPageAddress(this.nav);
   private readonly destroy$ = new Subject<void>();
   private landsOnLastPage = false;
   private pendingAssets = 0;
 
   constructor() {
+    this.address.start();
     this.bookService.navigationRequest
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => { this.landsOnLastPage = false; });
@@ -214,13 +152,14 @@ export class Chapter implements OnInit, OnDestroy {
     effect((onCleanup) => {
       const data = this.pageData();
       if (!data || !data.content || !this.stateService.isBrowser) return;
-      this.nav.resetBlankPage();
+      untracked(() => {
+        this.nav.resetBlankPage();
+        this.landsOnLastPage = this.nav.isTurningBack();
+      });
       const controller = new AbortController();
       const rafId = requestAnimationFrame(() => {
         if (controller.signal.aborted) return;
-        this.landsOnLastPage = this.nav.isTurningBack();
-        if (this.landsOnLastPage) this.scrollToLastPage();
-        else this.nav.scrollToStart();
+        if (!this.address.isPending()) this.scrollToStartOrLastPage();
         this.observeContentAssets(controller);
       });
       const timerId = setTimeout(() => {
@@ -242,13 +181,24 @@ export class Chapter implements OnInit, OnDestroy {
 
   protected onPageMeasured(totalColumns: number): void {
     const deps = this.paginationDeps();
-    this.bookService.setPageCount(this.nav.currentSlug, totalColumns);
-    this.stateService.recordMeasuredChapterPage(this.nav.hostEl, deps, { slug: this.nav.currentSlug, totalCols: totalColumns });
+    this.recordMeasuredColumns(deps, totalColumns);
+    if (this.address.isPending()) {
+      this.address.land(totalColumns);
+      if (this.pendingAssets === 0) this.address.settle();
+    }
     if (this.landsOnLastPage) {
       this.scrollToLastPage();
       if (this.pendingAssets === 0) this.landsOnLastPage = false;
     }
     void this.stateService.syncAllChapterPageCounts(this.nav.hostEl, deps, estimateChapterPageCount);
+  }
+
+  private recordMeasuredColumns(deps: BookPaginationDeps, totalColumns: number): void {
+    const slug = this.nav.currentSlug;
+    this.bookService.setMeasuredPageCount(slug, totalColumns);
+    if (this.pendingAssets > 0) return;
+    this.bookService.setPageCount(slug, totalColumns);
+    this.stateService.recordMeasuredChapterPage(this.nav.hostEl, deps, { slug, totalCols: totalColumns });
   }
 
   private applyRouteData(value: unknown): void {
@@ -277,8 +227,7 @@ export class Chapter implements OnInit, OnDestroy {
       this.nav.measurePage();
     };
     this.nav.hostEl.querySelectorAll('img').forEach(image => {
-      if (getComputedStyle(image).display === 'none') return;
-      if (image.loading === 'lazy') image.loading = 'eager';
+      if (getComputedStyle(image).display === 'none' || image.loading === 'lazy') return;
       if (image.complete) return;
       this.pendingAssets++;
       image.addEventListener('load', handleAssetSettled, { once: true, signal: controller.signal });
@@ -288,6 +237,11 @@ export class Chapter implements OnInit, OnDestroy {
       this.pendingAssets++;
       void document.fonts.ready.then(() => { if (!controller.signal.aborted) handleAssetSettled(); });
     }
+  }
+
+  private scrollToStartOrLastPage(): void {
+    if (this.landsOnLastPage) this.scrollToLastPage();
+    else this.nav.scrollToStart();
   }
 
   private scrollToLastPage(): void {

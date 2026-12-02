@@ -1,7 +1,8 @@
 import { LCP_PRELOAD_FIXTURES } from '../../mocks/feature-picture.mock';
+import { type ParsedElement, parseHtmlElements } from '../../mocks/html-parse.mock';
 import { loadStaticCssTools } from '../../mocks/static-css-tools.mock';
 
-async function builtHead(): Promise<Document> {
+async function builtHeadElements(): Promise<readonly ParsedElement[]> {
   const { lcpPreloadsOf, buildHeadMarkup } = await loadStaticCssTools();
   const markup = buildHeadMarkup({
     criticalCss: '',
@@ -9,12 +10,14 @@ async function builtHead(): Promise<Document> {
     fonts: [],
     images: lcpPreloadsOf(LCP_PRELOAD_FIXTURES.html, [LCP_PRELOAD_FIXTURES.imagePath])
   });
-  return new DOMParser().parseFromString(`<head>${markup}</head>`, 'text/html');
+  return parseHtmlElements(`<head>${markup}</head>`);
 }
 
 describe('Built page head images', () => {
   it('should preload the desktop and the phone file of the feature picture on media that never overlap', async () => {
-    const links = Array.from((await builtHead()).querySelectorAll('link[rel="preload"][as="image"]'));
+    const links = (await builtHeadElements()).filter(
+      el => el.tagName === 'link' && el.getAttribute('rel') === 'preload' && el.getAttribute('as') === 'image'
+    );
 
     expect(links.map(link => ({
       srcset: link.getAttribute('imagesrcset'),

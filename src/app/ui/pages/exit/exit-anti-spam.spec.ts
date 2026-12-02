@@ -14,14 +14,11 @@ import {
   createMockContentReadRepository
 } from '../../../../mocks/static-html.mock';
 import { ANTI_SPAM_FIXTURES } from '../../../../mocks/contact-form.mock';
-import { expectStylesheetRules } from '../../../../mocks/css-rules.mock';
 import { Chapter } from '../chapter/chapter';
 import { Home } from '../home/home';
 import { Exit } from './exit';
 import { FETCH } from '../../../infrastructure/http/fetch.token';
 import { type FetchStub, createFetchStub } from '../../../../mocks/fetch-stub.mock';
-
-const EXIT_STYLESHEET = 'apps/ibid-website/src/app/ui/pages/exit/exit.scss';
 
 function queryRecaptchaScripts(): HTMLScriptElement[] {
   return Array.from(
@@ -120,10 +117,10 @@ describe('Exit lazy anti-spam loading across book routes', () => {
     expect(honeypot.getAttribute('aria-hidden')).toBe('true');
     expect(honeypot.getAttribute('autocomplete')).toBe('off');
     expect(honeypot.labels?.length ?? 0).toBe(0);
-    expectStylesheetRules(EXIT_STYLESHEET, [
-      [/^\.contact-honeypot$/, /position:\s*absolute/],
-      [/^\.contact-honeypot$/, /inset:\s*0(px)? auto auto -9999px/]
-    ]);
+    const honeypotStyle = getComputedStyle(honeypot);
+    expect(honeypotStyle.position).toBe('absolute');
+    expect(honeypotStyle.top).toBe('0px');
+    expect(honeypotStyle.left).toBe('-9999px');
     fixture.destroy();
   });
 });

@@ -235,4 +235,19 @@ describe('AdminForm', () => {
       expect(alertBox?.textContent).toContain(ADMIN_ERROR_FIXTURES.unreachableMessage);
     }
   });
+
+  it('should close the image properties dialog when Escape is pressed on it', () => {
+    component.selectedImage.set(document.createElement('img'));
+    fixture.detectChanges();
+    const root: unknown = fixture.nativeElement;
+    if (!(root instanceof HTMLElement)) throw new Error('Form root is not an HTMLElement');
+    const dialog = root.querySelector('.image-modal');
+    expect(dialog).not.toBeNull();
+
+    dialog?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(root.querySelector('.image-modal')).toBeNull();
+    expect(component.selectedImage()).toBeNull();
+  });
 });

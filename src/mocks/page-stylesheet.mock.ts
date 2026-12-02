@@ -1,5 +1,4 @@
 import { vi } from 'vitest';
-import { loadStaticCssTools } from './static-css-tools.mock';
 
 export const SPLIT_STYLESHEETS = {
   desktopMedia: '(min-width: 768px)',
@@ -12,14 +11,22 @@ export const SPLIT_STYLESHEETS = {
 
 type ApplyStyles = (link: HTMLLinkElement) => void;
 
+interface PageHeadModule {
+  readonly buildHeadMarkup: (head: {
+    readonly criticalCss: string;
+    readonly files: readonly { readonly bundle: string; readonly path: string; readonly media: string }[];
+    readonly fonts: readonly never[];
+    readonly images: readonly never[];
+  }) => string;
+}
+
 function stubPhoneViewport(): void {
   const matchMedia = (query: string): { readonly matches: boolean } => ({ matches: query !== SPLIT_STYLESHEETS.desktopMedia });
   vi.stubGlobal('matchMedia', matchMedia);
-  Object.defineProperty(document.defaultView, 'matchMedia', { configurable: true, value: matchMedia });
 }
 
 export async function mountSplitStylesheetsOnPhone() {
-  const { buildHeadMarkup } = await loadStaticCssTools();
+  const { buildHeadMarkup } = await vi.importActual<PageHeadModule>('../../../../../../tools/static-css/page-head.mjs');
   const markup = buildHeadMarkup({ criticalCss: '', files: SPLIT_STYLESHEETS.files, fonts: [], images: [] });
   const head = new DOMParser().parseFromString(`<head>${markup}</head>`, 'text/html').head;
   const script = head.querySelector('script')?.textContent ?? '';
@@ -33,7 +40,6 @@ export async function mountSplitStylesheetsOnPhone() {
     media: (): readonly string[] => links.map((link) => link.media),
     dispose: (): void => {
       links.forEach((link) => link.remove());
-      Reflect.deleteProperty(document.defaultView ?? {}, 'matchMedia');
       vi.unstubAllGlobals();
     }
   };

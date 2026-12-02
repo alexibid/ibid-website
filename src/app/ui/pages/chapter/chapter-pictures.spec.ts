@@ -1,5 +1,5 @@
 import { syncAllChapterPageCounts } from '../../../application/state/state.service';
-import { createBookPaginationDeps } from '../../../../mocks/book-navigation.mock';
+import { createBookPaginationDeps } from '../../../../mocks/chapter-pagination.mock';
 import { OFFLINE_PICTURE_FIXTURES, collectPictureReferences } from '../../../../mocks/offline-pictures.mock';
 import { estimateChapterPageCount } from './chapter';
 

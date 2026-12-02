@@ -1,24 +1,24 @@
-import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd } from '@angular/router';
 import { CoverMotionState } from '../../application/state/cover-motion.state';
-import { StateService } from '../../application/state/state.service';
 import { PageType } from '../../domain/models/page-type.enum';
 import { BookService } from '../../infrastructure/services/book.service';
 import {
   BOOK_NAVIGATION_FIXTURES,
   BOOK_NAVIGATION_SCENARIOS,
-  createBookNavigationHarness,
+  stubMotionPreference,
   type BookNavigationHarness,
   type RouterOutcome
 } from '../../../mocks/book-navigation.mock';
+import {
+  createBookNavigationDirective,
+  type BookNavigationDirectiveOptions
+} from '../../../mocks/book-navigation-directive.mock';
 import { BookNavigationDirective } from './book-navigation.directive';
 
 const {
-  routes,
   viewportWidth,
   desktopViewportWidth,
-  desktopScrollWidth,
   navigationDelayMs,
   scrollLockMs,
   mobileTurnMs
@@ -31,71 +31,12 @@ describe('BookNavigationDirective', () => {
   let coverMotion: CoverMotionState;
   let directive: BookNavigationDirective;
 
-  function syncHarnessLinks(url: string, pageType: PageType, isDesktop: boolean): void {
-    const slug = harness.stateService.resolveSlugFromUrl(url);
-    const slugs: readonly string[] = routes.map(route => route.slug);
-    const index = slugs.indexOf(slug);
-    harness.stateService.prevLink.set(index > 0 ? '/' + slugs[index - 1] : null);
-    harness.stateService.nextLink.set(index >= 0 && index < slugs.length - 1 ? '/' + slugs[index + 1] : null);
-    harness.stateService.isDesktopCoverStage.set(isDesktop && pageType === PageType.Home);
-  }
-
   function createDirective(
     url: string,
     scrollLeft: number,
-    options?: { outcome?: RouterOutcome; isDesktop?: boolean; pageType?: PageType }
+    options?: BookNavigationDirectiveOptions
   ): void {
-    const outcome = options?.outcome ?? 'resolve';
-    const isDesktop = options?.isDesktop ?? false;
-    const pageType =
-      options?.pageType ?? (url === '/' ? PageType.Home : url === '/exit' ? PageType.Exit : PageType.Chapter);
-    harness = createBookNavigationHarness(url, scrollLeft, outcome);
-    if (isDesktop) {
-      harness.stateService.isDesktop.set(true);
-      harness.host.clientWidth = desktopViewportWidth;
-      harness.host.scrollWidth = desktopScrollWidth;
-    }
-    syncHarnessLinks(url, pageType, isDesktop);
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: ElementRef, useValue: new ElementRef(harness.host) },
-        { provide: Router, useValue: harness.router },
-        { provide: ActivatedRoute, useValue: harness.activatedRoute },
-        { provide: StateService, useValue: harness.stateService }
-      ]
-    });
-    bookService = TestBed.inject(BookService);
-    coverMotion = TestBed.inject(CoverMotionState);
-    bookService.setRouteOrder([...routes]);
-    bookService.activePageType.set(pageType);
-    directive = TestBed.runInInjectionContext(() => new BookNavigationDirective());
-    directive.ngOnInit();
-  }
-
-  function createTextArea(scrollHeight: number): HTMLTextAreaElement {
-    const textArea = document.createElement('textarea');
-    const { visibleHeight } = BOOK_NAVIGATION_SCENARIOS.textAreaGestures;
-    Object.defineProperty(textArea, 'clientHeight', { value: visibleHeight });
-    Object.defineProperty(textArea, 'scrollHeight', { value: scrollHeight });
-    return textArea;
-  }
-
-  function wheelOver(target: Node): void {
-    const event = new WheelEvent('wheel', { deltaY: BOOK_NAVIGATION_SCENARIOS.textAreaGestures.wheelDeltaY });
-    target.dispatchEvent(event);
-    directive.onWheel(event);
-  }
-
-  function swipeOver(target: Node): void {
-    const { touchStartX, touchEndX } = BOOK_NAVIGATION_SCENARIOS.textAreaGestures;
-    const touchAt = (type: string, clientX: number): TouchEvent => {
-      const event = new TouchEvent(type);
-      Object.defineProperty(event, 'touches', { value: [{ clientX, clientY: 0 }] });
-      target.dispatchEvent(event);
-      return event;
-    };
-    directive.onTouchStart(touchAt('touchstart', touchStartX));
-    directive.onTouchMove(touchAt('touchmove', touchEndX));
+    ({ harness, bookService, coverMotion, directive } = createBookNavigationDirective(url, scrollLeft, options));
   }
 
   async function mobileTurnSettles(): Promise<void> {
@@ -109,11 +50,13 @@ describe('BookNavigationDirective', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    stubMotionPreference(true);
   });
 
   afterEach(() => {
     directive.ngOnDestroy();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     TestBed.resetTestingModule();
   });
 
@@ -281,42 +224,4 @@ describe('BookNavigationDirective', () => {
       expect(harness.router.navigate).toHaveBeenCalledTimes(2);
     }
   );
-
-  it('should never turn the page on wheel or swipe inside a scrollable textarea, and turn it when the textarea does not overflow', async () => {
-    const { overflowingScrollHeight, fittingScrollHeight, typedText } = BOOK_NAVIGATION_SCENARIOS.textAreaGestures;
-    createDirective('/preface', 0);
-    const scrollable = createTextArea(overflowingScrollHeight);
-    const fitting = createTextArea(fittingScrollHeight);
-    const textInside = scrollable.appendChild(document.createTextNode(typedText));
-    const paragraph = document.createElement('p');
-
-    wheelOver(scrollable);
-    swipeOver(scrollable);
-    wheelOver(textInside);
-    swipeOver(textInside);
-    await vi.advanceTimersByTimeAsync(navigationDelayMs);
-
-    expect(harness.host.scrollBy).not.toHaveBeenCalled();
-    expect(harness.host.scrollLeft).toBe(0);
-    expect(harness.stateService.navigateWithFlip).not.toHaveBeenCalled();
-    expect(harness.router.navigate).not.toHaveBeenCalled();
-
-    wheelOver(fitting);
-    await mobileTurnSettles();
-    expect(harness.host.scrollLeft).toBe(viewportWidth);
-    await vi.advanceTimersByTimeAsync(scrollLockMs);
-    swipeOver(fitting);
-    await mobileTurnSettles();
-    expect(harness.host.scrollLeft).toBe(lastSpreadScroll);
-
-    await vi.advanceTimersByTimeAsync(scrollLockMs);
-    harness.host.scrollLeft = 0;
-    wheelOver(paragraph);
-    await mobileTurnSettles();
-    expect(harness.host.scrollLeft).toBe(viewportWidth);
-    await vi.advanceTimersByTimeAsync(scrollLockMs);
-    swipeOver(paragraph);
-    await mobileTurnSettles();
-    expect(harness.host.scrollLeft).toBe(lastSpreadScroll);
-  });
 });

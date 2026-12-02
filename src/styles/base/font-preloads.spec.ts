@@ -1,7 +1,8 @@
 import { BUILD_FIXTURES, FONT_EXPECTATIONS, SITE_FILES } from '../../mocks/font-delivery.mock';
+import { type ParsedElement, parseHtmlElements } from '../../mocks/html-parse.mock';
 import { loadStaticCssTools } from '../../mocks/static-css-tools.mock';
 
-async function builtHead(): Promise<Document> {
+async function builtHeadElements(): Promise<readonly ParsedElement[]> {
   const { parseBundle, serializeUnits, criticalIdsOf, fontPreloadsOf, buildHeadMarkup } = await loadStaticCssTools();
   const bundle = parseBundle('layout', BUILD_FIXTURES.fontFaceBundle);
   const markup = buildHeadMarkup({
@@ -10,12 +11,14 @@ async function builtHead(): Promise<Document> {
     fonts: fontPreloadsOf(BUILD_FIXTURES.firstViewMeasurements),
     images: []
   });
-  return new DOMParser().parseFromString(`<head>${markup}</head>`, 'text/html');
+  return parseHtmlElements(`<head>${markup}</head>`);
 }
 
 describe('Built page head', () => {
   it('should preload with crossorigin exactly the fonts the first view uses', async () => {
-    const links = Array.from((await builtHead()).querySelectorAll('link[rel="preload"][as="font"]'));
+    const links = (await builtHeadElements()).filter(
+      el => el.tagName === 'link' && el.getAttribute('rel') === 'preload' && el.getAttribute('as') === 'font'
+    );
 
     expect(links.map(link => ({
       href: link.getAttribute('href'),
@@ -25,20 +28,23 @@ describe('Built page head', () => {
   });
 
   it('should keep fonts out of the stylesheet chain by preloading them first and inlining their faces', async () => {
-    const head = await builtHead();
-    const preloads = Array.from(head.querySelectorAll('link[rel="preload"]'), link => link.getAttribute('as'));
+    const elements = await builtHeadElements();
+    const preloads = elements
+      .filter(el => el.tagName === 'link' && el.getAttribute('rel') === 'preload')
+      .map(link => link.getAttribute('as'));
+    const style = elements.find(el => el.tagName === 'style');
 
     expect(preloads).toEqual(['font', 'font', 'font']);
-    expect(head.querySelector('style')?.textContent).toContain('@font-face');
-    expect(head.querySelector('style')?.textContent).not.toContain('.unused');
+    expect(style?.textContent).toContain('@font-face');
+    expect(style?.textContent).not.toContain('.unused');
   });
 
   it('should hold at most three preconnects and none to a font origin', async () => {
-    const pages = [await builtHead(), new DOMParser().parseFromString(SITE_FILES.indexPage(), 'text/html')];
+    const pages = [await builtHeadElements(), parseHtmlElements(SITE_FILES.indexPage())];
 
-    pages.forEach(page => {
-      const links = page.querySelectorAll('link[rel="preconnect"]');
-      const origins = Array.from(links, link => link.getAttribute('href') ?? '');
+    pages.forEach(elements => {
+      const links = elements.filter(el => el.tagName === 'link' && el.getAttribute('rel') === 'preconnect');
+      const origins = links.map(link => link.getAttribute('href') ?? '');
       expect(origins.length).toBeLessThanOrEqual(FONT_EXPECTATIONS.maximumPreconnects);
       origins.forEach(origin => expect(origin).not.toMatch(FONT_EXPECTATIONS.fontOrigin));
     });

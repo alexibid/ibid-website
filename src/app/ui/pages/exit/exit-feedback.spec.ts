@@ -201,4 +201,18 @@ describe('Exit submission feedback and recovery', () => {
     expect(root.querySelector('.form-error-global')).toBeNull();
     expect(root.querySelector('.form-confirmation')).not.toBeNull();
   });
+
+  it('should announce each field error as an alert when an empty form is submitted', () => {
+    const root = requireHost(fixture);
+
+    queryButton(root, '.contact-form button[type="submit"]').click();
+    fixture.detectChanges();
+    const errors = Array.from(root.querySelectorAll('.field-error'));
+
+    expect(errors.length).toBeGreaterThan(0);
+    errors.forEach(error => {
+      expect(error.getAttribute('role')).toBe('alert');
+      expect(error.textContent?.trim()).not.toBe('');
+    });
+  });
 });
