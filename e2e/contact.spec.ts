@@ -115,5 +115,14 @@ test.describe('Contact journey', () => {
     await expect(contact.errorAlert).toHaveCount(0);
     await expect(contact.nameInput).toHaveValue('');
     expect(payloads).toHaveLength(2);
+
+    await contact.sendAnotherButton.click();
+    await expect(contact.nameInput).toBeFocused();
+    await contact.nameInput.fill(typed.name);
+    await contact.emailInput.fill(typed.email);
+    await contact.messageInput.fill(typed.message);
+    await contact.submitButton.click();
+    await expect(contact.confirmationBanner).toBeVisible();
+    expect(payloads).toHaveLength(3);
   });
 });

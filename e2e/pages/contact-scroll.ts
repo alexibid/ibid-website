@@ -18,15 +18,12 @@ export interface ContactScrollState {
 }
 
 export async function offsetHostScrollWithProbe(form: Locator): Promise<number> {
-  return form.evaluate((formElement) => {
-    const host = formElement.closest('website-exit');
-    if (!(host instanceof HTMLElement)) {
-      throw new Error('Contact form is not inside website-exit');
-    }
+  const host = form.page().locator('website-exit').filter({ has: form });
+  return host.evaluate((hostElement) => {
     const calls: ScrollToCall[] = [];
-    Reflect.set(host, '__contactScrollToCalls', calls);
-    const originalScrollTo = host.scrollTo.bind(host);
-    host.scrollTo = (optionsOrX?: ScrollToOptions | number, y?: number): void => {
+    Reflect.set(hostElement, '__contactScrollToCalls', calls);
+    const originalScrollTo = hostElement.scrollTo.bind(hostElement);
+    hostElement.scrollTo = (optionsOrX?: ScrollToOptions | number, y?: number): void => {
       if (typeof optionsOrX === 'number') {
         calls.push({ left: optionsOrX, top: y });
         originalScrollTo(optionsOrX, y ?? 0);
@@ -39,47 +36,48 @@ export async function offsetHostScrollWithProbe(form: Locator): Promise<number> 
       });
       originalScrollTo(optionsOrX);
     };
-    const maxScroll = Math.max(0, host.scrollWidth - host.clientWidth);
-    host.scrollLeft = Math.min(host.clientWidth, maxScroll);
-    return host.scrollLeft;
+    const maxScroll = Math.max(0, hostElement.scrollWidth - hostElement.clientWidth);
+    hostElement.scrollLeft = Math.min(hostElement.clientWidth, maxScroll);
+    return hostElement.scrollLeft;
   });
 }
 
 export async function readScrollState(form: Locator, banner: Locator): Promise<ContactScrollState> {
-  const bannerScrollBehavior = await banner.evaluate(
-    (element) => window.getComputedStyle(element).scrollBehavior
-  );
-  return form.evaluate((formElement, resolvedBannerScrollBehavior) => {
-    const host = formElement.closest('website-exit');
-    const bookPages = formElement.closest('.book-pages');
-    if (!(host instanceof HTMLElement) || !(bookPages instanceof HTMLElement)) {
-      throw new Error('Contact form is not inside website-exit .book-pages');
-    }
-    const rawCalls: unknown = Reflect.get(host, '__contactScrollToCalls');
-    const scrollToCalls: ScrollToCall[] = [];
-    if (Array.isArray(rawCalls)) {
-      for (const entry of rawCalls) {
-        if (typeof entry === 'object' && entry !== null) {
-          const left = Reflect.get(entry, 'left');
-          const top = Reflect.get(entry, 'top');
-          const behavior = Reflect.get(entry, 'behavior');
-          scrollToCalls.push({
-            left: typeof left === 'number' ? left : undefined,
-            top: typeof top === 'number' ? top : undefined,
-            behavior: typeof behavior === 'string' ? behavior : undefined
-          });
+  const host = form.page().locator('website-exit').filter({ has: form });
+  const bookPages = form.page().locator('.book-pages').filter({ has: form });
+  const [bannerScrollBehavior, bookPagesScrollBehavior, hostState] = await Promise.all([
+    banner.evaluate((element) => window.getComputedStyle(element).scrollBehavior),
+    bookPages.evaluate((element) => window.getComputedStyle(element).scrollBehavior),
+    host.evaluate((hostElement) => {
+      const rawCalls: unknown = Reflect.get(hostElement, '__contactScrollToCalls');
+      const scrollToCalls: ScrollToCall[] = [];
+      if (Array.isArray(rawCalls)) {
+        for (const entry of rawCalls) {
+          if (typeof entry === 'object' && entry !== null) {
+            const left = Reflect.get(entry, 'left');
+            const top = Reflect.get(entry, 'top');
+            const behavior = Reflect.get(entry, 'behavior');
+            scrollToCalls.push({
+              left: typeof left === 'number' ? left : undefined,
+              top: typeof top === 'number' ? top : undefined,
+              behavior: typeof behavior === 'string' ? behavior : undefined
+            });
+          }
         }
       }
-    }
-    return {
-      documentScrollBehavior: window.getComputedStyle(document.documentElement).scrollBehavior,
-      bookPagesScrollBehavior: window.getComputedStyle(bookPages).scrollBehavior,
-      hostScrollBehavior: window.getComputedStyle(host).scrollBehavior,
-      bannerScrollBehavior: resolvedBannerScrollBehavior,
-      hostScrollLeft: host.scrollLeft,
-      hostClientWidth: host.clientWidth,
-      hostScrollWidth: host.scrollWidth,
-      scrollToCalls
-    };
-  }, bannerScrollBehavior);
+      return {
+        documentScrollBehavior: window.getComputedStyle(document.documentElement).scrollBehavior,
+        hostScrollBehavior: window.getComputedStyle(hostElement).scrollBehavior,
+        hostScrollLeft: hostElement.scrollLeft,
+        hostClientWidth: hostElement.clientWidth,
+        hostScrollWidth: hostElement.scrollWidth,
+        scrollToCalls
+      };
+    })
+  ]);
+  return {
+    ...hostState,
+    bookPagesScrollBehavior,
+    bannerScrollBehavior
+  };
 }

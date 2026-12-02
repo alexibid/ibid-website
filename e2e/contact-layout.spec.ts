@@ -1,98 +1,11 @@
 import { test, expect, type Locator } from '@playwright/test';
-import { CONTACT_JOURNEY_FIXTURES } from '../src/mocks/contact-journey.mock';
-import { mockContactApi } from './contact-layout.mock';
 import {
-  ContactPage,
-  type ContactSectionBounds,
-  type RenderedElementMetrics,
-  type ResolvedElementStyle
-} from './pages/contact.page';
-
-async function fillValidForm(contact: ContactPage): Promise<void> {
-  const { typed } = CONTACT_JOURNEY_FIXTURES;
-  await contact.nameInput.fill(typed.name);
-  await contact.emailInput.fill(typed.email);
-  await contact.messageInput.fill(typed.message);
-}
-
-function expectInsideColumn(metrics: RenderedElementMetrics, bounds: ContactSectionBounds): void {
-  const fitsColumn = bounds.columns.some(
-    (col) =>
-      metrics.left >= col.left - 0.5 &&
-      metrics.right <= col.right + 0.5 &&
-      metrics.top >= col.top - 0.5 &&
-      metrics.bottom <= col.bottom + 0.5
-  );
-  expect(fitsColumn).toBe(true);
-}
-
-function expectWithinSectionAndClearance(metrics: RenderedElementMetrics, bounds: ContactSectionBounds): void {
-  expect(metrics.width).toBeGreaterThan(0);
-  expect(metrics.height).toBeGreaterThan(0);
-  expect(metrics.left).toBeGreaterThanOrEqual(bounds.section.left - 0.5);
-  expect(metrics.right).toBeLessThanOrEqual(bounds.section.right + 0.5);
-  expect(metrics.top).toBeGreaterThanOrEqual(bounds.section.top - 0.5);
-  expect(metrics.bottom).toBeLessThanOrEqual(bounds.section.bottom + 0.5);
-  expect(metrics.left - bounds.host.left).toBeGreaterThanOrEqual(4);
-  expect(bounds.host.right - metrics.right).toBeGreaterThanOrEqual(4);
-  expect(metrics.top - bounds.host.top).toBeGreaterThanOrEqual(4);
-  expect(bounds.host.bottom - metrics.bottom).toBeGreaterThanOrEqual(4);
-  expect(metrics.left - bounds.form.left).toBeGreaterThanOrEqual(3.5);
-  expect(bounds.form.right - metrics.right).toBeGreaterThanOrEqual(3.5);
-  expectInsideColumn(metrics, bounds);
-}
-
-function expectReadableInColumn(metrics: RenderedElementMetrics, bounds: ContactSectionBounds): void {
-  expect(metrics.clientRectCount).toBe(1);
-  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
-  expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight + 1);
-  expectInsideColumn(metrics, bounds);
-}
-
-async function expectSectionLocatorsContained(
-  contact: ContactPage,
-  extraLocators: readonly Locator[],
-  activeButton: Locator = contact.submitButton
-): Promise<void> {
-  expect(await contact.hasHorizontalOverflow()).toBe(false);
-  const bounds = await contact.readSectionBounds();
-  const baseLocators = [
-    contact.nameLabel, contact.nameInput, contact.emailLabel, contact.emailInput,
-    contact.messageLabel, contact.messageInput, activeButton, contact.privacyNotice
-  ];
-  for (const locator of [...baseLocators, ...extraLocators]) {
-    expectWithinSectionAndClearance(await contact.readRenderedMetrics(locator), bounds);
-  }
-}
-
-async function expectTouchTargetAndHoverFocus(contact: ContactPage, target: Locator): Promise<ResolvedElementStyle> {
-  const metrics = await contact.readRenderedMetrics(target);
-  expect(metrics.height).toBeGreaterThanOrEqual(44);
-
-  const defaultStyle = await contact.readResolvedStyle(target);
-  await target.hover();
-  await expect.poll(async () => {
-    const hoverStyle = await contact.readResolvedStyle(target);
-    return (
-      hoverStyle.borderColor !== defaultStyle.borderColor ||
-      hoverStyle.backgroundColor !== defaultStyle.backgroundColor
-    );
-  }).toBe(true);
-
-  await contact.movePointerOut();
-  await contact.resetFocusAnchor();
-  await contact.tabTo(target);
-  const focusStyle = await contact.readResolvedStyle(target);
-  expect(focusStyle.outlineStyle).not.toBe('none');
-  expect(parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(2);
-  expect(
-    focusStyle.outlineStyle !== defaultStyle.outlineStyle ||
-      focusStyle.outlineColor !== defaultStyle.outlineColor ||
-      focusStyle.boxShadow !== defaultStyle.boxShadow
-  ).toBe(true);
-
-  return defaultStyle;
-}
+  expectSectionLocatorsContained,
+  expectTouchTargetAndHoverFocus,
+  fillValidForm
+} from './contact-layout.helpers';
+import { mockContactApi } from './contact-layout.mock';
+import { ContactPage, type ResolvedElementStyle } from './pages/contact.page';
 
 test.describe('Contact layout and styling', () => {
   test('should keep controls, labels, errors, banners, and buttons inside .page-section margins with zero horizontal overflow and unclipped focus clearance', async ({ page }) => {
@@ -126,6 +39,12 @@ test.describe('Contact layout and styling', () => {
     expect(busyBtn.bottom).toBeLessThanOrEqual(busyPrivacy.top + 0.5);
     errorGate.release();
     await expect(contact.errorAlert).toBeVisible();
+    await expect(contact.messageInput).toHaveAttribute('rows', /^[2-9]\d*$/);
+    const [nameOnErrorMetrics, messageOnErrorMetrics] = await Promise.all([
+      contact.readRenderedMetrics(contact.nameInput),
+      contact.readRenderedMetrics(contact.messageInput)
+    ]);
+    expect(messageOnErrorMetrics.height).toBeGreaterThan(nameOnErrorMetrics.height);
     await expectSectionLocatorsContained(contact, [contact.errorAlert, contact.retryButton]);
 
     await contact.retryButton.click();
@@ -179,121 +98,100 @@ test.describe('Contact layout and styling', () => {
     await expectTouchTargetAndHoverFocus(contact, contact.sendAnotherButton);
   });
 
-  test('should render validation errors on a single line without overlapping labels or submit button and keep banners readable without cut-off text', async ({
+  test('should preserve .page-section--about nested list typography, hover underline, focus outline, and shared design tokens', async ({
     page
   }) => {
-    await mockContactApi(page, 'serverError', 'success');
     const contact = new ContactPage(page);
     await contact.goto('pt');
-    const { errors, 'submission-errors': submissionErrors } = contact.translations;
 
-    await contact.submitButton.click();
-    const nameError = contact.fieldError(errors.name.required);
-    const emailError = contact.fieldError(errors.email.required);
-    const messageError = contact.fieldError(errors.message.required);
-    await expect(nameError).toBeVisible();
-    await expect(emailError).toBeVisible();
-    await expect(messageError).toBeVisible();
+    const rootTokens = await page.evaluate(() => {
+      const style = window.getComputedStyle(document.documentElement);
+      return [
+        '--surface-field', '--border-field', '--color-focus', '--color-error-border',
+        '--color-success-border', '--transition-base', '--touch-target-min'
+      ].map((token) => style.getPropertyValue(token).trim());
+    });
+    expect(rootTokens.every((value) => value.length > 0)).toBe(true);
 
-    const bounds = await contact.readSectionBounds();
-    const [nameMetrics, nameErrMetrics, emailLblMetrics] = await Promise.all([
-      contact.readRenderedMetrics(contact.nameInput),
-      contact.readRenderedMetrics(nameError),
-      contact.readRenderedMetrics(contact.emailLabel)
-    ]);
-    const [emailMetrics, emailErrMetrics, messageLblMetrics] = await Promise.all([
-      contact.readRenderedMetrics(contact.emailInput),
-      contact.readRenderedMetrics(emailError),
-      contact.readRenderedMetrics(contact.messageLabel)
-    ]);
-    const [messageMetrics, messageErrMetrics, submitMetrics] = await Promise.all([
-      contact.readRenderedMetrics(contact.messageInput),
-      contact.readRenderedMetrics(messageError),
-      contact.readRenderedMetrics(contact.submitButton)
-    ]);
+    const aboutSection = page.locator('#about');
+    const aboutList = aboutSection.getByRole('list').first();
+    const aboutItem = aboutSection.getByRole('listitem').first();
+    const aboutLink = aboutSection.getByRole('link').first();
+    expect(await aboutList.count()).toBeGreaterThan(0);
+    expect(await aboutItem.count()).toBeGreaterThan(0);
+    expect(await aboutLink.count()).toBeGreaterThan(0);
 
-    for (const errMetrics of [nameErrMetrics, emailErrMetrics, messageErrMetrics]) {
-      expect(errMetrics.lineCount).toBe(1);
-      expect(errMetrics.height).toBeLessThanOrEqual(errMetrics.lineHeight * 1.3);
-      expectReadableInColumn(errMetrics, bounds);
-    }
+    const listStyle = await aboutList.evaluate((el) => {
+      const s = window.getComputedStyle(el);
+      return {
+        marginBlockStart: parseFloat(s.marginBlockStart),
+        marginBlockEnd: parseFloat(s.marginBlockEnd),
+        paddingInlineStart: parseFloat(s.paddingInlineStart)
+      };
+    });
+    expect(listStyle.marginBlockStart).toBeGreaterThan(0);
+    expect(listStyle.marginBlockEnd).toBeGreaterThan(0);
+    expect(listStyle.paddingInlineStart).toBeGreaterThanOrEqual(0);
 
-    expect(nameMetrics.bottom).toBeLessThanOrEqual(nameErrMetrics.top + 0.5);
-    expect(nameErrMetrics.bottom).toBeLessThanOrEqual(emailLblMetrics.top + 0.5);
-    expect(emailMetrics.bottom).toBeLessThanOrEqual(emailErrMetrics.top + 0.5);
-    expect(emailErrMetrics.bottom).toBeLessThanOrEqual(messageLblMetrics.top + 0.5);
-    expect(messageMetrics.bottom).toBeLessThanOrEqual(messageErrMetrics.top + 0.5);
-    expect(messageErrMetrics.bottom).toBeLessThanOrEqual(submitMetrics.top + 0.5);
+    const itemStyle = await aboutItem.evaluate((el) => {
+      const s = window.getComputedStyle(el);
+      return {
+        fontFamily: s.fontFamily.trim(),
+        fontSize: parseFloat(s.fontSize),
+        marginBlockEnd: parseFloat(s.marginBlockEnd)
+      };
+    });
+    expect(itemStyle.fontFamily.length).toBeGreaterThan(0);
+    expect(itemStyle.fontSize).toBeGreaterThan(0);
+    expect(itemStyle.marginBlockEnd).toBeGreaterThan(0);
 
-    await contact.emailInput.fill(CONTACT_JOURNEY_FIXTURES.typed.invalidEmail);
-    await contact.emailInput.press('Tab');
-    const invalidEmailError = contact.fieldError(errors.email.invalid);
-    await expect(invalidEmailError).toBeVisible();
-    const invalidEmailMetrics = await contact.readRenderedMetrics(invalidEmailError);
-    expect(invalidEmailMetrics.lineCount).toBe(1);
-    expectReadableInColumn(invalidEmailMetrics, bounds);
-    expect(invalidEmailMetrics.bottom).toBeLessThanOrEqual(messageLblMetrics.top + 0.5);
+    await aboutLink.scrollIntoViewIfNeeded();
+    await aboutLink.hover();
+    const hoverDecoration = await aboutLink.evaluate((el) => {
+      const s = window.getComputedStyle(el);
+      return {
+        line: s.textDecorationLine,
+        style: s.textDecorationStyle
+      };
+    });
+    expect(hoverDecoration.line).toContain('underline');
+    expect(hoverDecoration.style).toBe('dotted');
 
-    await fillValidForm(contact);
-    await contact.submitButton.click();
-    await expect(contact.errorAlert).toBeVisible();
-    await expect(contact.errorAlert).toContainText(submissionErrors.server);
-    expectReadableInColumn(await contact.readRenderedMetrics(contact.errorAlert), await contact.readSectionBounds());
-
-    await contact.retryButton.click();
-    await expect(contact.confirmationBanner).toBeVisible();
-    await expect(contact.confirmationBanner).toContainText(contact.translations['success-title']);
-    await expect(contact.confirmationBanner).toContainText(contact.translations['success-message']);
-    expectReadableInColumn(
-      await contact.readRenderedMetrics(contact.confirmationBanner),
-      await contact.readSectionBounds()
-    );
+    await contact.movePointerOut();
+    await contact.tabTo(aboutLink);
+    const focusStyle = await contact.readResolvedStyle(aboutLink);
+    expect(focusStyle.outlineStyle).not.toBe('none');
+    expect(parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(2);
   });
 
-  test('should disable button and field transitions and hover transforms, keep scroll-behavior auto, and scroll instantly to confirmation under emulated prefers-reduced-motion: reduce', async ({
+  test('should meet WCAG 2.2 AA accessibility across pt and en with zero horizontal overflow', async ({
     page
   }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const api = await mockContactApi(page, 'serverError', 'success');
-    const successGate = api.gateCall(1);
     const contact = new ContactPage(page);
-    await contact.goto('pt');
 
-    for (const control of [contact.nameInput, contact.emailInput, contact.messageInput, contact.submitButton]) {
-      const style = await contact.readResolvedStyle(control);
-      expect(style.transitionDuration).toBe('0s');
+    for (const lang of ['pt', 'en'] as const) {
+      await contact.goto(lang);
+      const docCheck = await page.evaluate(() => ({
+        lang: document.documentElement.lang,
+        missingAltCount: Array.from(document.querySelectorAll('img')).filter(
+          (img) => !img.hasAttribute('alt')
+        ).length
+      }));
+
+      expect(docCheck.lang).toBe(lang);
+      expect(docCheck.missingAltCount).toBe(0);
+      expect(await contact.hasHorizontalOverflow()).toBe(false);
+
+      for (const target of [contact.nameInput, contact.emailInput, contact.messageInput, contact.submitButton]) {
+        const metrics = await contact.readRenderedMetrics(target);
+        expect(metrics.height).toBeGreaterThanOrEqual(44);
+      }
+
+      await contact.resetFocusAnchor();
+      await contact.tabTo(contact.nameInput);
+      const focusStyle = await contact.readResolvedStyle(contact.nameInput);
+      expect(focusStyle.outlineStyle).not.toBe('none');
+      expect(parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(2);
     }
-
-    await contact.submitButton.hover();
-    const hoveredSubmitStyle = await contact.readResolvedStyle(contact.submitButton);
-    expect(hoveredSubmitStyle.transitionDuration).toBe('0s');
-    expect(hoveredSubmitStyle.transform).toBe('none');
-
-    await fillValidForm(contact);
-    await contact.submitButton.click();
-    await expect(contact.retryButton).toBeVisible();
-    expect((await contact.readResolvedStyle(contact.retryButton)).transitionDuration).toBe('0s');
-
-    await contact.retryButton.click();
-    await successGate.started;
-    expect(await contact.offsetHostScrollWithProbe()).toBeGreaterThan(0);
-    successGate.release();
-
-    await expect(contact.confirmationBanner).toBeVisible();
-    await expect(contact.confirmationBanner).toBeFocused();
-    await expect(contact.confirmationBanner).toBeInViewport();
-    await expect(contact.sendAnotherButton).toBeVisible();
-    expect((await contact.readResolvedStyle(contact.sendAnotherButton)).transitionDuration).toBe('0s');
-
-    const scrollState = await contact.readScrollState();
-    expect([
-      scrollState.documentScrollBehavior,
-      scrollState.bookPagesScrollBehavior,
-      scrollState.hostScrollBehavior,
-      scrollState.bannerScrollBehavior
-    ]).toEqual(['auto', 'auto', 'auto', 'auto']);
-    expect(scrollState.hostScrollLeft).toBe(0);
-    expect(scrollState.scrollToCalls).toContainEqual(expect.objectContaining({ left: 0, behavior: 'instant' }));
-    expect(scrollState.scrollToCalls).not.toContainEqual(expect.objectContaining({ behavior: 'smooth' }));
   });
 });

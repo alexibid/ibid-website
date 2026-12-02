@@ -41,6 +41,21 @@
         "command": "node apps/ibid-website/scripts/check-seo.mjs dist/ibid-website/browser"
       }
     },
+    "dev-diff-check": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "cache": false,
+      "options": {
+        "command": "node apps/ibid-website/scripts/check-dev-diff.mjs"
+      }
+    },
+    "check-api": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node apps/ibid-website/scripts/check-api-container.mjs"
+      }
+    },
     "resolve-content": {
       "executor": "nx:run-commands",
       "cache": false,
@@ -189,6 +204,7 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
+      "dependsOn": ["check-api"],
       "defaultConfiguration": "development",
       "options": {
         "port": 4200,
@@ -238,7 +254,9 @@
         "tsConfig": "apps/ibid-website/tsconfig.spec.json",
         "buildTarget": "ibid-website:build-app:development,unit-test",
         "exclude": [
+          "app/app.api-container.spec.ts",
           "app/app.delivery.spec.ts",
+          "app/app.dev-diff.spec.ts",
           "app/app.hosting.spec.ts",
           "app/app.public-build.spec.ts",
           "app/app.seo-check.spec.ts",

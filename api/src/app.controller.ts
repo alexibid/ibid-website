@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { AppService, type ApiStatusInfo } from './app.service';
+import { readCodeHash } from './common/code-hash';
 import { type DatabasePool, PG_POOL } from './database/database.provider';
 
 export interface HealthStatus {
@@ -30,6 +31,7 @@ export class AppController {
       service: 'ibid-website-api',
       status: 'ok',
       timestamp: new Date().toISOString(),
+      codeHash: readCodeHash(process.cwd()),
     };
   }
 

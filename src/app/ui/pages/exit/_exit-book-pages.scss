@@ -17,42 +17,39 @@
       @media (min-width: 768px) {
         break-before: column;
       }
-    }
-  }
-  :where(.page-section--about) {
-    ul {
-      margin: calc(1.5 * var(--text-unit)) 0;
-    }
-    li {
-      font-family: var(--font-serif);
-      font-size: calc(1.35 * var(--text-unit));
-      margin-bottom: calc(1 * var(--text-unit));
-      opacity: 0.9;
-      break-inside: avoid-column;
-    }
-    li > a {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      width: 100%;
-      &::after {
-        content: "";
-        flex-grow: 1;
-        border-bottom: 1px dotted rgba(0, 0, 0, 0.1);
-        margin-left: 10px;
-      }
-      &:hover {
-        text-decoration: none;
-      }
-      &:hover > span {
-        text-decoration: underline dotted;
-        text-decoration-color: var(--color-grey-700);
-        text-decoration-thickness: 1px;
-        text-underline-offset: 8px;
-      }
-      &:focus-visible {
-        outline: 2px solid var(--color-text);
-        outline-offset: 2px;
+      @at-root :where(#{&}) {
+        ul {
+          margin: calc(1.5 * var(--text-unit)) 0;
+        }
+        li {
+          font-family: var(--font-serif);
+          font-size: calc(1.35 * var(--text-unit));
+          margin-bottom: calc(1 * var(--text-unit));
+          opacity: 0.9;
+          break-inside: avoid-column;
+        }
+        li > a {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          width: 100%;
+          &::after {
+            content: "";
+            flex-grow: 1;
+            border-bottom: 1px dotted rgba(0, 0, 0, 0.1);
+            margin-left: 10px;
+          }
+          &:hover {
+            text-decoration: underline dotted;
+            text-decoration-color: var(--color-grey-700);
+            text-decoration-thickness: 1px;
+            text-underline-offset: 8px;
+          }
+          &:focus-visible {
+            outline: var(--outline-width-focus) solid var(--color-text);
+            outline-offset: var(--outline-width-focus);
+          }
+        }
       }
     }
   }

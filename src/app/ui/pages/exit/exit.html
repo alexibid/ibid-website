@@ -10,7 +10,7 @@
     </header>
     <div [websiteStaticHtml]="section.content"></div>
 
-    <form class="contact-form" [class.contact-form--banner]="hasBanner()" aria-labelledby="contact-form-title" novalidate (submit)="onSubmit($event)">
+    <form class="contact-form" [class.contact-form--banner]="hasConfirmationBanner()" [class.contact-form--error-banner]="hasErrorBanner()" aria-labelledby="contact-form-title" novalidate (submit)="onSubmit($event)">
       @if (facade.submitStatus() === 'success') {
       <div #confirmationBanner class="form-confirmation" role="region" tabindex="-1" aria-labelledby="contact-confirmation-title">
         <span id="contact-confirmation-title" class="form-confirmation__title">{{ 'contacts.success-title' | translate }}</span>
@@ -48,7 +48,7 @@
       </div>
       <div class="form-group" [class.form-group--error]="!!facade.errors().message">
         <label class="form-group__label" for="message">{{ 'contacts.message' | translate }}</label>
-        <textarea #messageField id="message" name="message" [attr.rows]="hasBanner() ? 1 : 4" class="form-textarea" autocomplete="off" required
+        <textarea #messageField id="message" name="message" [attr.rows]="hasConfirmationBanner() ? 1 : hasErrorBanner() ? 2 : 4" class="form-textarea" autocomplete="off" required
           [attr.aria-invalid]="facade.errors().message ? 'true' : null"
           [attr.aria-describedby]="facade.errors().message ? 'message-error' : null"
           [placeholder]="'contacts.message-placeholder' | translate" [value]="facade.message()"

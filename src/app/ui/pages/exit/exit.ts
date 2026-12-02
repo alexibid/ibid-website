@@ -46,10 +46,11 @@ export class Exit implements OnInit {
   private readonly confirmationBanner = viewChild<ElementRef<HTMLElement>>('confirmationBanner');
 
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
-  protected readonly hasBanner = computed(
-    () =>
-      this.facade.submitStatus() === 'success' ||
-      (this.facade.submitStatus() === 'error' && this.facade.errorMessage().length > 0)
+  protected readonly hasConfirmationBanner = computed(
+    () => this.facade.submitStatus() === 'success'
+  );
+  protected readonly hasErrorBanner = computed(
+    () => this.facade.submitStatus() === 'error' && this.facade.errorMessage().length > 0
   );
   private destroyed = false;
 

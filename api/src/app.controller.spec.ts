@@ -33,4 +33,15 @@ describe('AppController', () => {
       status: 503
     });
   });
+
+  it('should return service status and a non-empty codeHash from getRoot', () => {
+    const pool = createMockPool();
+    const controller = new AppController(pool);
+
+    const rootInfo = controller.getRoot();
+
+    expect(rootInfo.service).toBe('ibid-website-api');
+    expect(rootInfo.status).toBe('ok');
+    expect(rootInfo.codeHash).toMatch(/^[0-9a-f]{64}$/);
+  });
 });

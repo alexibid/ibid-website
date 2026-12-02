@@ -8,7 +8,9 @@ export default mergeConfig(
       globals: true,
       setupFiles: ['tools/vitest/forbid-network.ts'],
       include: [
+        'apps/ibid-website/src/app/app.api-container.spec.ts',
         'apps/ibid-website/src/app/app.delivery.spec.ts',
+        'apps/ibid-website/src/app/app.dev-diff.spec.ts',
         'apps/ibid-website/src/app/app.hosting.spec.ts',
         'apps/ibid-website/src/app/app.public-build.spec.ts',
         'apps/ibid-website/src/app/app.seo-check.spec.ts',

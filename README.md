@@ -107,3 +107,20 @@ Run inside `apps/ibid-website`.
 
 From the workspace root, Nx runs the same scripts: `npx nx build ibid-website`,
 `npx nx test ibid-website`.
+
+## Development vs. published site
+
+The development server output (`npx nx serve ibid-website`) must match the published static build (`npx nx build ibid-website` -> `dist/ibid-website/browser`) everywhere except in the accepted differences listed below. In particular, every page's `<picture>` markup (`<source>`, `srcset` from `1x` to `4x`, `sizes`, dimensions, and previews) must match between development and the published build.
+
+| ID | Difference | Reason |
+| :--- | :--- | :--- |
+| `DEV-DIFF-01` | Head image preloads and build-time image hints (`<link rel="preload" as="image" ... fetchpriority="high">`, `decoding="sync"`, `loading="lazy"` injected by `tools/static-css/build-static-css.mjs`) | Development omits build-time fold-measurement hints, while `<picture>`, `<source>`, `srcset` (`1x`–`4x`), `sizes`, dimensions, and previews must still match. |
+| `DEV-DIFF-02` | Critical CSS, font preloads, deferred stylesheets, and stylesheet manifest | Production uses `inject: false` CSS bundles and `build-static-css.mjs` to inline critical `<style>`, font preloads, deferred `media="print"` `<link data-stylesheet>` with `APPLY_TOGETHER_SCRIPT`, `<noscript>` fallbacks, and `<script id="website-stylesheets">`; development injects `styles.scss` and `quill.snow.css` directly for fast rebuilds. |
+| `DEV-DIFF-03` | Route module preloads | Production injects `<link rel="modulepreload">` via `routePreloadsOf`; development serves unbundled ES modules via the Angular/Vite dev server. |
+| `DEV-DIFF-04` | Hashed asset and image filenames | Production enables `outputHashing: "all"` and runs `tools/hashed-images/hash-images.mjs` to append 8-character content hashes to `images/...` URLs; development serves unhashed filenames. |
+| `DEV-DIFF-05` | Optimization, minification, and dev-server scripts/attributes | Production runs with `optimization` enabled and static prerendered HTML (`outputMode: "static"`); development disables optimization and includes source maps, Vite client scripts, and Angular dev-mode attributes. |
+| `DEV-DIFF-06` | Admin routes and editor styles | Development swaps in `app.routes.development.ts`, `app.routes.server.development.ts`, and `quill/dist/quill.snow.css` for local `/admin` editing; production excludes all admin routes and editor assets. |
+| `DEV-DIFF-07` | Content source | Development uses `app.content.providers.development.ts` / `ApiContentRepository` proxied to `http://127.0.0.1:4510` via `proxy.conf.json`; production uses `StaticHtmlContentRepository` reading static `/pages/*.html` and `/pages/routes.json`. |
+| `DEV-DIFF-08` | Service worker | Production generates `service-worker.js` via `build-service-worker.mjs` and registers it; development does not. |
+| `DEV-DIFF-09` | Post-build crawler and localized root files | `build-crawler-files.mjs`, `build-llms.mjs`, and `build-localized-root.mjs` generate `sitemap.xml`, `robots.txt`/`llms.txt` outputs, and localized root redirects only in `dist/ibid-website/browser`. |
+| `DEV-DIFF-10` | Anti-spam config | `environment.development.ts` sets `production: false` and `recaptchaSiteKey: ''`, whereas `environment.ts` sets `production: true` and the live `recaptchaSiteKey`. |

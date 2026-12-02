@@ -1,0 +1,31 @@
+:root {
+  --surface-field: rgba(255, 255, 255, 0.58);
+  --surface-field-hover: rgba(255, 255, 255, 0.8);
+  --surface-field-focus: #ffffff;
+  --surface-field-disabled: rgba(220, 211, 194, 0.7);
+  --border-field: #76695e;
+  --border-field-disabled: #857a6e;
+  --color-focus: #46251b;
+  --color-placeholder: #6b6057;
+  --color-btn-hover: #5c3224;
+  --color-btn-disabled: #6d5c54;
+  --shadow-focus: 0 0 0 3px rgba(70, 37, 27, 0.16);
+  --shadow-btn: 0 4px 10px rgba(70, 37, 27, 0.15);
+  --shadow-btn-hover: 0 6px 14px rgba(70, 37, 27, 0.25);
+  --shadow-btn-active: 0 2px 6px rgba(70, 37, 27, 0.2);
+  --border-width-thin: 1px;
+  --radius-sm: 4px;
+  --outline-width-focus: 2px;
+  --transition-duration: 0.2s;
+  --transition-easing: ease;
+  --transition-base: var(--transition-duration) var(--transition-easing);
+  --touch-target-min: calc(2.75 * var(--text-unit));
+  --color-error-text: #8f1d18;
+  --color-error-border: #a62620;
+  --surface-error: rgba(166, 38, 32, 0.08);
+  --surface-error-field: #fff7f6;
+  --shadow-error: 0 0 0 3px rgba(166, 38, 32, 0.18);
+  --color-success-text: #1e5231;
+  --color-success-border: #2a6b42;
+  --surface-success: rgba(42, 107, 66, 0.09);
+}

@@ -226,6 +226,8 @@ describe('Exit', () => {
 
     await settleAndRender(false);
     expect(textOf(root, '[role="alert"] .form-error-global__message')).toBe(copy['submission-errors'].server);
+    expect(queryTextArea(root, '#message').rows).toBeGreaterThan(1);
+    expect(root.querySelector('.contact-form')?.classList.contains('contact-form--error-banner')).toBe(true);
     expect(queryInput(root, '#name').value).toBe(CONTACT_FORM_FIXTURES.validName);
     expect(queryInput(root, '#email').value).toBe(CONTACT_FORM_FIXTURES.validEmail);
     expect(queryTextArea(root, '#message').value).toBe(CONTACT_FORM_FIXTURES.validMessage);
@@ -237,6 +239,7 @@ describe('Exit', () => {
 
     await settleAndRender(true);
     expect(textOf(root, '.form-confirmation__title')).toBe(copy['success-title']);
+    expect(queryTextArea(root, '#message').rows).toBe(1);
     expect(textOf(root, '[aria-live="polite"]')).toBe(`${copy['success-title']}. ${copy['success-message']}`);
     expect(document.activeElement).toBe(root.querySelector('.form-confirmation'));
   });

@@ -3,6 +3,17 @@ import { CONTACT_I18N, type ContactTranslations } from '../../src/app/domain/con
 import type { SupportedLanguage } from '../../src/app/domain/constants/languages';
 import { PUBLIC_SITE_FIXTURES, type PublicSiteLanguage } from '../../src/mocks/public-site.mock';
 import { offsetHostScrollWithProbe, readScrollState, type ContactScrollState } from './contact-scroll';
+import {
+  readRenderedMetrics,
+  readResolvedStyle,
+  readSectionBounds,
+  type ContactSectionBounds,
+  type LayoutRect,
+  type RenderedElementMetrics,
+  type ResolvedElementStyle
+} from './contact-bounds';
+
+export type { ContactSectionBounds, LayoutRect, RenderedElementMetrics, ResolvedElementStyle };
 
 export const CONTACT_ROUTES: Readonly<Record<PublicSiteLanguage, string>> = PUBLIC_SITE_FIXTURES.contactRoutes;
 
@@ -22,30 +33,6 @@ function buildAllFieldErrorsPattern(lang: SupportedLanguage): RegExp {
 
 async function isLocatorFocused(target: Locator): Promise<boolean> {
   return target.evaluate((element) => element === document.activeElement);
-}
-
-export interface LayoutRect {
-  readonly top: number; readonly right: number; readonly bottom: number;
-  readonly left: number; readonly width: number; readonly height: number;
-}
-
-export interface RenderedElementMetrics extends LayoutRect {
-  readonly scrollWidth: number; readonly clientWidth: number;
-  readonly scrollHeight: number; readonly clientHeight: number;
-  readonly lineHeight: number; readonly lineCount: number; readonly clientRectCount: number;
-}
-
-export interface ResolvedElementStyle {
-  readonly backgroundColor: string; readonly borderColor: string; readonly color: string;
-  readonly outlineStyle: string; readonly outlineWidth: string; readonly outlineColor: string;
-  readonly boxShadow: string; readonly cursor: string; readonly transform: string;
-  readonly transitionDuration: string;
-}
-
-export interface ContactSectionBounds {
-  readonly isDesktop: boolean; readonly columnWidth: number;
-  readonly host: LayoutRect; readonly section: LayoutRect; readonly form: LayoutRect;
-  readonly columns: readonly Pick<LayoutRect, 'top' | 'right' | 'bottom' | 'left'>[];
 }
 
 export class ContactPage {
@@ -216,74 +203,24 @@ export class ContactPage {
     await this.formHeading.click();
   }
 
-  async readRenderedMetrics(target: Locator): Promise<RenderedElementMetrics> {
-    return target.evaluate((element) => {
-      const rect = element.getBoundingClientRect();
-      const style = window.getComputedStyle(element);
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const textRects = Array.from(range.getClientRects()).filter((item) => item.width > 0 && item.height > 0);
-      return {
-        top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left, width: rect.width, height: rect.height,
-        scrollWidth: element.scrollWidth, clientWidth: element.clientWidth,
-        scrollHeight: element.scrollHeight, clientHeight: element.clientHeight,
-        lineHeight: parseFloat(style.lineHeight) || rect.height,
-        lineCount: new Set(textRects.map((item) => Math.round(item.top))).size,
-        clientRectCount: element.getClientRects().length
-      };
-    });
+  readRenderedMetrics(target: Locator): Promise<RenderedElementMetrics> {
+    return readRenderedMetrics(target);
   }
 
-  async readResolvedStyle(target: Locator): Promise<ResolvedElementStyle> {
-    return target.evaluate((element) => {
-      const s = window.getComputedStyle(element);
-      return {
-        backgroundColor: s.backgroundColor, borderColor: s.borderColor, color: s.color,
-        outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, outlineColor: s.outlineColor,
-        boxShadow: s.boxShadow, cursor: s.cursor, transform: s.transform, transitionDuration: s.transitionDuration
-      };
-    });
+  readResolvedStyle(target: Locator): Promise<ResolvedElementStyle> {
+    return readResolvedStyle(target);
   }
 
-  async readSectionBounds(): Promise<ContactSectionBounds> {
-    return this.form.evaluate((formElement) => {
-      const host = formElement.closest('website-exit');
-      const section = formElement.closest('.page-section');
-      if (!(host instanceof HTMLElement) || !(section instanceof HTMLElement)) {
-        throw new Error('Contact form is not inside website-exit .page-section');
-      }
-      const toRect = (r: DOMRect): LayoutRect => ({
-        top: r.top, right: r.right, bottom: r.bottom, left: r.left, width: r.width, height: r.height
-      });
-      const hostRect = toRect(host.getBoundingClientRect());
-      const hostStyle = window.getComputedStyle(host);
-      const [padLeft, padRight, padTop, padBottom, colGap] = [
-        parseFloat(hostStyle.paddingLeft) || 0,
-        parseFloat(hostStyle.paddingRight) || 0,
-        parseFloat(hostStyle.paddingTop) || 0,
-        parseFloat(hostStyle.paddingBottom) || 0,
-        parseFloat(hostStyle.columnGap) || 0
-      ];
-      const isDesktop = window.innerWidth >= 768;
-      const columnWidth = isDesktop
-        ? (hostRect.width - padLeft - padRight - colGap) / 2
-        : hostRect.width - padLeft - padRight;
-      const [colTop, colBottom, firstLeft] = [hostRect.top + padTop, hostRect.bottom - padBottom, hostRect.left + padLeft];
-      const columns = isDesktop
-        ? [
-            { left: firstLeft, right: firstLeft + columnWidth, top: colTop, bottom: colBottom },
-            { left: firstLeft + columnWidth + colGap, right: firstLeft + 2 * columnWidth + colGap, top: colTop, bottom: colBottom }
-          ]
-        : [{ left: firstLeft, right: firstLeft + columnWidth, top: colTop, bottom: colBottom }];
-      return {
-        isDesktop,
-        columnWidth,
-        host: hostRect,
-        section: toRect(section.getBoundingClientRect()),
-        form: toRect(formElement.getBoundingClientRect()),
-        columns
-      };
-    });
+  private get host(): Locator {
+    return this.page.locator('website-exit').filter({ has: this.form });
+  }
+
+  private get section(): Locator {
+    return this.host.locator('.page-section').filter({ has: this.form });
+  }
+
+  readSectionBounds(): Promise<ContactSectionBounds> {
+    return readSectionBounds(this.host, this.section, this.form);
   }
 
   offsetHostScrollWithProbe(): Promise<number> { return offsetHostScrollWithProbe(this.form); }

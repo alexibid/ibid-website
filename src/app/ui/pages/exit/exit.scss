@@ -96,7 +96,7 @@
   flex-direction: column;
   gap: var(--contact-banner-gap);
   margin-bottom: var(--contact-block-gap);
-  padding: var(--contact-field-padding);
+  padding: var(--contact-banner-padding);
   border: var(--contact-field-border-width) solid transparent;
   border-inline-start-width: var(--contact-focus-clearance);
   border-radius: var(--contact-field-radius);
@@ -123,6 +123,9 @@
   padding: var(--contact-focus-clearance);
   &--banner {
     @include contact-compact-tokens;
+  }
+  &--error-banner {
+    @include contact-error-banner-tokens;
   }
 }
 .form-group {
@@ -187,7 +190,6 @@
   }
   &__retry {
     @extend %contact-btn;
-    margin-top: var(--contact-focus-clearance);
     padding: var(--contact-field-padding);
     border-color: var(--contact-error-border);
     background-color: var(--contact-field-bg-focus);
