@@ -1,3 +1,13 @@
+## 0.0.10 (2026-12-02)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** add dev-prod parity checks and refine exit and contact layout (cd2d513)
+
+### 🚀 Features
+
+- **ibid-website:** add book pagination window, prefetching, and cover motion (6adc8cc)
+
 ## 0.0.9 (2026-12-02)
 
 ### 🐛 Bug Fixes
