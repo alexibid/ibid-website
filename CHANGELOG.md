@@ -1,3 +1,9 @@
+## 0.0.9 (2026-12-02)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** refine crawler alternates metadata and hosting tests (e0d3098)
+
 ## 0.0.8 (2026-12-01)
 
 ### 🐛 Bug Fixes
