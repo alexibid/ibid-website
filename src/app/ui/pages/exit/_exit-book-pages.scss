@@ -27,6 +27,20 @@
           margin-bottom: calc(1 * var(--text-unit));
           opacity: 0.9;
           break-inside: avoid-column;
+
+          > a {
+            border-bottom: none;
+            padding-bottom: 0;
+            text-decoration: underline dotted;
+            text-decoration-color: rgba(0, 0, 0, 0.3);
+            text-decoration-thickness: 1px;
+            text-underline-offset: 3px;
+
+            &:hover {
+              text-decoration: underline dotted;
+              text-decoration-color: var(--color-text);
+            }
+          }
         }
       }
     }

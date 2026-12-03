@@ -1,3 +1,9 @@
+.book-cover-page--front {
+  @media (max-width: 767.98px) {
+    overflow: hidden;
+  }
+}
+
 .page-break-spacer {
   display: none;
 
@@ -36,6 +42,8 @@
     color: inherit;
     font: inherit;
     text-decoration: none;
+    border-bottom: none;
+    padding-bottom: 0;
     cursor: pointer;
     font-size: calc(1.35 * var(--text-unit));
 
@@ -61,16 +69,8 @@
     }
   }
 
-  &__link:hover &__title {
-    text-decoration-color: var(--color-text);
-  }
-
   &__title {
     order: 1;
-    text-decoration: underline dotted;
-    text-decoration-color: rgba(0, 0, 0, 0.25);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
   }
 
   &__page {
