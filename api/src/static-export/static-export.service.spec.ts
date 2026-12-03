@@ -2,7 +2,7 @@ import { isRecord } from '../common/type-guards.util';
 import { ConfigService } from '../config/config.service';
 import { createMockDrizzleDb } from '../mocks/drizzle-db.mock';
 import { createMockFileSystem } from '../mocks/file-system.mock';
-import { CONFIG_MOCK_ENVS, STATIC_EXPORT_FIXTURES } from '../mocks/static-export-fixtures.mock';
+import { CONFIG_MOCK_ENVS, DRAFT_EXPORT_FIXTURES, STATIC_EXPORT_FIXTURES } from '../mocks/static-export-fixtures.mock';
 import { StaticExportService } from './static-export.service';
 
 interface ParsedRoutesManifest {
@@ -178,5 +178,33 @@ describe('StaticExportService', () => {
     db.setShouldFail(false);
     fs.setShouldFailWrite(true);
     await expect(service.exportAll()).rejects.toThrow();
+  });
+
+  it('should skip draft pages and chapters from HTML fragments, routes.json, and prerender-routes.txt, and delete stale HTML when switched back to draft', async () => {
+    const config = new ConfigService(CONFIG_MOCK_ENVS.configured);
+    const db = createMockDrizzleDb();
+    db.seedTableRows('pages', DRAFT_EXPORT_FIXTURES.pagesWithDrafts);
+    db.seedTableRows('urls', DRAFT_EXPORT_FIXTURES.urlsWithDrafts);
+    db.seedTableRows('media', STATIC_EXPORT_FIXTURES.media);
+    const staleDraftHtml = `${config.staticPagesDir}/pt/draft-chapter-pt.html`;
+    const fs = createMockFileSystem({
+      [staleDraftHtml]: '<p>Stale previously published chapter</p>'
+    });
+    const service = new StaticExportService(db, fs, config);
+
+    const result = await service.exportAll();
+
+    expect(result.pagesExported).toBe(STATIC_EXPORT_FIXTURES.pages.length);
+    expect(result.urlsExported).toBe(STATIC_EXPORT_FIXTURES.urls.length);
+    expect(fs.getFile(`${config.staticPagesDir}/pt/draft-home-pt.html`)).toBeUndefined();
+    expect(fs.getFile(staleDraftHtml)).toBeUndefined();
+
+    const parsed = parseRoutesManifest(fs.getFile(`${config.staticPagesDir}/routes.json`));
+    expect(parsed.pages.some((p) => p['id'] === 'draft-home-pt' || p['id'] === 'draft-chapter-pt')).toBe(false);
+    expect(parsed.urls.some((u) => u['id'] === 'url-draft-home' || u['id'] === 'url-draft-chapter')).toBe(false);
+
+    const prerenderText = String(fs.getFile(config.prerenderRoutesPath));
+    expect(prerenderText).not.toContain('/pt/rascunho-home');
+    expect(prerenderText).not.toContain('/pt/ideias-para-habitacao');
   });
 });

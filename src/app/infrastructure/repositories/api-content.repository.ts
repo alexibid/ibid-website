@@ -7,7 +7,7 @@ import {
 } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
-import type { CmsPage, CmsPageMetadata, CmsUrl } from '../../domain/models/cms.interface';
+import type { CmsPage, CmsPageMetadata, CmsUrl, PageStatus } from '../../domain/models/cms.interface';
 import type { PageType } from '../../domain/models/page-type.enum';
 import { isRecord, toPageType } from '../../domain/models/static-routes.model';
 import type { AdminContentRepository } from '../../domain/repositories/content.repository';
@@ -58,12 +58,15 @@ function toCmsPage(raw: unknown): CmsPage {
         }
       : undefined;
 
+  const status: PageStatus = raw['status'] === 'draft' ? 'draft' : 'published';
+
   return {
     id: raw['id'],
     title: raw['title'],
     content,
     type: toPageType(raw['type']),
     lang: raw['lang'],
+    status,
     ...(metadata !== undefined ? { metadata } : {})
   };
 }
@@ -179,6 +182,21 @@ export class ApiContentRepository implements AdminContentRepository {
       )
     );
     return toCmsPage(raw);
+  }
+
+  async updateStatusByLocation(
+    type: string,
+    location: string,
+    status: PageStatus
+  ): Promise<CmsPage[]> {
+    const raw = await this.send(
+      this.http.patch<unknown>(
+        this.endpoint('/api/v1/pages/status/by-location'),
+        { type, location, status },
+        this.mutationOptions()
+      )
+    );
+    return toCmsPageList(raw);
   }
 
   async deletePage(id: string): Promise<void> {

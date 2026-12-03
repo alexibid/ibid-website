@@ -2,7 +2,7 @@ import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/admin-content-repository.token';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { SITE_PUBLISHER } from '../../infrastructure/tokens/site-publisher.token';
-import { CmsPage, CmsPagePayload, CmsUrl } from '../../domain/models/cms.interface';
+import { CmsPage, CmsPagePayload, CmsUrl, PageStatus } from '../../domain/models/cms.interface';
 import { PageType } from '../../domain/models/page-type.enum';
 import { locationToInt } from '../../domain/utils/location.utils';
 
@@ -103,6 +103,27 @@ export class AdminFacade {
 
   public async updatePage(id: string, payload: Partial<CmsPage>): Promise<CmsPage> {
     return this.runMutation(() => this.repo.updatePage(id, payload), 'Failed to update page.');
+  }
+
+  public async togglePageStatus(page: CmsPage): Promise<void> {
+    const nextStatus: PageStatus = page.status === 'draft' ? 'published' : 'draft';
+    await this.runMutation(
+      () => this.repo.updatePage(page.id, { status: nextStatus }),
+      'Failed to update page status.'
+    );
+    await this.loadUrls();
+  }
+
+  public async setLocationStatus(
+    type: string,
+    location: string,
+    status: PageStatus
+  ): Promise<void> {
+    await this.runMutation(
+      () => this.repo.updateStatusByLocation(type, location, status),
+      'Failed to update chapter status.'
+    );
+    await this.loadUrls();
   }
 
   public async deletePage(id: string): Promise<void> {

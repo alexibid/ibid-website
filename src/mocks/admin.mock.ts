@@ -1,8 +1,10 @@
 import type Quill from 'quill';
 import type { vi } from 'vitest';
-import type { CmsPage, CmsPagePayload, CmsUrl } from '../app/domain/models/cms.interface';
+import type { CmsPage, CmsPagePayload, CmsUrl, PageStatus } from '../app/domain/models/cms.interface';
 import { PageType } from '../app/domain/models/page-type.enum';
 import type { AdminContentRepository } from '../app/domain/repositories/content.repository';
+
+export { ADMIN_DRAFT_FIXTURES, ADMIN_E2E_FIXTURES } from './admin-draft.mock';
 
 function isViNamespace(value: unknown): value is typeof vi {
   return (
@@ -29,6 +31,7 @@ export interface AdminRepositoryMock extends AdminContentRepository {
   getPage: ReturnType<typeof vi.fn<(id: string) => Promise<CmsPage>>>;
   createPage: ReturnType<typeof vi.fn<(data: Partial<CmsPage>) => Promise<CmsPage>>>;
   updatePage: ReturnType<typeof vi.fn<(id: string, data: Partial<CmsPage>) => Promise<CmsPage>>>;
+  updateStatusByLocation: ReturnType<typeof vi.fn<(type: string, location: string, status: PageStatus) => Promise<CmsPage[]>>>;
   deletePage: ReturnType<typeof vi.fn<(id: string) => Promise<void>>>;
   uploadImage: ReturnType<typeof vi.fn<(file: File) => Promise<string>>>;
 }
@@ -39,6 +42,7 @@ const PRIMARY_PAGE: CmsPage = {
   content: '<p>Conteúdo de teste</p>',
   type: PageType.Chapter,
   lang: 'pt',
+  status: 'published',
   metadata: { location: 'preface' }
 };
 
@@ -48,6 +52,7 @@ const SECONDARY_PAGE: CmsPage = {
   content: '<p>Cover copy</p>',
   type: PageType.Home,
   lang: 'en',
+  status: 'published',
   metadata: { location: 'front-cover' }
 };
 
@@ -57,6 +62,7 @@ const HOME_PT_PAGE: CmsPage = {
   content: '<p>Capa PT</p>',
   type: PageType.Home,
   lang: 'pt',
+  status: 'published',
   metadata: { location: 'front-cover' }
 };
 
@@ -66,6 +72,7 @@ const CREATED_PAGE: CmsPage = {
   content: '<p>Created body</p>',
   type: PageType.Chapter,
   lang: 'pt',
+  status: 'published',
   metadata: { location: 'about' }
 };
 
@@ -75,6 +82,7 @@ const UPDATED_PAGE: CmsPage = {
   content: '<p>Updated body</p>',
   type: PageType.Chapter,
   lang: 'pt',
+  status: 'published',
   metadata: { location: 'preface' }
 };
 
@@ -174,42 +182,6 @@ export const ADMIN_URL_FIXTURES = {
   emptyUrls: EMPTY_URLS
 };
 
-const E2E_INITIAL_PAGE: CmsPage = {
-  id: 'page-1',
-  title: 'Home Page',
-  type: PageType.Home,
-  lang: 'pt',
-  content: '<p>Home content</p>',
-  metadata: { location: 'index' }
-};
-
-export const ADMIN_E2E_FIXTURES = {
-  initialTitle: E2E_INITIAL_PAGE.title,
-  updatedTitle: 'Updated Home Title',
-  pageEndpointFragment: `/api/v1/pages/${E2E_INITIAL_PAGE.id}`,
-  createPageResponse(title: string): CmsPage {
-    return { ...E2E_INITIAL_PAGE, title };
-  },
-  createUrlsResponse(title: string): readonly Record<string, unknown>[] {
-    return [
-      {
-        id: 'u1',
-        url: 'index',
-        lang: E2E_INITIAL_PAGE.lang,
-        pageId: E2E_INITIAL_PAGE.id,
-        page: {
-          id: E2E_INITIAL_PAGE.id,
-          title,
-          type: E2E_INITIAL_PAGE.type,
-          lang: E2E_INITIAL_PAGE.lang,
-          location: 'index',
-          metadata: E2E_INITIAL_PAGE.metadata
-        }
-      }
-    ];
-  }
-};
-
 export const ADMIN_MEDIA_FIXTURES = {
   uploadUrl: '/assets/uploads/cover-preview.webp',
   uploadResponse: { url: '/assets/uploads/cover-preview.webp' },
@@ -277,6 +249,9 @@ export function createMockAdminRepository(overrides: Partial<AdminRepositoryMock
       ...data,
       id
     })),
+    updateStatusByLocation: viApi.fn(async (_type: string, _location: string, status: PageStatus) =>
+      pages.map((page) => ({ ...page, status }))
+    ),
     deletePage: viApi.fn(async (_id: string) => undefined),
     createUrl: viApi.fn(async (data: Partial<CmsUrl>) => ({
       ...ADMIN_URL_FIXTURES.createdUrl,

@@ -72,12 +72,15 @@ export class RoutingService {
   }
 
   private applyRecords(records: readonly CmsUrl[]): void {
-    this.table = buildCmsRouteTable(records, this.supportedLanguages);
+    const publishedRecords = records.filter(
+      (record) => record.expand?.page_id?.status !== 'draft'
+    );
+    this.table = buildCmsRouteTable(publishedRecords, this.supportedLanguages);
     this.translationMap.clear();
     for (const [location, links] of this.table.translations) {
       this.translationMap.set(location, [...links]);
     }
-    this.allUrlRecords.set(records);
+    this.allUrlRecords.set(publishedRecords);
   }
 
   private reportFailure(error: unknown): void {

@@ -6,12 +6,15 @@ import { DRIZZLE_DB, type DatabaseClient, toReturnedRows } from '../database/dat
 import { pages } from '../database/schema';
 import { StaticExportService } from '../static-export/static-export.service';
 
+export type PageStatus = 'draft' | 'published';
+
 export interface PageRecord {
   readonly id: string;
   readonly title: string;
   readonly content: string;
   readonly type: string;
   readonly lang: string;
+  readonly status?: PageStatus;
   readonly location?: string;
   readonly metadata?: Record<string, unknown>;
 }
@@ -19,6 +22,7 @@ export interface PageRecord {
 export interface PageFilter {
   readonly type?: string;
   readonly lang?: string;
+  readonly status?: PageStatus;
 }
 
 export interface CreatePageInput {
@@ -27,6 +31,7 @@ export interface CreatePageInput {
   readonly content: string;
   readonly type: string;
   readonly lang: string;
+  readonly status?: PageStatus;
   readonly location?: string;
   readonly metadata?: Record<string, unknown>;
 }
@@ -36,8 +41,15 @@ export interface UpdatePageInput {
   readonly content?: string;
   readonly type?: string;
   readonly lang?: string;
+  readonly status?: PageStatus;
   readonly location?: string;
   readonly metadata?: Record<string, unknown>;
+}
+
+export interface UpdateStatusByLocationInput {
+  readonly type: string;
+  readonly location: string;
+  readonly status: PageStatus;
 }
 
 @Injectable()
@@ -82,6 +94,7 @@ export class PagesService {
         content: payload.content,
         type: payload.type,
         lang: payload.lang,
+        status: payload.status ?? 'published',
         location: payload.location ?? null,
         metadata: payload.metadata ?? null,
       })
@@ -104,6 +117,19 @@ export class PagesService {
     }
     await this.staticExport.exportAll();
     return toPageRecord(rows[0]);
+  }
+
+  async updateStatusByLocation(input: UpdateStatusByLocationInput): Promise<PageRecord[]> {
+    const rows = await this.db.transaction(async (tx) => {
+      const raw = await tx
+        .update(pages)
+        .set({ status: input.status })
+        .where(and(eq(pages.type, input.type), eq(pages.location, input.location)))
+        .returning();
+      return toReturnedRows(raw);
+    });
+    await this.staticExport.exportAll();
+    return rows.map(toPageRecord);
   }
 
   async remove(id: string): Promise<void> {
@@ -132,6 +158,9 @@ function buildPageFilter(filter?: PageFilter): SQL | undefined {
   if (filter.lang !== undefined) {
     conditions.push(eq(pages.lang, filter.lang));
   }
+  if (filter.status !== undefined) {
+    conditions.push(eq(pages.status, filter.status));
+  }
   if (conditions.length === 0) {
     return undefined;
   }
@@ -144,6 +173,7 @@ function buildPagePatch(payload: UpdatePageInput): Partial<typeof pages.$inferIn
     ...(payload.content !== undefined ? { content: payload.content } : {}),
     ...(payload.type !== undefined ? { type: payload.type } : {}),
     ...(payload.lang !== undefined ? { lang: payload.lang } : {}),
+    ...(payload.status !== undefined ? { status: payload.status } : {}),
     ...(payload.location !== undefined ? { location: payload.location } : {}),
     ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
   };
@@ -152,12 +182,14 @@ function buildPagePatch(payload: UpdatePageInput): Partial<typeof pages.$inferIn
 function toPageRecord(row: Record<string, unknown>): PageRecord {
   const location = typeof row['location'] === 'string' ? row['location'] : undefined;
   const metadata = isRecord(row['metadata']) ? row['metadata'] : undefined;
+  const status: PageStatus = row['status'] === 'draft' ? 'draft' : 'published';
   return {
     id: typeof row['id'] === 'string' ? row['id'] : '',
     title: typeof row['title'] === 'string' ? row['title'] : '',
     content: typeof row['content'] === 'string' ? row['content'] : '',
     type: typeof row['type'] === 'string' ? row['type'] : '',
     lang: typeof row['lang'] === 'string' ? row['lang'] : '',
+    status,
     ...(location !== undefined ? { location } : {}),
     ...(metadata !== undefined ? { metadata } : {}),
   };

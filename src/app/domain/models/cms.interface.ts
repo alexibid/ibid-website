@@ -1,6 +1,7 @@
 import { PageType } from './page-type.enum';
 
 export type PageLocation = 'front-cover' | 'index' | 'preface' | 'about' | 'contact-form' | 'back-cover' | string;
+export type PageStatus = 'draft' | 'published';
 
 export interface CmsPageMetadata {
   location?: PageLocation;
@@ -22,6 +23,7 @@ export interface CmsPage extends RecordModel {
   content: string;
   type: PageType;
   lang: string;
+  status?: PageStatus;
   metadata?: CmsPageMetadata;
 }
 
@@ -51,6 +53,7 @@ export interface CmsPagePayload {
   type: PageType;
   lang: string;
   content: string;
+  status?: PageStatus;
   metadata: CmsPageMetadata & { location: string };
 }
 

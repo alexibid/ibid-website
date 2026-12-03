@@ -150,6 +150,23 @@ describe('published book', () => {
     expect(matchedPaths(router)).toContain('**');
   });
 
+  it('should resolve every remaining prerendered route to a valid page and route unpublished draft URLs to the not-found page (SEO10)', async () => {
+    const router = TestBed.inject(Router);
+    const routingService = TestBed.inject(RoutingService);
+    const params = await routingService.listRouteParams();
+
+    expect(params).not.toContainEqual({ lang: 'es', slug: 'ideas-de-vivienda' });
+    for (const { lang, slug } of params) {
+      const targetUrl = slug ? `/${lang}/${slug}` : `/${lang}`;
+      await router.navigateByUrl(targetUrl);
+      expect(matchedPaths(router)).not.toContain('**');
+    }
+
+    await router.navigateByUrl(PUBLISHED_BOOK.draftChapterUrl);
+    expect(router.url).toBe(PUBLISHED_BOOK.draftChapterUrl);
+    expect(matchedPaths(router)).toContain('**');
+  });
+
   it('should title every tab as brand then page title, with the product name first on product pages', async () => {
     const router = TestBed.inject(Router);
     TestBed.inject(MetaService).init();

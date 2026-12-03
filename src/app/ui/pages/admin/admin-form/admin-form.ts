@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { QuillModule } from 'ngx-quill';
@@ -21,7 +22,7 @@ const ALIGN_MARGINS: Readonly<Record<string, readonly [string, string]>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-admin-form',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, QuillModule],
+  imports: [FormsModule, ReactiveFormsModule, QuillModule, NgOptimizedImage],
   templateUrl: './admin-form.html',
   styleUrl: './admin-form.scss'
 })
@@ -64,7 +65,7 @@ export class AdminForm implements OnInit {
       title: ['', Validators.required], type: [PageType.Chapter, Validators.required],
       lang: ['pt', Validators.required], content: ['', Validators.required],
       location: [''], customLocation: [''],
-      seoTitle: [''], seoDescription: [''], product: [false]
+      seoTitle: [''], seoDescription: [''], product: [false], status: ['published']
     });
   }
 
@@ -74,7 +75,7 @@ export class AdminForm implements OnInit {
       this.form.patchValue({
         title: data.title, type: data.type, lang: data.lang,
         content: data.content, location: data.metadata?.location || '',
-        ...readPageSeoFields(data.metadata ?? {})
+        status: data.status ?? 'published', ...readPageSeoFields(data.metadata ?? {})
       });
     }
     void this.updateLocationOptions();
@@ -276,6 +277,7 @@ export class AdminForm implements OnInit {
       });
       this.save.emit({
         title: val.title, type: val.type, lang: val.lang,
+        status: val.status === 'draft' ? 'draft' : 'published',
         content: normalizeEditorHtml(val.content), metadata
       });
     } catch (err) {

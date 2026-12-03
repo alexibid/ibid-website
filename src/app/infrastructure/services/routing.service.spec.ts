@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RoutingService } from './routing.service';
+import { BookService } from './book.service';
+import { I18nService } from './i18n.service';
 import { UiErrorService } from './ui-error.service';
 import { CONTENT_READ_REPOSITORY } from '../tokens/content-repository.token';
 import { PageType } from '../../domain/models/page-type.enum';
@@ -144,5 +146,29 @@ describe('RoutingService', () => {
     await expect(routingService.refreshRoutes()).resolves.toBeUndefined();
 
     expect(TestBed.inject(UiErrorService).currentError()).toBe('error-generic');
+  });
+
+  it('should exclude draft pages from hreflang translation links, chapter navigation, and prerendered route params (SEO15)', async () => {
+    const routingService = configure(createCmsRouteRepository(CMS_ROUTE_RECORDS.withDrafts));
+    const bookService = TestBed.inject(BookService);
+    TestBed.inject(I18nService).setLanguage('pt');
+
+    await routingService.loadRoutes();
+    TestBed.flushEffects();
+
+    const prefaceLinks = routingService.translationMap.get('preface') ?? [];
+    expect(prefaceLinks.some((link) => link.lang === 'fr')).toBe(false);
+    expect(prefaceLinks).toContainEqual({ lang: 'pt', url: '/pt/prefacio' });
+    expect(prefaceLinks).toContainEqual({ lang: 'en', url: '/en/preface' });
+
+    expect(routingService.hasPage('fr/preface', PageType.Chapter)).toBe(false);
+    expect(routingService.hasPage('pt/ideias-para-habitacao', PageType.Chapter)).toBe(false);
+    expect(bookService.dynamicRouteOrder()).not.toContain('pt/ideias-para-habitacao');
+    expect(bookService.dynamicRouteOrder()).toContain('pt/capitulo-um');
+
+    const params = await routingService.listRouteParams();
+    expect(params).not.toContainEqual({ lang: 'fr', slug: 'preface' });
+    expect(params).not.toContainEqual({ lang: 'pt', slug: 'ideias-para-habitacao' });
+    expect(params).toContainEqual({ lang: 'pt', slug: 'capitulo-um' });
   });
 });

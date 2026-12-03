@@ -7,6 +7,7 @@ export const pages = pgTable('pages', {
   type: text('type').notNull(),
   lang: text('lang').notNull(),
   location: text('location'),
+  status: text('status').notNull().default('published'),
   metadata: jsonb('metadata').$type<Record<string, unknown>>(),
 });
 

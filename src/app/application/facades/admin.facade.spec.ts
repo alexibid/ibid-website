@@ -5,6 +5,7 @@ import { PageType } from '../../domain/models/page-type.enum';
 import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/admin-content-repository.token';
 import { ApiUnreachableError } from '../../infrastructure/repositories/api-content.repository';
 import {
+  ADMIN_DRAFT_FIXTURES,
   ADMIN_ERROR_FIXTURES,
   ADMIN_PAGE_FIXTURES,
   ADMIN_URL_FIXTURES,
@@ -103,5 +104,22 @@ describe('AdminFacade', () => {
       await facade.deleteUrl(ADMIN_URL_FIXTURES.primaryUrl.id);
     } catch {}
     expect(facade.error()).toBeTruthy();
+  });
+
+  it('should toggle a page or chapter between draft and published and reload urls', async () => {
+    await facade.togglePageStatus(ADMIN_DRAFT_FIXTURES.publishedHomePt);
+    expect(mockRepo.updatePage).toHaveBeenCalledWith(ADMIN_DRAFT_FIXTURES.publishedHomePt.id, {
+      status: 'draft'
+    });
+    expect(mockRepo.getUrls).toHaveBeenCalledTimes(1);
+
+    await facade.togglePageStatus(ADMIN_DRAFT_FIXTURES.draftChapterPt);
+    expect(mockRepo.updatePage).toHaveBeenCalledWith(ADMIN_DRAFT_FIXTURES.draftChapterPt.id, {
+      status: 'published'
+    });
+
+    await facade.setLocationStatus(PageType.Chapter, 'VIII', 'draft');
+    expect(mockRepo.updateStatusByLocation).toHaveBeenCalledWith(PageType.Chapter, 'VIII', 'draft');
+    expect(mockRepo.getUrls).toHaveBeenCalledTimes(3);
   });
 });

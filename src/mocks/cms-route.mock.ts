@@ -33,6 +33,8 @@ const EXIT_FR_ABOUT = buildPage('exit-fr-about', PageType.Exit, 'fr', 'about');
 const EXIT_FR_BACK = buildPage('exit-fr-back', PageType.Exit, 'fr', 'back-cover');
 const PREFACE_EN = buildPage('preface-en', PageType.Chapter, 'en', 'preface');
 const HOME_EN = buildPage('home-en', PageType.Home, 'en', 'front-cover');
+const DRAFT_PREFACE_FR: CmsPage = { ...buildPage('preface-fr-draft', PageType.Chapter, 'fr', 'preface'), status: 'draft' };
+const DRAFT_CHAPTER_VIII_PT: CmsPage = { ...buildPage('chapter-viii-pt-draft', PageType.Chapter, 'pt', 'VIII'), status: 'draft' };
 
 const ORPHAN_URL: CmsUrl = { id: 'url-orphan', url: 'orphan', page_id: 'missing', lang: 'pt' };
 
@@ -59,6 +61,15 @@ export const CMS_ROUTE_RECORDS = {
     buildUrl('prefacio', PREFACE_PT),
     buildUrl('', HOME_EN),
     buildUrl('preface', PREFACE_EN)
+  ],
+  withDrafts: [
+    buildUrl('', HOME_PT),
+    buildUrl('prefacio', PREFACE_PT),
+    buildUrl('capitulo-um', CHAPTER_I_PT),
+    buildUrl('ideias-para-habitacao', DRAFT_CHAPTER_VIII_PT),
+    buildUrl('', HOME_EN),
+    buildUrl('preface', PREFACE_EN),
+    buildUrl('preface', DRAFT_PREFACE_FR)
   ],
   withOrphan: [buildUrl('', HOME_PT), ORPHAN_URL],
   onlyOrphan: [ORPHAN_URL],

@@ -75,9 +75,13 @@ const BOOK_PRODUCT: CmsPage = {
   metadata: { location: 'III', product: true }
 };
 const BOOK_EXIT = bookPage('es-exit', PageType.Exit, 'contact-form', 'Formulario de Contacto');
+const BOOK_DRAFT_CHAPTER: CmsPage = {
+  ...bookPage('es-draft-ch8', PageType.Chapter, 'VIII', 'Ideas de Vivienda'),
+  status: 'draft'
+};
 
 const BOOK_PAGES: readonly CmsPage[] = [
-  BOOK_COVER, BOOK_PREFACE, BOOK_INDEX, BOOK_CHAPTER, BOOK_PRODUCT, BOOK_EXIT
+  BOOK_COVER, BOOK_PREFACE, BOOK_INDEX, BOOK_CHAPTER, BOOK_PRODUCT, BOOK_EXIT, BOOK_DRAFT_CHAPTER
 ];
 
 function bookUrl(url: string, page: CmsPage): CmsUrl {
@@ -90,7 +94,8 @@ const BOOK_URLS: readonly CmsUrl[] = [
   bookUrl('indice', BOOK_INDEX),
   bookUrl('trayectoria-frontend', BOOK_CHAPTER),
   bookUrl('oh-save-me', BOOK_PRODUCT),
-  bookUrl('contacto', BOOK_EXIT)
+  bookUrl('contacto', BOOK_EXIT),
+  bookUrl('ideas-de-vivienda', BOOK_DRAFT_CHAPTER)
 ];
 
 export const PUBLISHED_BOOK = {
@@ -99,6 +104,7 @@ export const PUBLISHED_BOOK = {
   indexUrl: '/es/indice',
   chapterUrl: '/es/trayectoria-frontend',
   chapterSlug: 'es/trayectoria-frontend',
+  draftChapterUrl: '/es/ideas-de-vivienda',
   productUrl: '/es/oh-save-me',
   exitUrl: '/es/contacto',
   exitSlug: 'es/contacto',

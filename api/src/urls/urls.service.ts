@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { isRecord } from '../common/type-guards.util';
 import { DRIZZLE_DB, type DatabaseClient, toReturnedRows } from '../database/database.provider';
 import { pages, urls } from '../database/schema';
+import type { PageStatus } from '../pages/pages.service';
 import { StaticExportService } from '../static-export/static-export.service';
 
 export interface UrlRecord {
@@ -18,6 +19,7 @@ export interface UrlPageMetadata {
   readonly title: string;
   readonly type: string;
   readonly lang: string;
+  readonly status: PageStatus;
   readonly location?: string;
   readonly metadata?: Record<string, unknown>;
 }
@@ -132,6 +134,7 @@ export class UrlsService {
           title: pages.title,
           type: pages.type,
           lang: pages.lang,
+          status: pages.status,
           location: pages.location,
           metadata: pages.metadata,
         },
@@ -169,6 +172,7 @@ function toExpandedUrlRecord(row: Record<string, unknown>): ExpandedUrlRecord {
   }
   const location = typeof rawPage['location'] === 'string' ? rawPage['location'] : undefined;
   const metadata = isRecord(rawPage['metadata']) ? rawPage['metadata'] : undefined;
+  const status: PageStatus = rawPage['status'] === 'draft' ? 'draft' : 'published';
   return {
     ...base,
     page: {
@@ -176,6 +180,7 @@ function toExpandedUrlRecord(row: Record<string, unknown>): ExpandedUrlRecord {
       title: typeof rawPage['title'] === 'string' ? rawPage['title'] : '',
       type: typeof rawPage['type'] === 'string' ? rawPage['type'] : '',
       lang: typeof rawPage['lang'] === 'string' ? rawPage['lang'] : '',
+      status,
       ...(location !== undefined ? { location } : {}),
       ...(metadata !== undefined ? { metadata } : {}),
     },

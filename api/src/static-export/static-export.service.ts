@@ -38,7 +38,15 @@ export class StaticExportService {
       this.db.select().from(media),
     ]);
 
-    const preparedPages = pageRows.map((row) => toPreparedPage(row, this.config.staticPagesDir));
+    const publishedPageRows = pageRows.filter((row) => row['status'] !== 'draft');
+    const publishedPageIds = new Set(publishedPageRows.map((row) => readString(row, 'id')));
+    const publishedUrlRows = urlRows.filter((row) =>
+      publishedPageIds.has(readString(row, 'pageId', 'page_id')),
+    );
+
+    const preparedPages = publishedPageRows.map((row) =>
+      toPreparedPage(row, this.config.staticPagesDir),
+    );
     const pictureHtml = await this.renderPictures(
       preparedPages.map((page) => page.sanitizedHtml),
     );
@@ -49,7 +57,7 @@ export class StaticExportService {
     const manifest: StaticRoutesManifest = {
       version: 1,
       pages: exportPages.map((entry) => entry.meta),
-      urls: urlRows.map(toStaticUrlEntry),
+      urls: publishedUrlRows.map(toStaticUrlEntry),
       media: mediaRows.map(toStaticMediaEntry),
     };
     const prerenderRoutes = buildPrerenderRoutes(manifest.urls);

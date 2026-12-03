@@ -41,7 +41,12 @@
           <tbody>
             @for (item of facade.homeUrls(); track item.id) {
               <tr class="admin-list__row">
-                <td class="admin-list__cell admin-list__cell--title">{{ item.expand?.page_id?.title }}</td>
+                <td class="admin-list__cell admin-list__cell--title">
+                  <span>{{ item.expand?.page_id?.title }}</span>
+                  @if (isDraft(item.expand?.page_id)) {
+                    <span class="admin-list__badge admin-list__badge--draft">Draft</span>
+                  }
+                </td>
                 <td class="admin-list__cell">
                   <code class="admin-list__code">{{ item.expand?.page_id?.metadata?.location }}</code>
                 </td>
@@ -51,6 +56,9 @@
                 <td class="admin-list__cell">
                   <div class="admin-list__buttons">
                     <a [routerLink]="['/admin/update', item.expand?.page_id?.id]" class="btn-edit row-action row-action--edit">Edit</a>
+                    <button type="button" class="row-action row-action--toggle" (click)="onToggleStatus(item.expand?.page_id)">
+                      {{ isDraft(item.expand?.page_id) ? 'Publish' : 'Set Draft' }}
+                    </button>
                     <a [routerLink]="['/admin/delete', item.expand?.page_id?.id]" class="row-action row-action--delete">Delete</a>
                   </div>
                 </td>
@@ -88,7 +96,12 @@
           <tbody>
             @for (item of facade.exitUrls(); track item.id) {
               <tr class="admin-list__row">
-                <td class="admin-list__cell admin-list__cell--title">{{ item.expand?.page_id?.title }}</td>
+                <td class="admin-list__cell admin-list__cell--title">
+                  <span>{{ item.expand?.page_id?.title }}</span>
+                  @if (isDraft(item.expand?.page_id)) {
+                    <span class="admin-list__badge admin-list__badge--draft">Draft</span>
+                  }
+                </td>
                 <td class="admin-list__cell">
                   <code class="admin-list__code">{{ item.expand?.page_id?.metadata?.location }}</code>
                 </td>
@@ -98,6 +111,9 @@
                 <td class="admin-list__cell">
                   <div class="admin-list__buttons">
                     <a [routerLink]="['/admin/update', item.expand?.page_id?.id]" class="btn-edit row-action row-action--edit">Edit</a>
+                    <button type="button" class="row-action row-action--toggle" (click)="onToggleStatus(item.expand?.page_id)">
+                      {{ isDraft(item.expand?.page_id) ? 'Publish' : 'Set Draft' }}
+                    </button>
                     <a [routerLink]="['/admin/delete', item.expand?.page_id?.id]" class="row-action row-action--delete">Delete</a>
                   </div>
                 </td>
@@ -143,7 +159,12 @@
             </colgroup>
             <tbody>
               <tr class="admin-list__row" *cdkVirtualFor="let item of facade.chapterUrls()">
-                <td class="admin-list__cell admin-list__cell--title">{{ item.expand?.page_id?.title }}</td>
+                <td class="admin-list__cell admin-list__cell--title">
+                  <span>{{ item.expand?.page_id?.title }}</span>
+                  @if (isDraft(item.expand?.page_id)) {
+                    <span class="admin-list__badge admin-list__badge--draft">Draft</span>
+                  }
+                </td>
                 <td class="admin-list__cell">
                   <code class="admin-list__code">{{ item.expand?.page_id?.metadata?.location }}</code>
                 </td>
@@ -153,6 +174,12 @@
                 <td class="admin-list__cell">
                   <div class="admin-list__buttons">
                     <a [routerLink]="['/admin/update', item.expand?.page_id?.id]" class="btn-edit row-action row-action--edit">Edit</a>
+                    <button type="button" class="row-action row-action--toggle" (click)="onToggleStatus(item.expand?.page_id)">
+                      {{ isDraft(item.expand?.page_id) ? 'Publish' : 'Set Draft' }}
+                    </button>
+                    <button type="button" class="row-action row-action--bulk" (click)="onToggleLocationStatus(item.expand?.page_id)">
+                      {{ isDraft(item.expand?.page_id) ? 'Publish All' : 'Draft All' }}
+                    </button>
                     <a [routerLink]="['/admin/delete', item.expand?.page_id?.id]" class="row-action row-action--delete">Delete</a>
                   </div>
                 </td>

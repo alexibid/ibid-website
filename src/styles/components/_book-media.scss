@@ -1,0 +1,105 @@
+@use "../abstracts/mixins" as *;
+
+@mixin book-media {
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: calc(1 * var(--text-unit));
+    font-family: var(--font-body);
+    font-size: calc(1 * var(--text-unit));
+    line-height: var(--book-line-height);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  th,
+  td {
+    padding: calc(0.5 * var(--text-unit));
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  em {
+    font-style: italic;
+    font-family: var(--font-serif);
+    opacity: 0.8;
+  }
+
+  img,
+  table {
+    max-width: 100%;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    max-height: 75vh;
+    height: auto;
+    object-fit: contain;
+    border-radius: 2px;
+    break-inside: avoid-column;
+    margin-bottom: calc(1 * var(--text-unit));
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font: inherit;
+  }
+
+  .img-landscape-a {
+    @include contained-image(50vh, 55vh, 24px);
+  }
+
+  .img-landscape-b {
+    @include contained-image(65vh, 70vh, 32px);
+  }
+
+  .img-feature {
+    break-before: column;
+    break-after: column;
+    display: block;
+    object-fit: cover;
+    object-position: top;
+    background-image: var(--picture-preview);
+    background-position: top;
+    background-size: cover;
+    border-radius: 0;
+    box-sizing: border-box;
+    margin: calc(0px - var(--book-margin));
+    width: calc(100% + 2 * var(--book-margin));
+    max-width: none;
+    height: var(--book-height-mobile);
+    max-height: none;
+
+    @media (min-width: 768px) {
+      height: var(--book-height-desktop);
+      background-image: var(--picture-preview-wide, var(--picture-preview));
+    }
+  }
+
+  .img-feature-picture {
+    display: contents;
+  }
+
+  source {
+    display: none;
+  }
+
+  .img-feature--desktop {
+    display: none;
+
+    @media (min-width: 768px) {
+      display: block;
+    }
+  }
+
+  .img-feature--mobile {
+    display: block;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
+}

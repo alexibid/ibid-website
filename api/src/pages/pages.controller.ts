@@ -17,8 +17,10 @@ import { isRecord } from '../common/type-guards.util';
 import {
   type CreatePageInput,
   type PageRecord,
+  type PageStatus,
   PagesService,
   type UpdatePageInput,
+  type UpdateStatusByLocationInput,
 } from './pages.service';
 
 @Controller(['api/v1/pages', 'api/pages'])
@@ -29,9 +31,15 @@ export class PagesController {
   findAll(
     @Query('type') type?: string,
     @Query('lang') lang?: string,
+    @Query('status') status?: string,
     @Query('rendered') rendered?: string,
   ): Promise<PageRecord[]> {
-    const filter = { type, lang };
+    const parsedStatus = status !== undefined ? parsePageStatus(status) : undefined;
+    const filter = {
+      type,
+      lang,
+      ...(parsedStatus !== undefined ? { status: parsedStatus } : {}),
+    };
     return rendered === 'true'
       ? this.pagesService.findAllRendered(filter)
       : this.pagesService.findAll(filter);
@@ -47,6 +55,11 @@ export class PagesController {
   @Post()
   create(@Body() body: unknown): Promise<PageRecord> {
     return this.pagesService.create(validateCreatePage(body));
+  }
+
+  @Patch('status/by-location')
+  updateStatusByLocation(@Body() body: unknown): Promise<PageRecord[]> {
+    return this.pagesService.updateStatusByLocation(validateUpdateStatusByLocation(body));
   }
 
   @Patch(':id')
@@ -66,11 +79,18 @@ export class PagesController {
   }
 }
 
+function parsePageStatus(value: unknown): PageStatus {
+  if (value === 'draft' || value === 'published') {
+    return value;
+  }
+  throw new BadRequestException("Page status must be 'draft' or 'published'");
+}
+
 function validateCreatePage(body: unknown): CreatePageInput {
   if (!isRecord(body)) {
     throw new BadRequestException('Page payload must be an object');
   }
-  const { id, title, content, type, lang, location, metadata } = body;
+  const { id, title, content, type, lang, status, location, metadata } = body;
   if (
     typeof title !== 'string' ||
     typeof content !== 'string' ||
@@ -85,6 +105,7 @@ function validateCreatePage(body: unknown): CreatePageInput {
     content,
     type,
     lang,
+    ...(status !== undefined ? { status: parsePageStatus(status) } : {}),
     ...(typeof location === 'string' ? { location } : {}),
     ...(isRecord(metadata) ? { metadata } : {}),
   };
@@ -94,13 +115,29 @@ function validateUpdatePage(body: unknown): UpdatePageInput {
   if (!isRecord(body)) {
     throw new BadRequestException('Page payload must be an object');
   }
-  const { title, content, type, lang, location, metadata } = body;
+  const { title, content, type, lang, status, location, metadata } = body;
   return {
     ...(typeof title === 'string' ? { title } : {}),
     ...(typeof content === 'string' ? { content } : {}),
     ...(typeof type === 'string' ? { type } : {}),
     ...(typeof lang === 'string' ? { lang } : {}),
+    ...(status !== undefined ? { status: parsePageStatus(status) } : {}),
     ...(typeof location === 'string' ? { location } : {}),
     ...(isRecord(metadata) ? { metadata } : {}),
+  };
+}
+
+function validateUpdateStatusByLocation(body: unknown): UpdateStatusByLocationInput {
+  if (!isRecord(body)) {
+    throw new BadRequestException('Status payload must be an object');
+  }
+  const { type, location, status } = body;
+  if (typeof type !== 'string' || type.length === 0 || typeof location !== 'string' || location.length === 0) {
+    throw new BadRequestException('Status update requires non-empty type and location strings');
+  }
+  return {
+    type,
+    location,
+    status: parsePageStatus(status),
   };
 }

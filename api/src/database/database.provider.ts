@@ -108,8 +108,10 @@ export async function ensureDatabaseSchema(pool: DatabasePool): Promise<void> {
       type TEXT NOT NULL,
       lang TEXT NOT NULL,
       location TEXT,
+      status TEXT NOT NULL DEFAULT 'published',
       metadata JSONB
     );
+    ALTER TABLE pages ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'published';
     CREATE TABLE IF NOT EXISTS urls (
       id TEXT PRIMARY KEY,
       url TEXT NOT NULL,

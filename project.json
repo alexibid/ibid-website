@@ -65,6 +65,7 @@
     },
     "build-app": {
       "executor": "@angular/build:application",
+      "cache": false,
       "defaultConfiguration": "production",
       "dependsOn": ["^build", "resolve-content"],
       "inputs": [

@@ -42,13 +42,17 @@
     &::after {
       content: "";
       flex-grow: 1;
-      border-bottom: 1px dotted rgba(0, 0, 0, 0.1);
+      border-bottom: 1px dotted rgba(0, 0, 0, 0.2);
       margin: 0 10px;
       order: 2;
     }
 
     &:hover {
       text-decoration: none;
+
+      &::after {
+        border-bottom-color: rgba(0, 0, 0, 0.65);
+      }
     }
 
     &:focus-visible {
@@ -58,14 +62,15 @@
   }
 
   &__link:hover &__title {
-    text-decoration: underline dotted;
-    text-decoration-color: var(--color-grey-700);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 8px;
+    text-decoration-color: var(--color-text);
   }
 
   &__title {
     order: 1;
+    text-decoration: underline dotted;
+    text-decoration-color: rgba(0, 0, 0, 0.25);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   &__page {

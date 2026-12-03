@@ -98,10 +98,10 @@
     border-collapse: collapse;
   }
 
-  &__col-title { width: 38%; }
-  &__col-location { width: 18%; }
-  &__col-path { width: 28%; }
-  &__col-actions { width: 16%; }
+  &__col-title { width: 32%; }
+  &__col-location { width: 16%; }
+  &__col-path { width: 22%; }
+  &__col-actions { width: 30%; }
 
   &__cell {
     padding: 0.75rem 1rem;
@@ -147,8 +147,27 @@
 
   &__buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     align-items: center;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.5rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    vertical-align: middle;
+
+    &--draft {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
   }
 
   &__code {
@@ -251,6 +270,17 @@
   &:focus-visible { outline: 2px solid var(--list-link); outline-offset: 2px; }
 
   &--edit { color: var(--list-link); }
+
+  &--toggle,
+  &--bulk {
+    background: transparent;
+    border: 1px solid var(--list-border);
+    color: var(--list-text);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    &:hover { background: var(--list-header-bg); }
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
 
   &--delete { color: var(--list-danger); }
 }

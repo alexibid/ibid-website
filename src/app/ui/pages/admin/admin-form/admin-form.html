@@ -43,6 +43,13 @@
       </select>
     </div>
     <div class="admin-form__group">
+      <label class="admin-form__label" for="status">Status</label>
+      <select class="admin-form__input" id="status" formControlName="status">
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+      </select>
+    </div>
+    <div class="admin-form__group">
       <label class="admin-form__label" for="location">Location</label>
       <select class="admin-form__input" id="location" formControlName="location">
         @for (opt of locationOptions(); track opt) {
@@ -163,7 +170,9 @@
           </div>
         </div>
         <div class="image-preview">
-          <img class="image-preview__img" [src]="selectedImage()?.src" alt="Image preview">
+          @if (selectedImage()?.src; as previewSrc) {
+            <img class="image-preview__img" [ngSrc]="previewSrc" width="120" height="120" alt="Image preview">
+          }
         </div>
       </div>
       <footer class="image-modal__footer">
