@@ -28,19 +28,37 @@ function attributesOf(tag: string, names: readonly string[]): Record<string, str
 }
 
 describe('exported content pictures', () => {
-  it('should carry their dimensions, srcset and sizes, with a preview only when opaque', async () => {
-    const html = await exportPictures();
-    const [photo, diagram] = [tagOf(html, 'Photo'), tagOf(html, 'Diagram')];
-    const names = ['src', 'srcset', 'width', 'height'];
+  const names = ['src', 'srcset', 'width', 'height'];
 
-    expect(attributesOf(photo, names)).toEqual(fixtures.photo);
-    expect(attributesOf(diagram, names)).toEqual(fixtures.diagram);
-    const pageWidth = attributesOf(photo, ['sizes'])['sizes'];
-    const textWidth = attributesOf(diagram, ['sizes'])['sizes'];
-    expect(pageWidth).toMatch(/^\(min-width: 768px\) min\(49vw.+, min\(97vw/);
-    expect(textWidth).toMatch(/^\(min-width: 768px\) calc\(.+ - 48px\), calc\(min\(97vw/);
-    expect(photo).toContain('data-preview="data:image/webp;base64,');
-    expect(diagram).not.toContain('data-preview');
+  it('should give each feature picture only the files of its own device, without 4x', async () => {
+    const html = await exportPictures();
+
+    expect(attributesOf(tagOf(html, 'Cover'), names)).toEqual(fixtures.desktopFeature);
+    expect(attributesOf(tagOf(html, 'Cover phone'), names)).toEqual(fixtures.mobileFeature);
+    expect(html).not.toContain('-4x');
+  });
+
+  it('should serve gallery pictures per device inside a picture, captioned outside of it', async () => {
+    const html = await exportPictures();
+    const gallery = tagOf(html, 'Photo');
+
+    expect(attributesOf(gallery, ['src', 'srcset'])).toEqual({
+      src: fixtures.gallery.src,
+      srcset: fixtures.gallery.srcset,
+    });
+    expect(html).toContain(`<picture>${fixtures.gallery.desktopSource}<img`);
+    expect(html).toMatch(/<figure class="cms-figure"><picture>.*<\/picture><figcaption/);
+    expect(html).toContain(fixtures.gallery.caption);
+  });
+
+  it('should leave pictures without device files and remote pictures untouched, with a preview only when opaque', async () => {
+    const html = await exportPictures();
+    const diagram = attributesOf(tagOf(html, 'Diagram'), names);
+
+    expect(diagram['src']).toBe(fixtures.diagram.src);
+    expect(diagram['srcset']).toBeUndefined();
+    expect(html).not.toContain('data-preview="data:image/webp;base64,V0lERQ');
+    expect(tagOf(html, 'Cover')).toContain('data-preview="data:image/webp;base64,');
     expect(html).toContain(fixtures.remoteTag);
   });
 });

@@ -28,7 +28,7 @@ describe('dev-diff check', () => {
     expect(result.triggeredIds).toEqual(expect.arrayContaining([...DEV_DIFF_FIXTURES.expectedRuleIds]));
   });
 
-  it('should fail and name the page and difference when picture srcset 1x-4x, preview, or DOM differs outside the accepted list', async () => {
+  it('should fail and name the page and difference when picture srcset 1x-3x, preview, or DOM differs outside the accepted list', async () => {
     const { compareOutputs } = await loadDevDiffTool();
 
     const srcsetDiff = compareOutputs({
@@ -126,7 +126,7 @@ describe('dev-diff check', () => {
 
       const featureImg = imgs[0];
       const srcset = attributeOf(featureImg, 'srcset');
-      for (const density of ['1x', '2x', '3x', '4x']) {
+      for (const density of ['1x', '1.75x', '2x', '3x']) {
         expect(srcset).toContain(density);
       }
       expect(attributeOf(featureImg, 'sizes').length).toBeGreaterThan(0);

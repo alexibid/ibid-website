@@ -112,7 +112,7 @@ function buildPicture(options: {
   readonly extraImgAttrs?: string;
 }): string {
   const srcset = options.srcset ??
-    `/images/cover${options.imageSuffix}.webp 1x, /images/cover-2x${options.imageSuffix}.webp 2x, /images/cover-3x${options.imageSuffix}.webp 3x, /images/cover-4x${options.imageSuffix}.webp 4x`;
+    `/images/cover${options.imageSuffix}.webp 1x, /images/cover-1-75x${options.imageSuffix}.webp 1.75x, /images/cover-2x${options.imageSuffix}.webp 2x, /images/cover-3x${options.imageSuffix}.webp 3x`;
   const sizes = options.sizes ?? '(min-width: 768px) 50vw, 100vw';
   const width = options.width ?? '1131';
   const height = options.height ?? '2208';
@@ -183,8 +183,8 @@ export async function loadStaticHeadTools(): Promise<StaticHeadTools> {
 }
 
 const RAW_FEATURE_PAIR_HTML =
-  '<img class="cms-image img-feature img-feature--desktop" src="/images/cover-1x.webp" srcset="/images/cover-1x.webp 1x, /images/cover-2x.webp 2x, /images/cover-3x.webp 3x, /images/cover-4x.webp 4x" sizes="(min-width: 768px) 50vw, 100vw" alt="" width="720" height="1102" data-preview="data:image/webp;base64,V0lERQ==">' +
-  '<img class="cms-image img-feature img-feature--mobile" src="/images/cover-mobile-1x.webp" srcset="/images/cover-mobile-1x.webp 1x, /images/cover-mobile-2x.webp 2x, /images/cover-mobile-3x.webp 3x, /images/cover-mobile-4x.webp 4x" sizes="(min-width: 768px) 50vw, 100vw" alt="Book cover" width="372" height="726" data-preview="data:image/webp;base64,UEhPTkU=">';
+  '<img class="cms-image img-feature img-feature--desktop" src="/images/cover-1x.webp" srcset="/images/cover-1x.webp 1x, /images/cover-1-75x.webp 1.75x, /images/cover-2x.webp 2x, /images/cover-3x.webp 3x" sizes="(min-width: 768px) 50vw, 100vw" alt="" width="720" height="1102" data-preview="data:image/webp;base64,V0lERQ==">' +
+  '<img class="cms-image img-feature img-feature--mobile" src="/images/cover-mobile-1x.webp" srcset="/images/cover-mobile-1x.webp 1x, /images/cover-mobile-1-75x.webp 1.75x, /images/cover-mobile-2x.webp 2x, /images/cover-mobile-3x.webp 3x" sizes="(min-width: 768px) 50vw, 100vw" alt="Book cover" width="372" height="726" data-preview="data:image/webp;base64,UEhPTkU=">';
 
 export const DEV_DIFF_FIXTURES = {
   validReadme: VALID_README,

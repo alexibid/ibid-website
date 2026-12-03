@@ -15,7 +15,10 @@
         "{workspaceRoot}/tools/public-bundle/**/*",
         "{workspaceRoot}/tools/hashed-images/**/*",
         "{workspaceRoot}/tools/static-css/**/*",
-        "{workspaceRoot}/tools/builder/config-module.mjs"
+        "{workspaceRoot}/tools/builder/config-module.mjs",
+        {
+          "runtime": "node tools/builder/hash-directories.mjs apps/ibid-website/public/pages apps/ibid-website/public/images"
+        }
       ],
       "outputs": ["{workspaceRoot}/dist/ibid-website"],
       "cache": true,

@@ -5,22 +5,32 @@ interface ImageAttribute {
   readonly value: string;
 }
 
-const IMAGE_TAG = /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+interface PictureWrapper {
+  readonly opening: string;
+  readonly closing: string;
+}
+
+const IMAGE_ELEMENT =
+  /(<picture\b[^>]*>(?:<source\b[^>]*>)*)?(<img\b(?:[^>"']|"[^"]*"|'[^']*')*>)(<\/picture>)?/gi;
 const IMAGE_ATTRIBUTE = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const CAPTION_ATTRIBUTE = 'data-caption';
 const DIMENSION_ATTRIBUTES: readonly string[] = ['width', 'height'];
 const COVER_IMAGE_CLASS = 'img-feature';
 
 export function enrichPageImages(html: string, dimensions: ImageDimensionsBySource): string {
-  return html.replace(IMAGE_TAG, (tag) => renderImage(parseImageAttributes(tag), dimensions));
+  return html.replace(IMAGE_ELEMENT, (_element, opening = '', tag: string, closing = '') =>
+    renderImage(parseImageAttributes(tag), dimensions, { opening, closing }),
+  );
 }
 
 function renderImage(
   attributes: readonly ImageAttribute[],
   dimensions: ImageDimensionsBySource,
+  picture: PictureWrapper,
 ): string {
   const size = dimensions.get(attributeValue(attributes, 'src'));
-  const image = `<img${serializeAttributes(withRealSize(attributes, size))}>`;
+  const tag = `<img${serializeAttributes(withRealSize(attributes, size))}>`;
+  const image = `${picture.opening}${tag}${picture.closing}`;
   const caption = attributeValue(attributes, CAPTION_ATTRIBUTE).trim();
   return caption.length > 0 && !isCoverImage(attributes) ? wrapInFigure(image, caption) : image;
 }

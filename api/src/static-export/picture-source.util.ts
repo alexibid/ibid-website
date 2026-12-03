@@ -1,135 +1,164 @@
 import { join } from 'node:path';
 import type { FileSystemPort } from '../storage/file-system.service';
-import type { FeatureVariantsBySource } from './feature-variant.util';
-import { readWebpDimensions } from './image-dimensions.util';
 import { encodePicturePreview } from './picture-preview.util';
 
 export interface PictureSource {
   readonly src: string;
   readonly srcset: string;
+  readonly desktopSrcset?: string;
   readonly preview?: string;
 }
 
-export type PictureSourcesBySource = ReadonlyMap<string, PictureSource>;
+export type PictureSourcesByTag = ReadonlyMap<string, PictureSource>;
 
-interface PictureFile {
-  readonly source: string;
-  readonly width: number;
+export interface PictureLibrary {
+  readonly fs: FileSystemPort;
+  readonly mediaDir: string;
+}
+
+type Device = 'desktop' | 'mobile';
+
+interface PictureRequest {
+  readonly key: string;
+  readonly base: string;
+  readonly device: Device | undefined;
+}
+
+interface DeviceFiles {
+  readonly src: string;
+  readonly srcset: string;
   readonly content: Buffer;
 }
 
-interface PictureLibrary {
-  readonly fs: FileSystemPort;
-  readonly mediaDir: string;
-  readonly variants: FeatureVariantsBySource;
-}
-
-const DENSITIES: readonly number[] = [1, 2, 3, 4];
+const DEVICES: readonly Device[] = ['desktop', 'mobile'];
+const DENSITIES: readonly number[] = [1, 1.75, 2, 3];
+const DESKTOP_MEDIA = '(min-width: 768px)';
+const WEBP_TYPE = 'image/webp';
 const IMAGE_TAG = /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const SOURCE_ATTRIBUTE = /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+const RESPONSIVE_ATTRIBUTES = /\s(?:srcset|sizes|data-preview)\s*=\s*(?:"[^"]*"|'[^']*')/gi;
 const LOCAL_WEBP_SOURCE = /^\/images\/([a-zA-Z0-9_-][a-zA-Z0-9._-]*)\.webp$/;
-const FEATURE_CLASS = /\bclass="[^"]*\bimg-feature\b/;
-
-const PHONE_BOOK_WIDTH = 'min(97vw, calc((100vh - 100px) * 0.5128))';
-const DESKTOP_PAGE_WIDTH = 'min(49vw, calc((100vh - 100px) * 0.6536))';
-const PAGE_MARGINS = '48px';
-const PHONE_TEXT_WIDTH = `calc(${PHONE_BOOK_WIDTH} - ${PAGE_MARGINS})`;
-const DESKTOP_TEXT_WIDTH = `calc(${DESKTOP_PAGE_WIDTH} - ${PAGE_MARGINS})`;
+const FEATURE_DEVICE = /\bclass="[^"]*\bimg-feature--(desktop|mobile)\b/;
+const DENSITY_SUFFIX = /-(?:1-75|[1-4])x$/;
+const DEVICE_SUFFIX = /-(?:desktop|mobile)$/;
 
 export async function loadPictureSources(
   library: PictureLibrary,
   htmlPages: readonly string[],
-): Promise<PictureSourcesBySource> {
-  const sources = new Set(htmlPages.flatMap(imageTags).map(sourceOf));
+): Promise<PictureSourcesByTag> {
+  const requests = new Map(
+    htmlPages
+      .flatMap(imageTags)
+      .flatMap((tag) => requestOf(tag) ?? [])
+      .map((request) => [request.key, request] as const),
+  );
   const entries = await Promise.all(
-    [...sources].map(async (source): Promise<[string, PictureSource][]> => {
-      const picture = await readPictureSource(library, source);
-      return picture === undefined ? [] : [[source, picture]];
+    [...requests.values()].map(async (request): Promise<[string, PictureSource][]> => {
+      const picture = await readPictureSource(library, request);
+      return picture === undefined ? [] : [[request.key, picture]];
     }),
   );
   return new Map(entries.flat());
 }
 
-export function usePictureSources(html: string, pictures: PictureSourcesBySource): string {
+export function usePictureSources(html: string, pictures: PictureSourcesByTag): string {
   return html.replace(IMAGE_TAG, (tag) => {
-    const picture = pictures.get(sourceOf(tag));
+    const request = requestOf(tag);
+    const picture = request === undefined ? undefined : pictures.get(request.key);
     return picture === undefined ? tag : withPictureSource(tag, picture);
   });
 }
 
 function withPictureSource(tag: string, picture: PictureSource): string {
-  const isFeature = FEATURE_CLASS.test(tag);
-  const desktopSize = isFeature ? DESKTOP_PAGE_WIDTH : DESKTOP_TEXT_WIDTH;
-  const phoneSize = isFeature ? PHONE_BOOK_WIDTH : PHONE_TEXT_WIDTH;
   const preview = picture.preview === undefined ? '' : ` data-preview="${picture.preview}"`;
-  const attributes =
-    ` src="${picture.src}" srcset="${picture.srcset}"` +
-    ` sizes="(min-width: 768px) ${desktopSize}, ${phoneSize}"${preview}`;
-  return tag.replace(SOURCE_ATTRIBUTE, () => attributes);
+  const attributes = ` src="${picture.src}" srcset="${picture.srcset}"${preview}`;
+  const image = tag.replace(RESPONSIVE_ATTRIBUTES, '').replace(SOURCE_ATTRIBUTE, () => attributes);
+  return picture.desktopSrcset === undefined ? image : wrapInPicture(image, picture.desktopSrcset);
+}
+
+function wrapInPicture(image: string, desktopSrcset: string): string {
+  const source = `<source type="${WEBP_TYPE}" media="${DESKTOP_MEDIA}" srcset="${desktopSrcset}">`;
+  return `<picture>${source}${image}</picture>`;
 }
 
 async function readPictureSource(
   library: PictureLibrary,
-  source: string,
+  request: PictureRequest,
 ): Promise<PictureSource | undefined> {
-  const candidates = await readCandidates(library, source);
-  const [smallest] = candidates;
-  if (smallest === undefined) {
+  if (request.device !== undefined) {
+    return toPictureSource(await readDeviceFiles(library, request.base, request.device));
+  }
+  const [desktop, mobile] = await Promise.all(
+    DEVICES.map((device) => readDeviceFiles(library, request.base, device)),
+  );
+  const picture = await toPictureSource(mobile ?? desktop);
+  const isForBothDevices = desktop !== undefined && mobile !== undefined;
+  return picture === undefined || !isForBothDevices
+    ? picture
+    : { ...picture, desktopSrcset: desktop.srcset };
+}
+
+async function toPictureSource(files: DeviceFiles | undefined): Promise<PictureSource | undefined> {
+  if (files === undefined) {
     return undefined;
   }
-  const fallback = candidates.find((candidate) => candidate.source === source) ?? smallest;
-  const preview = await encodePicturePreview(fallback.content);
+  const preview = await encodePicturePreview(files.content);
   return {
-    src: fallback.source,
-    srcset: candidates.map((candidate) => `${candidate.source} ${candidate.width}w`).join(', '),
+    src: files.src,
+    srcset: files.srcset,
     ...(preview === undefined ? {} : { preview }),
   };
 }
 
-async function readCandidates(library: PictureLibrary, source: string): Promise<PictureFile[]> {
-  const original = originalOf(library.variants, source);
-  const densities = await readExistingFiles(library, densitySourcesOf(original));
-  const files =
-    densities.length > 0
-      ? densities
-      : await readExistingFiles(library, exportedSourcesOf(library.variants, original));
-  const byWidth = new Map(files.map((file) => [file.width, file]));
-  return [...byWidth.values()].sort((first, second) => first.width - second.width);
-}
-
-function originalOf(variants: FeatureVariantsBySource, source: string): string {
-  const request = [...variants].find(([, variant]) => variant === source)?.[0];
-  return request === undefined ? source : request.slice(request.indexOf(' ') + 1);
-}
-
-function exportedSourcesOf(variants: FeatureVariantsBySource, original: string): string[] {
-  const exported = [...variants]
-    .filter(([request]) => request.endsWith(` ${original}`))
-    .map(([, variant]) => variant);
-  return exported.length > 0 ? exported : [original];
-}
-
-function densitySourcesOf(source: string): string[] {
-  const name = LOCAL_WEBP_SOURCE.exec(source)?.[1];
-  return name === undefined ? [] : DENSITIES.map((density) => `/images/${name}-${density}x.webp`);
-}
-
-async function readExistingFiles(
+async function readDeviceFiles(
   library: PictureLibrary,
-  sources: readonly string[],
-): Promise<PictureFile[]> {
-  const files = await Promise.all(
-    sources.map(async (source): Promise<PictureFile[]> => {
-      const name = LOCAL_WEBP_SOURCE.exec(source)?.[1];
-      const filePath = join(library.mediaDir, `${name}.webp`);
-      if (name === undefined || !(await library.fs.exists(filePath))) {
-        return [];
-      }
-      const content = await library.fs.readBuffer(filePath);
-      return [{ source, content, width: readWebpDimensions(content).width }];
-    }),
-  );
-  return files.flat();
+  base: string,
+  device: Device,
+): Promise<DeviceFiles | undefined> {
+  const sources = DENSITIES.map((density) => ({
+    density,
+    src: `/images/${base}-${device}-${densitySuffixOf(density)}.webp`,
+  }));
+  const existing = (
+    await Promise.all(
+      sources.map(async (source) =>
+        (await library.fs.exists(fileOf(library, source.src))) ? [source] : [],
+      ),
+    )
+  ).flat();
+  const [first] = existing;
+  if (first === undefined) {
+    return undefined;
+  }
+  return {
+    src: first.src,
+    srcset: existing.map(({ src, density }) => `${src} ${density}x`).join(', '),
+    content: await library.fs.readBuffer(fileOf(library, first.src)),
+  };
+}
+
+function fileOf(library: PictureLibrary, source: string): string {
+  return join(library.mediaDir, source.slice('/images/'.length));
+}
+
+function densitySuffixOf(density: number): string {
+  return `${String(density).replace('.', '-')}x`;
+}
+
+function requestOf(tag: string): PictureRequest | undefined {
+  const source = sourceOf(tag);
+  const name = LOCAL_WEBP_SOURCE.exec(source)?.[1];
+  if (name === undefined) {
+    return undefined;
+  }
+  const device = deviceOf(tag);
+  const base = name.replace(DENSITY_SUFFIX, '').replace(DEVICE_SUFFIX, '');
+  return { key: `${device ?? 'gallery'} ${source}`, base, device };
+}
+
+function deviceOf(tag: string): Device | undefined {
+  const name = FEATURE_DEVICE.exec(tag)?.[1];
+  return DEVICES.find((device) => device === name);
 }
 
 function imageTags(html: string): string[] {
