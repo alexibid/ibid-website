@@ -1,3 +1,9 @@
+## 0.0.13 (2026-12-03)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** export images per device and density up to 3x with picture galleries (05da5af)
+
 ## 0.0.12 (2026-12-03)
 
 ### 🐛 Bug Fixes
