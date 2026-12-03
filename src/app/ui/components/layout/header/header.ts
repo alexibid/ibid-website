@@ -38,7 +38,10 @@ export class Header {
     this.bookService.routesMetadata();
     if (!this.routingService.hasPage(slug, PageType.Chapter)) return undefined;
     const page = this.routingService.getPage(slug);
-    return { numeral: page.metadata?.location ?? '', title: page.title };
+    return {
+      numeral: this.bookService.getChapterNumeral(slug) || page.metadata?.location || '',
+      title: page.title
+    };
   }
 
   protected toggleMenu(): void {

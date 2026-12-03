@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { PageType } from '../../domain/models/page-type.enum';
 import { isRecord } from '../../domain/models/static-routes.model';
 import { countColumnPages, type FlowBlock } from '../../domain/utils/column-count.utils';
+import { intToRoman } from '../../domain/utils/location.utils';
 
 export { countColumnPages, type FlowBlock };
 
@@ -265,6 +266,18 @@ export class BookService {
       if (route === slug) return index;
     }
     return index;
+  }
+
+  getChapterNumeral(slug: string): string {
+    if (this.routeTypes.get(slug) !== PageType.Chapter) return '';
+    let index = 0;
+    for (const route of this.dynamicRouteOrder()) {
+      if (this.routeTypes.get(route) === PageType.Chapter) {
+        index++;
+      }
+      if (route === slug) return intToRoman(index);
+    }
+    return '';
   }
 
   getStartingPage(slug: string): number {

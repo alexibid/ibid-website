@@ -10,12 +10,10 @@
 /de/praxis-ibid
 /de/tshirtsqfalam
 /de/weitere-projekte
-/de/wohnungsideen
 /en
 /en/architecture-career
 /en/contacts
 /en/frontend-career
-/en/housing-ideas
 /en/ibid-practice
 /en/index
 /en/oh-save-me
@@ -26,7 +24,6 @@
 /es
 /es/competencias-y-herramientas
 /es/contacto
-/es/ideas-vivienda
 /es/indice
 /es/oh-save-me
 /es/otros-proyectos
@@ -39,7 +36,6 @@
 /fr/autres-projets
 /fr/competences-et-outils
 /fr/coordonnees
-/fr/idees-logement
 /fr/oh-save-me
 /fr/papikapi
 /fr/parcours-architecture
@@ -50,7 +46,6 @@
 /pt
 /pt/competencias-e-ferramentas
 /pt/contactos
-/pt/ideias-habitacao
 /pt/indice
 /pt/oh-save-me
 /pt/outros-projetos

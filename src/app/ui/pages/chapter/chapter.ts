@@ -126,6 +126,10 @@ export class Chapter implements OnInit, OnDestroy {
   }, { equal: sameRouteData });
 
   protected readonly parts = computed(() => splitChapterCover(this.pageData()?.content ?? ''));
+  protected readonly chapterNumeral = computed(() => {
+    const slug = this.bookService.activeChapterSlug() || this.nav.currentSlug;
+    return this.bookService.getChapterNumeral(slug) || this.pageData()?.metadata?.location || '';
+  });
 
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
   private readonly address = new ChapterPageAddress(this.nav);

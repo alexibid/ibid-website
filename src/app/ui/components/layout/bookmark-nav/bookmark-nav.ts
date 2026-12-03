@@ -88,7 +88,7 @@ export class BookmarkNav {
   }
 
   private chapterNumeralOf(slug: string, type: PageType): string {
-    return type === PageType.Chapter ? this.routingService.getPage(slug).metadata?.location ?? NO_CHAPTER : NO_CHAPTER;
+    return type === PageType.Chapter ? this.bookService.getChapterNumeral(slug) : NO_CHAPTER;
   }
 
   private findHomeDestinations(location: PageLocation, lang: string): readonly BookmarkDestination[] {

@@ -98,7 +98,7 @@ describe('Header', () => {
     const numerals = Array.from(host().querySelectorAll('.bookmark-nav__number'), (number) => number.textContent?.trim())
       .filter(Boolean);
 
-    expect(numerals).toEqual(['I', 'III']);
+    expect(numerals).toEqual(['I', 'II']);
     expect(menuLink(PUBLISHED_BOOK.chapterUrl).getAttribute('aria-label')).toContain(`I ${PUBLISHED_BOOK.chapterTitle}`);
     expect(menuLink(PUBLISHED_BOOK.indexUrl).getAttribute('aria-label')).toContain(PUBLISHED_BOOK.indexTitle);
   });
