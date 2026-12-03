@@ -1,3 +1,9 @@
+## 0.0.12 (2026-12-03)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** derive chapter roman numerals sequentially and drop unpublished chapter routes (0ba8269)
+
 ## 0.0.11 (2026-12-03)
 
 ### 🐛 Bug Fixes
