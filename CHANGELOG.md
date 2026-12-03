@@ -1,3 +1,13 @@
+## 0.0.11 (2026-12-03)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** fix about link hover underline and index page styling (efbe302)
+
+### 🚀 Features
+
+- **ibid-website:** add draft and publish status for pages (847c70c)
+
 ## 0.0.10 (2026-12-02)
 
 ### 🐛 Bug Fixes
