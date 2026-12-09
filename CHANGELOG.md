@@ -1,3 +1,10 @@
+## 0.0.14 (2026-12-09)
+
+### 🚀 Features
+
+- **ibid-website:** add safe html pipe and sanitizer for public sections (29f45ba)
+- **ibid-website:** update angular style and i18n service for consistent ui and state management (64f191b)
+
 ## 0.0.13 (2026-12-03)
 
 ### 🐛 Bug Fixes
