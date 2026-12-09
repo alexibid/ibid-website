@@ -8,7 +8,7 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Routes, provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
@@ -32,6 +32,14 @@ export function provideContactAntiSpam(): EnvironmentProviders {
   ]);
 }
 
+export function provideBookRouter(bookRoutes: Routes): EnvironmentProviders {
+  return provideRouter(
+    bookRoutes,
+    withComponentInputBinding(),
+    withRouterConfig({ resolveNavigationPromiseOnError: true })
+  );
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
@@ -39,7 +47,7 @@ export const appConfig: ApplicationConfig = {
     provideContentAccess(),
     provideContactAntiSpam(),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
-    provideRouter(routes, withComponentInputBinding()),
+    provideBookRouter(routes),
     provideClientHydration(withEventReplay()),
     provideServiceWorkerRegistration(),
     provideAppInitializer(() => {

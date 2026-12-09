@@ -1,4 +1,4 @@
-<div class="sr-only" aria-live="polite" aria-atomic="true">@if (facade.submitStatus() === 'success') { {{ 'contacts.success-title' | translate }}. {{ 'contacts.success-message' | translate }} }</div>
+<div class="sr-only" aria-live="polite" aria-atomic="true">@if (facade.submitStatus() === 'success') { {{ 'contacts.success-title' | translate: ui() }}. {{ 'contacts.success-message' | translate: ui() }} }</div>
 
 @if (facade.sections().length > 0) {
 <article class="page-body">
@@ -13,65 +13,65 @@
     <form class="contact-form" [class.contact-form--banner]="hasConfirmationBanner()" [class.contact-form--error-banner]="hasErrorBanner()" aria-labelledby="contact-form-title" novalidate (submit)="onSubmit($event)">
       @if (facade.submitStatus() === 'success') {
       <div #confirmationBanner class="form-confirmation" role="region" tabindex="-1" aria-labelledby="contact-confirmation-title">
-        <span id="contact-confirmation-title" class="form-confirmation__title">{{ 'contacts.success-title' | translate }}</span>
-        <span class="form-confirmation__message">{{ 'contacts.success-message' | translate }}</span>
-        <button type="button" class="form-confirmation__action" (click)="onSendAnother()">{{ 'contacts.send-another' | translate }}</button>
+        <span id="contact-confirmation-title" class="form-confirmation__title">{{ 'contacts.success-title' | translate: ui() }}</span>
+        <span class="form-confirmation__message">{{ 'contacts.success-message' | translate: ui() }}</span>
+        <button type="button" class="form-confirmation__action" (click)="onSendAnother()">{{ 'contacts.send-another' | translate: ui() }}</button>
       </div>
       }
       @if (facade.submitStatus() === 'error' && facade.errorMessage()) {
       <div class="form-error-global" role="alert">
-        <span class="form-error-global__message">{{ facade.errorMessage() | translate }}</span>
-        <button type="button" class="form-error-global__retry" (click)="onSubmit($event)">{{ 'contacts.retry' | translate }}</button>
+        <span class="form-error-global__message">{{ facade.errorMessage() | translate: ui() }}</span>
+        <button type="button" class="form-error-global__retry" (click)="onSubmit($event)">{{ 'contacts.retry' | translate: ui() }}</button>
       </div>
       }
       <div class="form-group" [class.form-group--error]="!!facade.errors().name">
-        <label class="form-group__label" for="name">{{ 'contacts.name' | translate }}</label>
+        <label class="form-group__label" for="name">{{ 'contacts.name' | translate: ui() }}</label>
         <input #nameField id="name" name="name" type="text" class="form-input" autocomplete="name" required
           [attr.aria-invalid]="facade.errors().name ? 'true' : null"
           [attr.aria-describedby]="facade.errors().name ? 'name-error' : null"
-          [placeholder]="'contacts.name-placeholder' | translate" [value]="facade.name()"
+          [placeholder]="'contacts.name-placeholder' | translate: ui()" [value]="facade.name()"
           (input)="updateField('name', $event)" (blur)="onFieldBlur('name')" />
         @if (facade.errors().name; as nameError) {
-        <span id="name-error" class="field-error" role="alert">{{ nameError | translate }}</span>
+        <span id="name-error" class="field-error" role="alert">{{ nameError | translate: ui() }}</span>
         }
       </div>
       <div class="form-group" [class.form-group--error]="!!facade.errors().email">
-        <label class="form-group__label" for="email">{{ 'contacts.email' | translate }}</label>
+        <label class="form-group__label" for="email">{{ 'contacts.email' | translate: ui() }}</label>
         <input #emailField id="email" name="email" type="email" class="form-input" autocomplete="email" required
           [attr.aria-invalid]="facade.errors().email ? 'true' : null"
           [attr.aria-describedby]="facade.errors().email ? 'email-error' : null"
-          [placeholder]="'contacts.email-placeholder' | translate" [value]="facade.email()"
+          [placeholder]="'contacts.email-placeholder' | translate: ui()" [value]="facade.email()"
           (input)="updateField('email', $event)" (blur)="onFieldBlur('email')" />
         @if (facade.errors().email; as emailError) {
-        <span id="email-error" class="field-error" role="alert">{{ emailError | translate }}</span>
+        <span id="email-error" class="field-error" role="alert">{{ emailError | translate: ui() }}</span>
         }
       </div>
       <div class="form-group" [class.form-group--error]="!!facade.errors().message">
-        <label class="form-group__label" for="message">{{ 'contacts.message' | translate }}</label>
+        <label class="form-group__label" for="message">{{ 'contacts.message' | translate: ui() }}</label>
         <textarea #messageField id="message" name="message" [attr.rows]="hasConfirmationBanner() ? 1 : hasErrorBanner() ? 2 : 4" class="form-textarea" autocomplete="off" required
           [attr.aria-invalid]="facade.errors().message ? 'true' : null"
           [attr.aria-describedby]="facade.errors().message ? 'message-error' : null"
-          [placeholder]="'contacts.message-placeholder' | translate" [value]="facade.message()"
+          [placeholder]="'contacts.message-placeholder' | translate: ui()" [value]="facade.message()"
           (input)="updateField('message', $event)" (blur)="onFieldBlur('message')"></textarea>
         @if (facade.errors().message; as messageError) {
-        <span id="message-error" class="field-error" role="alert">{{ messageError | translate }}</span>
+        <span id="message-error" class="field-error" role="alert">{{ messageError | translate: ui() }}</span>
         }
       </div>
       <input type="text" name="honeypot" class="contact-honeypot" tabindex="-1" aria-hidden="true"
         autocomplete="off" [value]="facade.honeypot()" (input)="updateField('honeypot', $event)" />
       <button type="submit" class="submit-btn" [disabled]="facade.isSubmitting()"
         [attr.aria-busy]="facade.isSubmitting()">
-        {{ (facade.isSubmitting() ? 'contacts.submitting' : 'contacts.submit') | translate }}
+        {{ (facade.isSubmitting() ? 'contacts.submitting' : 'contacts.submit') | translate: ui() }}
       </button>
-      <small class="contact-privacy">{{ 'contacts.privacy-notice' | translate }}</small>
-      <small class="contact-recaptcha">{{ 'contacts.recaptcha-notice.before' | translate }}<a class="contact-recaptcha__link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">{{ 'contacts.recaptcha-notice.privacy' | translate }}</a>{{ 'contacts.recaptcha-notice.between' | translate }}<a class="contact-recaptcha__link" href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">{{ 'contacts.recaptcha-notice.terms' | translate }}</a>{{ 'contacts.recaptcha-notice.after' | translate }}</small>
+      <small class="contact-privacy">{{ 'contacts.privacy-notice' | translate: ui() }}</small>
+      <small class="contact-recaptcha">{{ 'contacts.recaptcha-notice.before' | translate: ui() }}<a class="contact-recaptcha__link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">{{ 'contacts.recaptcha-notice.privacy' | translate: ui() }}</a>{{ 'contacts.recaptcha-notice.between' | translate: ui() }}<a class="contact-recaptcha__link" href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">{{ 'contacts.recaptcha-notice.terms' | translate: ui() }}</a>{{ 'contacts.recaptcha-notice.after' | translate: ui() }}</small>
     </form>
   </section>
   }
   @if (section.metadata && section.metadata.location === 'about') {
   <section class="page-section page-section--about" [id]="section.metadata.location">
     <header class="page-header">
-      <div class="page-number">{{ 'chapter' | translate }} VIII</div>
+      <div class="page-number">{{ 'chapter' | translate: ui() }} VIII</div>
       <h1 class="page-title">{{ section.title }}</h1>
     </header>
     <div [websiteStaticHtml]="section.content"></div>
@@ -92,6 +92,6 @@
 }
 } @else {
 <div class="loading-state">
-  <p>{{ 'contacts.loading' | translate }}</p>
+  <p>{{ 'contacts.loading' | translate: ui() }}</p>
 </div>
 }

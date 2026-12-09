@@ -2,13 +2,13 @@ import { Component, ChangeDetectionStrategy, ElementRef, effect, inject, signal,
 import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
 import { CoverAutoOpenState } from '../../../../application/state/cover-auto-open.state';
 import { TextSizeService } from '../../../../infrastructure/services/text-size.service';
+import { I18nService } from '../../../../infrastructure/services/i18n.service';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { LangSelector } from '../lang-selector/lang-selector';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-settings',
-  standalone: true,
   imports: [TranslatePipe, LangSelector],
   templateUrl: './settings.html',
   host: {
@@ -21,6 +21,7 @@ import { LangSelector } from '../lang-selector/lang-selector';
 })
 export class Settings {
   protected readonly textSize = inject(TextSizeService);
+  protected readonly ui = inject(I18nService).ui;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 

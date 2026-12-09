@@ -1,4 +1,4 @@
-<div class="lang-dropdown" role="group" [attr.aria-label]="'reading.language' | translate">
+<div class="lang-dropdown" role="group" [attr.aria-label]="'reading.language' | translate: ui()">
   @for (lang of languages; track lang) {
     <button
       type="button"

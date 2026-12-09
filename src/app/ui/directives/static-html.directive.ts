@@ -14,8 +14,7 @@ function signatureOfHtml(document: Document, html: string): string {
 }
 
 @Directive({
-  selector: '[websiteStaticHtml]',
-  standalone: true
+  selector: '[websiteStaticHtml]'
 })
 export class StaticHtmlDirective {
   public readonly websiteStaticHtml = input.required<string>();

@@ -1,16 +1,15 @@
-import {Component, inject, HostBinding, signal, effect, computed, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {Component, inject, signal, effect, computed, ChangeDetectionStrategy } from '@angular/core';
 import { BookService } from '../../../../infrastructure/services/book.service';
 import { StateService } from '../../../../application/state/state.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-page-turn',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './page-turn.html',
   host: {
-    class: 'page-turn'
+    class: 'page-turn',
+    '[class.page-turn--to-cover]': 'stateService.approachingCover()',
+    '[class.page-turn--from-cover]': 'stateService.isOnCover()'
   }
 })
 export class PageTurn {
@@ -54,13 +53,5 @@ export class PageTurn {
   private turnLeaf(direction: number): void {
     this.flippedNext.set(direction === 1);
     this.flippedPrev.set(direction === -1);
-  }
-
-  @HostBinding('class.page-turn--to-cover') get isToCover() {
-    return this.stateService.approachingCover();
-  }
-
-  @HostBinding('class.page-turn--from-cover') get isFromCover() {
-    return this.stateService.isOnCover();
   }
 }

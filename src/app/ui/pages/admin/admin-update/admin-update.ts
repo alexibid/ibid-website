@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, PendingTasks, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, PendingTasks, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminFacade } from '../../../../application/facades/admin.facade';
 import { CmsPage, CmsPagePayload, CmsUrl } from '../../../../domain/models/cms.interface';
@@ -7,7 +7,6 @@ import { AdminForm } from '../admin-form/admin-form';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-admin-update',
-  standalone: true,
   imports: [AdminForm],
   template: `
     <div class="admin-update">
@@ -132,7 +131,7 @@ export default class AdminUpdate implements OnInit {
   private readonly router = inject(Router);
   private readonly pendingTasks = inject(PendingTasks);
 
-  @ViewChild('adminForm') public adminForm?: AdminForm;
+  public readonly adminForm = viewChild<AdminForm>('adminForm');
 
   public readonly page = signal<CmsPage | null>(null);
   public readonly isSaving = signal(false);
@@ -166,7 +165,7 @@ export default class AdminUpdate implements OnInit {
     this.isSaving.set(true);
     try {
       this.page.set(await this.adminService.updatePage(id, data));
-      this.adminForm?.markSaved();
+      this.adminForm()?.markSaved();
       this.isPublishable.set(true);
 
       if (this.shouldViewAfterSave) {
@@ -206,9 +205,10 @@ export default class AdminUpdate implements OnInit {
   }
 
   public saveAndView(): void {
-    if (this.adminForm) {
+    const adminForm = this.adminForm();
+    if (adminForm) {
       this.shouldViewAfterSave = true;
-      this.adminForm.submit();
+      adminForm.submit();
     }
   }
 

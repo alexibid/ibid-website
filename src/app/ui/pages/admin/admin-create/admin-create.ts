@@ -7,7 +7,6 @@ import { AdminForm } from '../admin-form/admin-form';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-admin-create',
-  standalone: true,
   imports: [AdminForm],
   template: `
     <div class="admin-create">

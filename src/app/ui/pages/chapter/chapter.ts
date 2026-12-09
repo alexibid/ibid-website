@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import { BookFacade } from '../../../application/facades/book.facade';
 import { type BookPaginationDeps, StateService } from '../../../application/state/state.service';
 import type { CmsPageMetadata, CmsRouteData } from '../../../domain/models/cms.interface';
@@ -9,6 +8,7 @@ import { PageType } from '../../../domain/models/page-type.enum';
 import { evenedColumns } from '../../../domain/utils/page-balance.utils';
 import { isRecord, toPageType } from '../../../domain/models/static-routes.model';
 import { BookService, type EstimateOptions, countColumnPages } from '../../../infrastructure/services/book.service';
+import { I18nService } from '../../../infrastructure/services/i18n.service';
 import { RoutingService } from '../../../infrastructure/services/routing.service';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { BookNavigationDirective, BookPageWindowDirective } from '../../directives/book-directives';
@@ -79,12 +79,12 @@ function sameRouteData(a: CmsRouteData | null, b: CmsRouteData | null): boolean 
 }
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush, selector: 'website-chapter', standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush, selector: 'website-chapter',
   imports: [TranslatePipe, StaticHtmlDirective], templateUrl: './chapter.html',
   hostDirectives: [{ directive: BookNavigationDirective, outputs: ['pageMeasured'] }, BookPageWindowDirective],
   host: { class: 'book-page', '(pageMeasured)': 'onPageMeasured($event)' }
 })
-export class Chapter implements OnInit, OnDestroy {
+export class Chapter implements OnInit {
   public readonly lang = input<string>();
   public readonly location = input<string>();
   public readonly title = input<string>();
@@ -100,6 +100,7 @@ export class Chapter implements OnInit, OnDestroy {
   private readonly routingService = inject(RoutingService);
   private readonly contentRepo = inject(CONTENT_READ_REPOSITORY);
   public readonly stateService = inject(StateService);
+  protected readonly ui = inject(I18nService).ui;
 
   private readonly routePageData = signal<CmsRouteData | null>(null, { equal: sameRouteData });
   private readonly basePageData = computed<CmsRouteData | null>(() => {
@@ -133,14 +134,14 @@ export class Chapter implements OnInit, OnDestroy {
 
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
   private readonly address = new ChapterPageAddress(this.nav);
-  private readonly destroy$ = new Subject<void>();
+  private readonly destroyRef = inject(DestroyRef);
   private landsOnLastPage = false;
   private pendingAssets = 0;
 
   constructor() {
     this.address.start();
     this.bookService.navigationRequest
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => { this.landsOnLastPage = false; });
 
     effect(() => {
@@ -179,9 +180,9 @@ export class Chapter implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit(): void { this.route.data.pipe(takeUntil(this.destroy$)).subscribe(data => this.applyRouteData(data)); }
-
-  ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
+  ngOnInit(): void {
+    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => this.applyRouteData(data));
+  }
 
   protected onPageMeasured(totalColumns: number): void {
     const deps = this.paginationDeps();

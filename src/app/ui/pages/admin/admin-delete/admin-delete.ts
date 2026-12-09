@@ -6,7 +6,6 @@ import { CmsPage, CmsUrl } from '../../../../domain/models/cms.interface';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-admin-delete',
-  standalone: true,
   template: `
     <div class="delete-confirm">
       <h2 class="delete-confirm__title">Delete Page</h2>

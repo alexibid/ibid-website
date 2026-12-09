@@ -1,5 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { QuillModule } from 'ngx-quill';
 import Quill from 'quill';
@@ -21,13 +22,13 @@ const ALIGN_MARGINS: Readonly<Record<string, readonly [string, string]>> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-admin-form',
-  standalone: true,
   imports: [FormsModule, ReactiveFormsModule, QuillModule, NgOptimizedImage],
   templateUrl: './admin-form.html',
   styleUrl: './admin-form.scss'
 })
 export class AdminForm implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly adminService = inject(AdminFacade);
   public readonly supportedLanguages = inject(SUPPORTED_LANGUAGES);
   public readonly languageOptions = this.supportedLanguages.map((code) => ({
@@ -80,12 +81,14 @@ export class AdminForm implements OnInit {
     }
     void this.updateLocationOptions();
     for (const controlName of ['type', 'lang']) {
-      this.form.get(controlName)?.valueChanges.subscribe(() => {
+      this.form.get(controlName)?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
         void this.updateLocationOptions();
         void this.suggestNextLocation();
       });
     }
-    this.form.valueChanges.subscribe(() => { if (this.form.dirty) this.edited.emit(); });
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => { if (this.form.dirty) this.edited.emit(); });
   }
 
   public markSaved(): void { this.form.markAsPristine(); }

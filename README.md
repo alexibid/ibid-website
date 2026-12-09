@@ -1,46 +1,78 @@
 # ibid-website
 
 ibid's public website. It reads like a book: a cover, chapters with numbered pages and an exit
-page, with the content managed in PocketBase and edited from an admin area.
+page with a contact form, in Portuguese, English, Spanish, French and German.
 
-This app is a submodule of [ibid-workspace](https://github.com/alexibid/ibid-workspace), but it
-does not use the workspace's shared build: it keeps its own `package.json`, `angular.json` and
-dependencies.
+This app is a submodule of [ibid-workspace](https://github.com/alexibid/ibid-workspace) and an Nx
+project of that workspace: dependencies and tool versions come from the workspace root.
 
-## Stack
+## Architecture
 
-- Angular 21 with standalone components, signals, zoneless change detection and SSR (Express)
-- PocketBase as the headless CMS, on its embedded SQLite
-- Vitest through `@angular/build:unit-test`
+### Stack
+
+- Angular 22 with standalone components, signals and zoneless change detection
+- Static output: the public pages are pre-rendered at build time with `@angular/ssr` and hydrated
+  in the browser; no application server runs in production
+- NgRx Signal Store for the contact form
 - SCSS
+- TypeScript 6, Nx 23, Vitest 4 and Playwright
+- A NestJS 11 API with Drizzle and PostgreSQL 17, in Docker, for local content editing
+- A Firebase Cloud Function (Node 24) that sends the contact messages
+- Firebase Hosting for the published site
 
-Languages: Portuguese (default), English, Spanish and French.
-
-## Structure
+### Folders
 
 ```
 apps/ibid-website/
   src/app/
-    core/        layouts (front office, admin), guards, interceptors, error handler and the
-                 services: PocketBase, book, i18n, meta, navigation, routing, state, admin
-    features/    cover, home, chapter, exit, not-found, and admin (login, list, create, read,
-                 update, delete per language)
-    shared/      components, constants, directives, pipes, types and utils
-  src/environments/environment.template.ts   PocketBase URL and admin password placeholders
-  pocketbase/    the PocketBase binary and its migrations (pb_migrations)
-  public/        images, favicon and the fatal error page
+    domain/          models, ports, repository contracts, constants, validators and pure utils
+    application/     facades (book, contact, admin) and state
+    infrastructure/  services, repositories, HTTP, tokens, guards, resolvers, interceptors and
+                     the error handler
+    ui/              layouts, pages, components, directives and pipes
+  src/styles/        global styles
+  src/mocks/         test data, and the sample content used when the real content is absent
+  api/               the content editing API
+  functions/         the contact Function
+  e2e/               Playwright tests
+  scripts/           build and check scripts
+  public/            fonts, icons, the web manifest and the fatal error page; the exported
+                     `pages/` and `images/` are not in git
 ```
 
-`core` holds the singletons, `features` the pages, and `shared` the stateless pieces, so a page
-can change or go without touching another.
+Build tools kept at the workspace root live in `tools/`.
 
-## Content
+### Content
 
-PocketBase keeps its data outside the repository, in `~/.ibid-website/pb_data`. The schema lives
-in `pocketbase/pb_migrations`.
+- Content is edited in the local admin area (`/admin`), stored in PostgreSQL through the API and
+  exported to static files: `public/pages/routes.json`, one HTML file per page and the pictures.
+- The published site reads its content only from those static files. The admin routes and the
+  editor are not part of the production build.
+- The development server reads from the API, proxied to `http://127.0.0.1:4510`.
+- Content is read through a repository contract, and the app providers choose the source.
+- When `public/pages` is absent, the build uses the sample content in `src/mocks/content`. Such a
+  build must never be published.
 
-Back up `pb_data` before changing the schema or the data — from the PocketBase admin
-(Settings → Backups) or by copying the folder.
+### Book state
+
+Screens may inject the services that own the book state and read from them. They do not write that
+state directly: they ask the owning service through a method. This is the rule for the code.
+
+### Data requests
+
+Data is requested with `fetch`, including with the pre-rendered site: the public site reads its
+static files and sends the contact form that way. The content read while pre-rendering is
+transferred to the browser with the page. The local API mode uses Angular's `HttpClient` on top of
+`fetch`.
+
+### Accessibility
+
+- Use native elements.
+- Every button has a translated name.
+- Public screens are covered by automated accessibility checks.
+- No new libraries for this.
+
+These are the rules for the code; not all of it meets them yet.
 
 ## Page addresses, loaded pages and early loading
 
@@ -49,7 +81,7 @@ Back up `pb_data` before changing the schema or the data — from the PocketBase
 - A page of a chapter is addressed as `#page-<n>` on the chapter's own route, for example
   `/<chapter>#page-3`. The number counts from 1 inside that chapter, so it is chapter-relative.
 - The address holds no language: the language lives in the route, and the fragment is the same in
-  all four languages.
+  every language.
 - Opening an address with `#page-<n>` lands directly on that page, with no animation and without
   passing through page 1.
 - A number that is not valid is corrected: below 1, zero or too large to be a number becomes
@@ -94,19 +126,17 @@ Back up `pb_data` before changing the schema or the data — from the PocketBase
 
 ## Commands
 
-Run inside `apps/ibid-website`.
+Run from the workspace root.
 
-| For                 | Command                          |
-| :------------------ | :------------------------------- |
-| Install             | `npm install`                    |
-| PocketBase          | `npm run bd`                     |
-| Serve               | `npm start`                      |
-| Unit tests          | `npm test`                       |
-| Production build    | `npm run build`                  |
-| Serve the SSR build | `npm run serve:ssr:ibid-website` |
-
-From the workspace root, Nx runs the same scripts: `npx nx build ibid-website`,
-`npx nx test ibid-website`.
+| For                      | Command                                 |
+| :----------------------- | :-------------------------------------- |
+| Install                  | `npm install`                           |
+| Content API and database | `npx nx run ibid-website-api:docker-up` |
+| Serve                    | `npx nx serve ibid-website`             |
+| Lint                     | `npx nx lint ibid-website`              |
+| Unit tests               | `npx nx test ibid-website`              |
+| End-to-end tests         | `npx nx e2e ibid-website`               |
+| Production build         | `npx nx build ibid-website`             |
 
 ## Development vs. published site
 

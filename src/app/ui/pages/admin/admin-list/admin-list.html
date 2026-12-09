@@ -23,37 +23,31 @@
     <section class="admin-list__group">
       <h2 class="admin-list__group-title">Home Pages</h2>
       <div class="admin-list__scroll">
-        <table class="admin-list__table">
-          <colgroup>
-            <col class="admin-list__col-title">
-            <col class="admin-list__col-location">
-            <col class="admin-list__col-path">
-            <col class="admin-list__col-actions">
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Title</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Location</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Path (URL)</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Actions</th>
+        <table role="table" class="admin-list__table">
+          <thead class="admin-list__head" role="rowgroup">
+            <tr class="admin-list__head-row" role="row">
+              <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Title</th>
+              <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Location</th>
+              <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Path (URL)</th>
+              <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="admin-list__body" role="rowgroup">
             @for (item of facade.homeUrls(); track item.id) {
-              <tr class="admin-list__row">
-                <td class="admin-list__cell admin-list__cell--title">
-                  <span>{{ item.expand?.page_id?.title }}</span>
+              <tr role="row" class="admin-list__row">
+                <td role="cell" class="admin-list__cell admin-list__cell--title">
+                  <span class="admin-list__title-text" [attr.title]="item.expand?.page_id?.title">{{ item.expand?.page_id?.title }}</span>
                   @if (isDraft(item.expand?.page_id)) {
                     <span class="admin-list__badge admin-list__badge--draft">Draft</span>
                   }
                 </td>
-                <td class="admin-list__cell">
+                <td role="cell" class="admin-list__cell">
                   <code class="admin-list__code">{{ item.expand?.page_id?.metadata?.location }}</code>
                 </td>
-                <td class="admin-list__cell">
-                  <a [routerLink]="'/' + item.url" target="_blank" class="admin-list__link">{{ item.url }}</a>
+                <td role="cell" class="admin-list__cell">
+                  <a [routerLink]="'/' + item.url" target="_blank" class="admin-list__link" [attr.title]="item.url">{{ item.url }}</a>
                 </td>
-                <td class="admin-list__cell">
+                <td role="cell" class="admin-list__cell">
                   <div class="admin-list__buttons">
                     <a [routerLink]="['/admin/update', item.expand?.page_id?.id]" class="btn-edit row-action row-action--edit">Edit</a>
                     <button type="button" class="row-action row-action--toggle" (click)="onToggleStatus(item.expand?.page_id)">
@@ -64,8 +58,8 @@
                 </td>
               </tr>
             } @empty {
-              <tr class="admin-list__row">
-                <td colspan="4" class="admin-list__cell admin-list__cell--empty">
+              <tr role="row" class="admin-list__row">
+                <td role="cell" colspan="4" class="admin-list__cell admin-list__cell--empty">
                   No 'Home' records found for this language.
                 </td>
               </tr>
@@ -78,37 +72,31 @@
     <section class="admin-list__group">
       <h2 class="admin-list__group-title">Exit Pages</h2>
       <div class="admin-list__scroll">
-        <table class="admin-list__table">
-          <colgroup>
-            <col class="admin-list__col-title">
-            <col class="admin-list__col-location">
-            <col class="admin-list__col-path">
-            <col class="admin-list__col-actions">
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Title</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Location</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Path (URL)</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Actions</th>
+        <table role="table" class="admin-list__table">
+          <thead class="admin-list__head" role="rowgroup">
+            <tr class="admin-list__head-row" role="row">
+              <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Title</th>
+              <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Location</th>
+              <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Path (URL)</th>
+              <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="admin-list__body" role="rowgroup">
             @for (item of facade.exitUrls(); track item.id) {
-              <tr class="admin-list__row">
-                <td class="admin-list__cell admin-list__cell--title">
-                  <span>{{ item.expand?.page_id?.title }}</span>
+              <tr role="row" class="admin-list__row">
+                <td role="cell" class="admin-list__cell admin-list__cell--title">
+                  <span class="admin-list__title-text" [attr.title]="item.expand?.page_id?.title">{{ item.expand?.page_id?.title }}</span>
                   @if (isDraft(item.expand?.page_id)) {
                     <span class="admin-list__badge admin-list__badge--draft">Draft</span>
                   }
                 </td>
-                <td class="admin-list__cell">
+                <td role="cell" class="admin-list__cell">
                   <code class="admin-list__code">{{ item.expand?.page_id?.metadata?.location }}</code>
                 </td>
-                <td class="admin-list__cell">
-                  <a [routerLink]="'/' + item.url" target="_blank" class="admin-list__link">{{ item.url }}</a>
+                <td role="cell" class="admin-list__cell">
+                  <a [routerLink]="'/' + item.url" target="_blank" class="admin-list__link" [attr.title]="item.url">{{ item.url }}</a>
                 </td>
-                <td class="admin-list__cell">
+                <td role="cell" class="admin-list__cell">
                   <div class="admin-list__buttons">
                     <a [routerLink]="['/admin/update', item.expand?.page_id?.id]" class="btn-edit row-action row-action--edit">Edit</a>
                     <button type="button" class="row-action row-action--toggle" (click)="onToggleStatus(item.expand?.page_id)">
@@ -119,8 +107,8 @@
                 </td>
               </tr>
             } @empty {
-              <tr class="admin-list__row">
-                <td colspan="4" class="admin-list__cell admin-list__cell--empty">
+              <tr role="row" class="admin-list__row">
+                <td role="cell" colspan="4" class="admin-list__cell admin-list__cell--empty">
                   No 'Exit' records found for this language.
                 </td>
               </tr>
@@ -133,60 +121,68 @@
     <section class="admin-list__group">
       <h2 class="admin-list__group-title">Chapter Pages (Virtual Scrolling)</h2>
       <div class="admin-list__scroll">
-        <table class="admin-list__table admin-list__table--head">
-          <colgroup>
-            <col class="admin-list__col-title">
-            <col class="admin-list__col-location">
-            <col class="admin-list__col-path">
-            <col class="admin-list__col-actions">
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Title</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Location</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Path (URL)</th>
-              <th class="admin-list__cell admin-list__cell--head" scope="col">Actions</th>
-            </tr>
-          </thead>
-        </table>
-        <cdk-virtual-scroll-viewport itemSize="56" class="admin-list__viewport">
-          <table class="admin-list__table admin-list__table--body">
-            <colgroup>
-              <col class="admin-list__col-title">
-              <col class="admin-list__col-location">
-              <col class="admin-list__col-path">
-              <col class="admin-list__col-actions">
-            </colgroup>
-            <tbody>
-              <tr class="admin-list__row" *cdkVirtualFor="let item of facade.chapterUrls()">
-                <td class="admin-list__cell admin-list__cell--title">
-                  <span>{{ item.expand?.page_id?.title }}</span>
-                  @if (isDraft(item.expand?.page_id)) {
-                    <span class="admin-list__badge admin-list__badge--draft">Draft</span>
-                  }
-                </td>
-                <td class="admin-list__cell">
-                  <code class="admin-list__code">{{ item.expand?.page_id?.metadata?.location }}</code>
-                </td>
-                <td class="admin-list__cell">
-                  <a [routerLink]="'/' + item.url" target="_blank" class="admin-list__link">{{ item.url }}</a>
-                </td>
-                <td class="admin-list__cell">
-                  <div class="admin-list__buttons">
-                    <a [routerLink]="['/admin/update', item.expand?.page_id?.id]" class="btn-edit row-action row-action--edit">Edit</a>
-                    <button type="button" class="row-action row-action--toggle" (click)="onToggleStatus(item.expand?.page_id)">
-                      {{ isDraft(item.expand?.page_id) ? 'Publish' : 'Set Draft' }}
-                    </button>
-                    <button type="button" class="row-action row-action--bulk" (click)="onToggleLocationStatus(item.expand?.page_id)">
-                      {{ isDraft(item.expand?.page_id) ? 'Publish All' : 'Draft All' }}
-                    </button>
-                    <a [routerLink]="['/admin/delete', item.expand?.page_id?.id]" class="row-action row-action--delete">Delete</a>
-                  </div>
+        @if (facade.chapterUrls().length === 0) {
+          <table role="table" class="admin-list__table">
+            <tbody class="admin-list__body" role="rowgroup">
+              <tr role="row" class="admin-list__row">
+                <td role="cell" colspan="4" class="admin-list__cell admin-list__cell--empty">
+                  No 'Chapter' records found for this language.
                 </td>
               </tr>
             </tbody>
           </table>
-        </cdk-virtual-scroll-viewport>
+        } @else {
+          <table role="table" class="admin-list__table admin-list__table--head">
+            <thead class="admin-list__head" role="rowgroup">
+              <tr class="admin-list__head-row" role="row">
+                <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Title</th>
+                <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Location</th>
+                <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Path (URL)</th>
+                <th role="columnheader" class="admin-list__cell admin-list__cell--head" scope="col">Actions</th>
+              </tr>
+            </thead>
+          </table>
+          <cdk-virtual-scroll-viewport
+            class="admin-list__viewport"
+            [itemSize]="chapterRowHeight()"
+            [minBufferPx]="chapterRowHeight() * 6"
+            [maxBufferPx]="chapterRowHeight() * 12"
+            [style.--list-row-height.px]="chapterRowHeight()">
+            <table role="table" class="admin-list__table admin-list__table--body">
+              <tbody class="admin-list__body" role="rowgroup">
+                <tr
+                  role="row"
+                  class="admin-list__row admin-list__row--virtual"
+                  *cdkVirtualFor="let item of facade.chapterUrls(); trackBy: trackByUrlId">
+                  <td role="cell" class="admin-list__cell admin-list__cell--title">
+                    <span class="admin-list__title-text" [attr.title]="item.expand?.page_id?.title">{{ item.expand?.page_id?.title }}</span>
+                    @if (isDraft(item.expand?.page_id)) {
+                      <span class="admin-list__badge admin-list__badge--draft">Draft</span>
+                    }
+                  </td>
+                  <td role="cell" class="admin-list__cell">
+                    <code class="admin-list__code">{{ item.expand?.page_id?.metadata?.location }}</code>
+                  </td>
+                  <td role="cell" class="admin-list__cell">
+                    <a [routerLink]="'/' + item.url" target="_blank" class="admin-list__link" [attr.title]="item.url">{{ item.url }}</a>
+                  </td>
+                  <td role="cell" class="admin-list__cell">
+                    <div class="admin-list__buttons">
+                      <a [routerLink]="['/admin/update', item.expand?.page_id?.id]" class="btn-edit row-action row-action--edit">Edit</a>
+                      <button type="button" class="row-action row-action--toggle" (click)="onToggleStatus(item.expand?.page_id)">
+                        {{ isDraft(item.expand?.page_id) ? 'Publish' : 'Set Draft' }}
+                      </button>
+                      <button type="button" class="row-action row-action--bulk" (click)="onToggleLocationStatus(item.expand?.page_id)">
+                        {{ isDraft(item.expand?.page_id) ? 'Publish All' : 'Draft All' }}
+                      </button>
+                      <a [routerLink]="['/admin/delete', item.expand?.page_id?.id]" class="row-action row-action--delete">Delete</a>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </cdk-virtual-scroll-viewport>
+        }
       </div>
     </section>
   }

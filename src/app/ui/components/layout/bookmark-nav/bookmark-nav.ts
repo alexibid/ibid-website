@@ -24,7 +24,6 @@ const NO_CHAPTER = '';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-bookmark-nav',
-  standalone: true,
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './bookmark-nav.html',
   host: {
@@ -62,7 +61,11 @@ export class BookmarkNav {
   }
 
   protected chooseDestination(destination: BookmarkDestination): void {
-    this.bookService.indexRevealRequested.set(destination.isIndex);
+    if (destination.isIndex) {
+      this.bookService.requestIndexReveal();
+    } else {
+      this.bookService.dismissIndexReveal();
+    }
     this.destinationChosen.emit();
   }
 

@@ -64,4 +64,21 @@ describe('BookService', () => {
 
     expect([chapterOneStart(), totalPages()]).toEqual([5, 10]);
   });
+
+  it('should update active chapter, current page, feature sides, and index reveal state via BookService methods', () => {
+    bookService.setActiveChapter(BOOK_NAVIGATION_FIXTURES.prefaceSlug);
+    expect(bookService.activeChapterSlug()).toBe(BOOK_NAVIGATION_FIXTURES.prefaceSlug);
+
+    bookService.setCurrentPage(3);
+    expect(bookService.currentChapterPage()).toBe(3);
+
+    bookService.setFeatureSides({ left: true, right: false });
+    expect(bookService.featureSides()).toEqual({ left: true, right: false });
+
+    bookService.requestIndexReveal();
+    expect(bookService.indexRevealRequested()).toBe(true);
+
+    bookService.dismissIndexReveal();
+    expect(bookService.indexRevealRequested()).toBe(false);
+  });
 });

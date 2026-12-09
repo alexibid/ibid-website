@@ -218,6 +218,29 @@ export const ADMIN_ERROR_FIXTURES = {
   notFoundResponse: { status: 404, statusText: 'Not Found' }
 };
 
+export function createMockChapterUrls(count: number, lang = 'pt'): CmsUrl[] {
+  return Array.from({ length: count }, (_, index) => {
+    const number = String(index + 1).padStart(4, '0');
+    const pageId = `chapter-page-${number}`;
+    const page: CmsPage = {
+      id: pageId,
+      title: `Chapter ${number}`,
+      content: `<p>Chapter ${number} body</p>`,
+      type: PageType.Chapter,
+      lang,
+      status: index % 2 === 0 ? 'published' : 'draft',
+      metadata: { location: `chapter-${number}` }
+    };
+    return {
+      id: `url-${pageId}`,
+      url: `chapter-${number}`,
+      page_id: pageId,
+      lang,
+      expand: { page_id: page }
+    };
+  });
+}
+
 export function createMockAdminRepository(overrides: Partial<AdminRepositoryMock> = {}): AdminRepositoryMock {
   const viApi = getVi();
   const pages = [...ADMIN_PAGE_FIXTURES.pages];

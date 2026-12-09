@@ -10,7 +10,6 @@ import {
   input,
   viewChild
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Cover } from '../../components/cover/cover';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { TranslatePipe } from '../../pipes/translate.pipe';
@@ -22,8 +21,7 @@ import { estimateChapterPageCount } from '../chapter/chapter';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-exit',
-  standalone: true,
-  imports: [CommonModule, Cover, TranslatePipe, StaticHtmlDirective],
+  imports: [Cover, TranslatePipe, StaticHtmlDirective],
   templateUrl: './exit.html',
   hostDirectives: [{
     directive: BookNavigationDirective,
@@ -45,6 +43,7 @@ export class Exit implements OnInit {
   private readonly messageField = viewChild<ElementRef<HTMLTextAreaElement>>('messageField');
   private readonly confirmationBanner = viewChild<ElementRef<HTMLElement>>('confirmationBanner');
 
+  protected readonly ui = this.facade.ui;
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
   protected readonly hasConfirmationBanner = computed(
     () => this.facade.submitStatus() === 'success'

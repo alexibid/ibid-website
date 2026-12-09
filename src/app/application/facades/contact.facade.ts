@@ -73,6 +73,7 @@ export class ContactFacade {
   public readonly isValid = this.store.isValid;
   public readonly firstInvalidField = this.store.firstInvalidField;
   public readonly currentLang = this.i18n.currentLangCode.asReadonly();
+  public readonly ui = this.i18n.ui;
   public readonly isDesktop = this.stateService.isDesktop.asReadonly();
   public readonly dynamicRouteOrder = this.bookService.dynamicRouteOrder.asReadonly();
 
@@ -128,7 +129,6 @@ export class ContactFacade {
     }
 
     this.store.prepareSubmit();
-
     if (!this.store.validateForm()) {
       return Promise.resolve(false);
     }

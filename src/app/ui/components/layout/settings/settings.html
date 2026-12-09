@@ -4,7 +4,7 @@
   class="settings-btn"
   aria-controls="settings-menu"
   [attr.aria-expanded]="isOpen()"
-  [attr.aria-label]="'reading.settings' | translate"
+  [attr.aria-label]="'reading.settings' | translate: ui()"
   (click)="toggle()"
 >
   <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -13,13 +13,13 @@
   </svg>
 </button>
 
-<div id="settings-menu" class="settings-menu" [class.settings-menu--open]="isOpen()" role="group" [attr.aria-label]="'reading.settings' | translate">
+<div id="settings-menu" class="settings-menu" [class.settings-menu--open]="isOpen()" role="group" [attr.aria-label]="'reading.settings' | translate: ui()">
   <website-lang-selector (languageChosen)="dismiss()"></website-lang-selector>
 
   <button
     type="button"
     class="settings-menu__action"
-    [attr.aria-label]="'reading.larger' | translate"
+    [attr.aria-label]="'reading.larger' | translate: ui()"
     [attr.aria-disabled]="textSize.isLargest()"
     (click)="textSize.increase()"
   >
@@ -31,7 +31,7 @@
   <button
     type="button"
     class="settings-menu__action"
-    [attr.aria-label]="'reading.smaller' | translate"
+    [attr.aria-label]="'reading.smaller' | translate: ui()"
     [attr.aria-disabled]="textSize.isSmallest()"
     (click)="textSize.decrease()"
   >
@@ -41,6 +41,6 @@
   </button>
 
   <span class="sr-only" aria-live="polite">
-    @if (textSize.reachedLimit(); as limit) { {{ 'reading.' + limit | translate }} }
+    @if (textSize.reachedLimit(); as limit) { {{ 'reading.' + limit | translate: ui() }} }
   </span>
 </div>

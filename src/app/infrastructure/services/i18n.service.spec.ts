@@ -3,7 +3,7 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UI_I18N } from '../../domain/constants/ui-i18n';
 import { I18nService, SUPPORTED_LANGUAGES } from './i18n.service';
-import { ALL_SUPPORTED_LANGUAGE_CODES } from '../../../mocks/i18n.mock';
+import { ALL_SUPPORTED_LANGUAGE_CODES, MOCK_I18N_NAMESPACE_TABLES } from '../../../mocks/i18n.mock';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -108,16 +108,15 @@ describe('I18nService', () => {
 
   it('should merge a registered namespace for the current language without touching the base tables', () => {
     const service = createService('browser', 'pt', 'pt-PT');
-    const tables = { pt: { greeting: 'Fake pt' }, en: { greeting: 'Fake en' } };
 
-    service.registerNamespace('fake', tables);
+    service.registerNamespace('fake', MOCK_I18N_NAMESPACE_TABLES);
     const ptUi = service.ui();
-    expect(isRecord(ptUi) && ptUi['fake']).toEqual(tables.pt);
+    expect(isRecord(ptUi) && ptUi['fake']).toEqual(MOCK_I18N_NAMESPACE_TABLES.pt);
     expect(isRecord(ptUi) && ptUi['return']).toBe('Voltar');
     expect(UI_I18N['pt']).not.toHaveProperty('fake');
 
     service.setLanguage('de');
     const deUi = service.ui();
-    expect(isRecord(deUi) && deUi['fake']).toEqual(tables.en);
+    expect(isRecord(deUi) && deUi['fake']).toEqual(MOCK_I18N_NAMESPACE_TABLES.en);
   });
 });

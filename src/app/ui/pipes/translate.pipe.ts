@@ -1,26 +1,18 @@
-import { Pipe, PipeTransform, inject } from '@angular/core';
-import { I18nService } from '../../infrastructure/services/i18n.service';
+import { Pipe, PipeTransform } from '@angular/core';
+import { isRecord } from '../../domain/models/static-routes.model';
 
 @Pipe({
-  name: 'translate',
-  standalone: true,
-  pure: false
+  name: 'translate'
 })
 export class TranslatePipe implements PipeTransform {
-  private readonly i18nService = inject(I18nService);
+  transform(path: string, table: unknown): string {
+    let entry = table;
 
-  transform(path: string): string {
-    const keys = path.split('.');
-    let currentObject: unknown = this.i18nService.ui();
-
-    for (const key of keys) {
-      if (currentObject && typeof currentObject === 'object' && key in (currentObject as Record<string, unknown>)) {
-        currentObject = (currentObject as Record<string, unknown>)[key];
-      } else {
-        return path;
-      }
+    for (const key of path.split('.')) {
+      if (!isRecord(entry) || !(key in entry)) return path;
+      entry = entry[key];
     }
 
-    return typeof currentObject === 'string' ? currentObject : path;
+    return typeof entry === 'string' ? entry : path;
   }
 }

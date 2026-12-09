@@ -1,0 +1,210 @@
+.admin-list {
+  &__scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  &__viewport {
+    width: 100%;
+    height: min(70dvh, 640px);
+    @media (min-width: 1024px) { scrollbar-gutter: stable; }
+  }
+
+  &__table {
+    display: block;
+    width: 100%;
+
+    &--head {
+      @media (min-width: 1024px) {
+        overflow: hidden;
+        scrollbar-gutter: stable;
+      }
+    }
+  }
+
+  &__head {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+
+    @media (min-width: 1024px) {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  &__body {
+    display: block;
+  }
+
+  &__row,
+  &__head-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    box-sizing: border-box;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--list-border);
+
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(0, 32fr) minmax(0, 16fr) minmax(0, 22fr) minmax(0, 30fr);
+      padding: 0.625rem 1.5rem;
+    }
+  }
+
+  &__row {
+    &:last-child { border-bottom: none; }
+    &:hover { background: var(--list-header-bg); }
+
+    &--virtual {
+      height: var(--list-row-height);
+      overflow: hidden;
+    }
+  }
+
+  &__cell {
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+
+    &--head {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--list-muted);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    &--title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      font-style: normal;
+      line-height: 1.4;
+      color: var(--list-text);
+    }
+
+    &--empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 1.25rem 0;
+      color: var(--list-muted);
+      font-style: italic;
+    }
+  }
+
+  &__title-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @media (min-width: 1024px) {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
+
+  &__badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+
+    &--draft {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+  }
+
+  &__code {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--list-code-bg);
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.8125rem;
+    color: var(--list-code-text);
+  }
+
+  &__link {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--list-link);
+    text-decoration: none;
+    font-size: 0.875rem;
+    line-height: 32px;
+    &:hover { text-decoration: underline; }
+    &:focus-visible { outline: 2px solid var(--list-link); outline-offset: 2px; }
+  }
+
+  &__buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+
+:host ::ng-deep .cdk-virtual-scroll-content-wrapper { width: 100%; }
+
+.row-action {
+  min-height: 32px;
+  min-width: auto;
+  padding: 0.25rem 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 600;
+  border-radius: 6px;
+  text-decoration: none;
+  &:focus-visible { outline: 2px solid var(--list-link); outline-offset: 2px; }
+
+  &--edit { color: var(--list-link); }
+
+  &--toggle,
+  &--bulk {
+    background: transparent;
+    border: 1px solid var(--list-border);
+    color: var(--list-text);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    &:hover { background: var(--list-header-bg); }
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+
+  &--delete { color: var(--list-danger); }
+}

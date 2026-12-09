@@ -12,4 +12,5 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 })
 export class NotFound {
   protected readonly i18n = inject(I18nService);
+  protected readonly ui = this.i18n.ui;
 }

@@ -6,7 +6,6 @@ import { CmsPage } from '../../../domain/models/cms.interface';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-cover',
-  standalone: true,
   imports: [NgTemplateOutlet, StaticHtmlDirective],
   templateUrl: './cover.html',
   host: {

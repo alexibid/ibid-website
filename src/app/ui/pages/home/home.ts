@@ -25,7 +25,6 @@ const COVER_TO_INDEX_DELAY_MS = 4000;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-home',
-  standalone: true,
   imports: [RouterLink, TranslatePipe, Cover, StaticHtmlDirective],
   templateUrl: './home.html',
   hostDirectives: [{
@@ -44,6 +43,7 @@ export class Home {
   public readonly bookService = inject(BookService);
   public readonly facade = inject(BookFacade);
   private readonly i18n = inject(I18nService);
+  protected readonly ui = this.i18n.ui;
   private readonly routingService = inject(RoutingService);
   private readonly contentRepo = inject(CONTENT_READ_REPOSITORY);
   public readonly stateService = inject(StateService);
@@ -129,7 +129,7 @@ export class Home {
   }
 
   private revealRequestedIndex(): void {
-    this.bookService.indexRevealRequested.set(false);
+    this.bookService.dismissIndexReveal();
     this.nav.revealSection(INDEX_SECTION_ID);
   }
 

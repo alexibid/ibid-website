@@ -10,13 +10,11 @@ import { CoverMotionState } from '../../../application/state/cover-motion.state'
 import { BookService } from '../../../infrastructure/services/book.service';
 import { PageStylesheetService } from '../../../infrastructure/services/page-stylesheet.service';
 import { PageType } from '../../../domain/models/page-type.enum';
-import { CommonModule } from '@angular/common';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-frontoffice-layout',
-  standalone: true,
-  imports: [CommonModule, RouterOutlet, Header, Footer, PageTurn, CoverMotion, GlobalAlertComponent],
+  imports: [RouterOutlet, Header, Footer, PageTurn, CoverMotion, GlobalAlertComponent],
   templateUrl: './frontoffice-layout.html',
   host: {
     class: 'frontoffice-layout',

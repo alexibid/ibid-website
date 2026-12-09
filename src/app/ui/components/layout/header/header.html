@@ -39,7 +39,7 @@
     @if (currentChapter(); as chapter) {
       <p class="header-chapter">
         @if (chapter.numeral) {
-          {{ 'chapter' | translate }} {{ chapter.numeral }} ·
+          {{ 'chapter' | translate: ui() }} {{ chapter.numeral }} ·
         }
         {{ chapter.title }}
       </p>

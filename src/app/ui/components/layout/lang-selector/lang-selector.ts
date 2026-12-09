@@ -9,12 +9,12 @@ import { TranslatePipe } from '../../../pipes/translate.pipe';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-lang-selector',
-  standalone: true,
   imports: [UpperCasePipe, TranslatePipe],
   templateUrl: './lang-selector.html'
 })
 export class LangSelector {
   public readonly i18n = inject(I18nService);
+  protected readonly ui = this.i18n.ui;
   public readonly languages = inject(SUPPORTED_LANGUAGES);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);

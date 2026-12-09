@@ -230,6 +230,7 @@ export function createMockContactFacade(i18n: I18nService): MockContactFacade {
     isValid,
     firstInvalidField,
     currentLang: i18n.currentLangCode.asReadonly(),
+    ui: i18n.ui,
     isDesktop: isDesktopSignal.asReadonly(),
     dynamicRouteOrder: dynamicRouteOrderSignal.asReadonly(),
     errors,

@@ -110,6 +110,24 @@ export const MOCK_I18N_URLS: CmsUrl[] = [
 
 export const MOCK_EMPTY_URLS: CmsUrl[] = [];
 
+export const MOCK_I18N_NAMESPACE_TABLES = {
+  pt: { greeting: 'Fake pt' },
+  en: { greeting: 'Fake en' }
+} as const;
+
+export const TRANSLATE_PIPE_FIXTURES = {
+  baseKey: 'return',
+  ptBase: 'Voltar',
+  enBase: 'Return',
+  namespaceName: 'fake',
+  namespaceKey: 'fake.greeting',
+  namespaceTables: {
+    pt: { greeting: 'Olá falso' },
+    en: { greeting: 'Fake hello' }
+  },
+  missingKey: 'missing.key'
+} as const;
+
 export function createMockContentReadRepository(
   pages: CmsPage[] = MOCK_I18N_PAGES,
   urls: CmsUrl[] = MOCK_I18N_URLS

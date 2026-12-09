@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
+import { BookService } from '../../../infrastructure/services/book.service';
 import { I18nService } from '../../../infrastructure/services/i18n.service';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { createMockContentReadRepository } from '../../../../mocks/static-html.mock';
@@ -60,5 +61,22 @@ describe('Home', () => {
     queryBackLink(fixture).dispatchEvent(click);
 
     expect(turnPage).not.toHaveBeenCalled();
+  });
+
+  it('should reveal the index once when requested and dismiss the request afterwards', async () => {
+    const bookService = TestBed.inject(BookService);
+    const nav = fixture.debugElement.injector.get(BookNavigationDirective);
+    const revealSection = vi.spyOn(nav, 'revealSection').mockImplementation(() => undefined);
+
+    fixture.componentRef.setInput('location', 'index');
+    bookService.requestIndexReveal();
+    fixture.detectChanges();
+
+    await vi.waitFor(() => {
+      expect(revealSection).toHaveBeenCalledTimes(1);
+    });
+
+    expect(revealSection).toHaveBeenCalledWith('menu');
+    expect(bookService.indexRevealRequested()).toBe(false);
   });
 });

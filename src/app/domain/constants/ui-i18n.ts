@@ -7,7 +7,8 @@ export const UI_I18N: Record<string, unknown> = {
     'error-generic': { title: 'Erro Inesperado', message: 'Algo correu mal. Por favor, recarregue a página.' },
     'close': 'Fechar',
     'chapter': 'Capítulo',
-    'return': 'Voltar'
+    'return': 'Voltar',
+    home: { loading: 'A carregar o livro...' }
   },
   en: {
     reading: { settings: 'Settings', larger: 'Make text larger', smaller: 'Make text smaller', largest: 'Text is already at its largest', smallest: 'Text is already at its smallest', language: 'Language' },
@@ -17,7 +18,8 @@ export const UI_I18N: Record<string, unknown> = {
     'error-generic': { title: 'Unexpected Error', message: 'Something went wrong. Please reload the page.' },
     'close': 'Close',
     'chapter': 'Chapter',
-    'return': 'Return'
+    'return': 'Return',
+    home: { loading: 'Loading the book...' }
   },
   es: {
     reading: { settings: 'Ajustes', larger: 'Aumentar el texto', smaller: 'Reducir el texto', largest: 'El texto ya está en el tamaño máximo', smallest: 'El texto ya está en el tamaño mínimo', language: 'Idioma' },
@@ -27,7 +29,8 @@ export const UI_I18N: Record<string, unknown> = {
     'error-generic': { title: 'Error Inesperado', message: 'Algo salió mal. Por favor, recargue la página.' },
     'close': 'Cerrar',
     'chapter': 'Capítulo',
-    'return': 'Voltar'
+    'return': 'Voltar',
+    home: { loading: 'Cargando el libro...' }
   },
   fr: {
     reading: { settings: 'Réglages', larger: 'Agrandir le texte', smaller: 'Réduire le texte', largest: 'Le texte est déjà à sa taille maximale', smallest: 'Le texte est déjà à sa taille minimale', language: 'Langue' },
@@ -37,7 +40,8 @@ export const UI_I18N: Record<string, unknown> = {
     'error-generic': { title: 'Erreur Inattendue', message: 'Une erreur s\'est produite. Veuillez recharger la page.' },
     'close': 'Fermer',
     'chapter': 'Chapitre',
-    'return': 'Retour'
+    'return': 'Retour',
+    home: { loading: 'Chargement du livre...' }
   },
   de: {
     reading: { settings: 'Einstellungen', larger: 'Text vergrößern', smaller: 'Text verkleinern', largest: 'Der Text hat bereits die größte Größe', smallest: 'Der Text hat bereits die kleinste Größe', language: 'Sprache' },
@@ -60,6 +64,7 @@ export const UI_I18N: Record<string, unknown> = {
     },
     'close': 'Schließen',
     'chapter': 'Kapitel',
-    'return': 'Zurück'
+    'return': 'Zurück',
+    home: { loading: 'Das Buch wird geladen...' }
   }
 };

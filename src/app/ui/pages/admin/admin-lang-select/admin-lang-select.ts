@@ -7,7 +7,6 @@ import { LANGUAGE_LABELS, isSupportedLanguage } from '../../../../domain/constan
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-admin-lang-select',
-  standalone: true,
   imports: [RouterLink, UpperCasePipe],
   template: `
     <header class="admin-lang-header">

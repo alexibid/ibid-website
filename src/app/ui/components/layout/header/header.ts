@@ -1,11 +1,11 @@
 import { Component, ChangeDetectionStrategy, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Settings } from '../settings/settings';
 import { BookmarkNav } from '../bookmark-nav/bookmark-nav';
 import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
 import { BookService } from '../../../../infrastructure/services/book.service';
 import { RoutingService } from '../../../../infrastructure/services/routing.service';
 import { PageType } from '../../../../domain/models/page-type.enum';
+import { I18nService } from '../../../../infrastructure/services/i18n.service';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 
 interface CurrentChapter {
@@ -18,8 +18,7 @@ type MenuState = 'closed' | 'previewing' | 'pinned';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-header',
-  standalone: true,
-  imports: [CommonModule, TranslatePipe, Settings, BookmarkNav, ClickOutsideDirective],
+  imports: [TranslatePipe, Settings, BookmarkNav, ClickOutsideDirective],
   templateUrl: './header.html',
   host: {
     '(document:keydown.escape)': 'dismissMenu()'
@@ -31,6 +30,7 @@ export class Header {
   private readonly menuState = signal<MenuState>('closed');
   private readonly menuTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('menuTrigger');
 
+  protected readonly ui = inject(I18nService).ui;
   protected readonly isMenuOpen = computed(() => this.menuState() !== 'closed');
   protected readonly currentChapter = computed(() => this.findChapter(this.bookService.activeChapterSlug()));
 

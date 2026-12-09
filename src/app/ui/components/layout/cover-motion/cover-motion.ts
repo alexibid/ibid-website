@@ -8,7 +8,6 @@ import { PageType } from '../../../../domain/models/page-type.enum';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-cover-motion',
-  standalone: true,
   imports: [Cover],
   templateUrl: './cover-motion.html',
   host: {

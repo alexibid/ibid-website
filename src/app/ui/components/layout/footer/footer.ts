@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { StateService } from '../../../../application/state/state.service';
 import { CoverMotionState } from '../../../../application/state/cover-motion.state';
 import { BookService } from '../../../../infrastructure/services/book.service';
@@ -17,8 +16,6 @@ export {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-footer',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './footer.html'
 })
 export class Footer implements OnDestroy {

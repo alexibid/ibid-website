@@ -16,8 +16,7 @@ import { isParkable, park, release, unpark, whenImagesSettled } from './book-pag
 const REMEASURE_DEBOUNCE_MS = 150;
 
 @Directive({
-  selector: '[websiteBookPageWindow]',
-  standalone: true
+  selector: '[websiteBookPageWindow]'
 })
 export class BookPageWindowDirective {
   private readonly nav = inject(BookNavigationDirective);
