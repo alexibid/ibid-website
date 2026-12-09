@@ -13,7 +13,8 @@ import {
 import { Cover } from '../../components/cover/cover';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-import { StaticHtmlDirective } from '../../directives/static-html.directive';
+import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
+import { PicturePreviewsDirective } from '../../directives/picture-previews.directive';
 import { ContactFacade } from '../../../application/facades/contact.facade';
 import type { ContactFieldName } from '../../../domain/models/contact.model';
 import { estimateChapterPageCount } from '../chapter/chapter';
@@ -21,7 +22,7 @@ import { estimateChapterPageCount } from '../chapter/chapter';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-exit',
-  imports: [Cover, TranslatePipe, StaticHtmlDirective],
+  imports: [Cover, TranslatePipe, SafeHtmlPipe, PicturePreviewsDirective],
   templateUrl: './exit.html',
   hostDirectives: [{
     directive: BookNavigationDirective,

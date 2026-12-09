@@ -5,7 +5,7 @@ import { ConfigService } from '../config/config.service';
 import { DRIZZLE_DB, type DatabaseClient } from '../database/database.provider';
 import { media, pages, urls } from '../database/schema';
 import { FILE_SYSTEM, type FileSystemPort } from '../storage/file-system.service';
-import { sanitizePageHtml } from './html-sanitizer.util';
+import { sanitizePageHtml } from '@ibid/utils';
 import { loadImageDimensions } from './image-dimensions.util';
 import { enrichPageImages } from './image-figure.util';
 import { renderPagePictures } from './page-picture.util';

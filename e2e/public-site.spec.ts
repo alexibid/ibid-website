@@ -2,7 +2,16 @@ import { test, expect } from '@playwright/test';
 import { PUBLIC_SITE_FIXTURES } from '../src/mocks/public-site.mock';
 
 test.describe('Public site journey', () => {
-  test('opens cover, navigates chapters, switches language, and renders 404', async ({ page }) => {
+  test('opens cover, navigates chapters, switches language, and renders 404 with zero sanitization warnings', async ({
+    page
+  }) => {
+    const sanitizationWarnings: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'warning' && msg.text().toLowerCase().includes('sanitizing')) {
+        sanitizationWarnings.push(msg.text());
+      }
+    });
+
     const { coverRoute, chapter, missingRoute } = PUBLIC_SITE_FIXTURES;
     await page.goto(coverRoute);
     await expect(page.locator('website-cover#cover')).toBeVisible();
@@ -30,5 +39,6 @@ test.describe('Public site journey', () => {
 
     await page.goto(missingRoute);
     await expect(page.locator('.not-found-container')).toBeVisible();
+    expect(sanitizationWarnings).toEqual([]);
   });
 });

@@ -8,7 +8,7 @@
     <header class="page-header">
       <h2 id="contact-form-title" class="page-title">{{ section.title }}</h2>
     </header>
-    <div [websiteStaticHtml]="section.content"></div>
+    <div [innerHTML]="section.content | safeHtml" [websitePicturePreviews]="section.content"></div>
 
     <form class="contact-form" [class.contact-form--banner]="hasConfirmationBanner()" [class.contact-form--error-banner]="hasErrorBanner()" aria-labelledby="contact-form-title" novalidate (submit)="onSubmit($event)">
       @if (facade.submitStatus() === 'success') {
@@ -74,7 +74,7 @@
       <div class="page-number">{{ 'chapter' | translate: ui() }} VIII</div>
       <h1 class="page-title">{{ section.title }}</h1>
     </header>
-    <div [websiteStaticHtml]="section.content"></div>
+    <div [innerHTML]="section.content | safeHtml" [websitePicturePreviews]="section.content"></div>
   </section>
   }
   }

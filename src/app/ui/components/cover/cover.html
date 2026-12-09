@@ -8,7 +8,7 @@
     <ng-container [ngTemplateOutlet]="coverHeading"></ng-container>
   </div>
   }
-  <div class="cover-content no-caps" [websiteStaticHtml]="data().content"></div>
+  <div class="cover-content no-caps" [innerHTML]="data().content | safeHtml" [websitePicturePreviews]="data().content"></div>
 
 </div>
 

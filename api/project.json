@@ -9,14 +9,14 @@
       "executor": "nx:run-commands",
       "outputs": ["{projectRoot}/dist"],
       "options": {
-        "command": "npx tsc -p tsconfig.json",
+        "command": "npm run build",
         "cwd": "apps/ibid-website/api"
       }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx vitest run -c vitest.config.mts",
+        "command": "npm test",
         "cwd": "apps/ibid-website/api"
       }
     },

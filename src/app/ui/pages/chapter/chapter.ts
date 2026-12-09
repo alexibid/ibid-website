@@ -13,7 +13,8 @@ import { RoutingService } from '../../../infrastructure/services/routing.service
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { BookNavigationDirective, BookPageWindowDirective } from '../../directives/book-directives';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-import { StaticHtmlDirective } from '../../directives/static-html.directive';
+import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
+import { PicturePreviewsDirective } from '../../directives/picture-previews.directive';
 import { ChapterPageAddress } from './chapter-page-address';
 import { prependProbeCover, splitChapterCover } from './chapter-cover';
 import { buildFallbackBlocks } from './chapter-fallback-blocks';
@@ -80,7 +81,7 @@ function sameRouteData(a: CmsRouteData | null, b: CmsRouteData | null): boolean 
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush, selector: 'website-chapter',
-  imports: [TranslatePipe, StaticHtmlDirective], templateUrl: './chapter.html',
+  imports: [TranslatePipe, SafeHtmlPipe, PicturePreviewsDirective], templateUrl: './chapter.html',
   hostDirectives: [{ directive: BookNavigationDirective, outputs: ['pageMeasured'] }, BookPageWindowDirective],
   host: { class: 'book-page', '(pageMeasured)': 'onPageMeasured($event)' }
 })

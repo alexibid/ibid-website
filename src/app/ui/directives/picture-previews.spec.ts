@@ -1,12 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { PICTURE_PREVIEW_FIXTURES } from '../../../mocks/picture-preview.mock';
-import { StaticHtmlDirective } from './static-html.directive';
+import { SafeHtmlPipe } from '../pipes/safe-html.pipe';
+import { PicturePreviewsDirective } from './picture-previews.directive';
 
 @Component({
   selector: 'website-preview-host',
-  imports: [StaticHtmlDirective],
-  template: '<div [websiteStaticHtml]="html()"></div>'
+  imports: [PicturePreviewsDirective, SafeHtmlPipe],
+  template: '<div [innerHTML]="html() | safeHtml" [websitePicturePreviews]="html()"></div>'
 })
 class PreviewHostComponent {
   public readonly html = signal<string>(PICTURE_PREVIEW_FIXTURES.html);

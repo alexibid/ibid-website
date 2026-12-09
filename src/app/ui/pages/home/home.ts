@@ -15,7 +15,8 @@ import {
 import { estimateChapterPageCount } from '../chapter/chapter';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-import { StaticHtmlDirective } from '../../directives/static-html.directive';
+import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
+import { PicturePreviewsDirective } from '../../directives/picture-previews.directive';
 import { Cover } from '../../components/cover/cover';
 
 const INDEX_LOCATION = 'index';
@@ -25,7 +26,7 @@ const COVER_TO_INDEX_DELAY_MS = 4000;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-home',
-  imports: [RouterLink, TranslatePipe, Cover, StaticHtmlDirective],
+  imports: [RouterLink, TranslatePipe, SafeHtmlPipe, PicturePreviewsDirective, Cover],
   templateUrl: './home.html',
   hostDirectives: [{
     directive: BookNavigationDirective,

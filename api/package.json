@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"require('./dist/common/code-hash').writeCodeHash(process.cwd())\"",
-    "start": "node dist/main.js",
+    "build": "tsc -p tsconfig.json && node -e \"require('./dist/apps/ibid-website/api/src/common/code-hash').writeCodeHash(process.cwd())\"",
+    "start": "node dist/apps/ibid-website/api/src/main.js",
     "dev": "tsx watch src/main.ts",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",

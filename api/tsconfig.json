@@ -3,8 +3,12 @@
     "module": "CommonJS",
     "moduleResolution": "node",
     "ignoreDeprecations": "6.0",
-    "rootDir": "./src",
+    "baseUrl": ".",
+    "rootDir": "../../..",
     "outDir": "./dist",
+    "paths": {
+      "@ibid/utils": ["../../../libs/utils/src/index.ts"]
+    },
     "declaration": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,

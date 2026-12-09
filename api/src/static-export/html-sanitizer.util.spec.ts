@@ -1,6 +1,6 @@
 import { SANITIZER_IMAGE_FIXTURES } from '../mocks/portfolio-image-sources.mock';
 import { HTML_SANITIZER_FIXTURES } from '../mocks/static-export-fixtures.mock';
-import { sanitizePageHtml } from './html-sanitizer.util';
+import { sanitizePageHtml } from '@ibid/utils';
 
 describe('sanitizePageHtml', () => {
   it('should preserve legitimate portfolio and Quill HTML elements including headings, paragraphs, figure.media-slot, div.project-card, and tables', () => {

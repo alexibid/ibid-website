@@ -3,33 +3,50 @@ import { PageType } from '../app/domain/models/page-type.enum';
 
 const E2E_INITIAL_PAGE: CmsPage = {
   id: 'page-1',
-  title: 'Home Page',
-  type: PageType.Home,
+  title: 'Capítulo Inicial',
+  type: PageType.Chapter,
   lang: 'pt',
-  content: '<p>Home content</p>',
-  metadata: { location: 'index' }
+  status: 'published',
+  content: '<p>Conteúdo inicial do capítulo.</p>',
+  metadata: { location: 'I' }
 };
 
 export const ADMIN_E2E_FIXTURES = {
+  route: '/pt/mock-capitulo',
+  urlSlug: 'mock-capitulo',
+  pageId: E2E_INITIAL_PAGE.id,
   initialTitle: E2E_INITIAL_PAGE.title,
-  updatedTitle: 'Updated Home Title',
+  initialBodyText: 'Conteúdo inicial do capítulo.',
+  initialSanitizedHtml:
+    '<figure id="local-db-figure"><img src="/images/hero.webp" alt="Hero" loading="lazy" decoding="async" data-caption="Local DB"></figure>' +
+    '<p>Conteúdo inicial do capítulo.</p>' +
+    '<script>window.__xss=1</script><img src="/images/pic.webp" alt="Pic" onerror="alert(1)">',
+  updatedTitle: 'Capítulo Atualizado',
+  updatedBodyText: 'Novo texto guardado no editor.',
+  failedTitle: 'Título não guardado',
+  failedBodyText: 'Texto que não deve desaparecer.',
   pageEndpointFragment: `/api/v1/pages/${E2E_INITIAL_PAGE.id}`,
-  createPageResponse(title: string): CmsPage {
-    return { ...E2E_INITIAL_PAGE, title };
+  createPageResponse(title: string, content = E2E_INITIAL_PAGE.content): CmsPage {
+    return { ...E2E_INITIAL_PAGE, title, content };
   },
-  createUrlsResponse(title: string): readonly Record<string, unknown>[] {
+  createUrlsResponse(
+    title: string,
+    content = E2E_INITIAL_PAGE.content
+  ): readonly Record<string, unknown>[] {
     return [
       {
         id: 'u1',
-        url: 'index',
+        url: 'mock-capitulo',
         lang: E2E_INITIAL_PAGE.lang,
         pageId: E2E_INITIAL_PAGE.id,
         page: {
           id: E2E_INITIAL_PAGE.id,
           title,
+          content,
           type: E2E_INITIAL_PAGE.type,
           lang: E2E_INITIAL_PAGE.lang,
-          location: 'index',
+          status: E2E_INITIAL_PAGE.status,
+          location: 'I',
           metadata: E2E_INITIAL_PAGE.metadata
         }
       }

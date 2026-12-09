@@ -228,4 +228,30 @@ describe('StateService', () => {
       Object.defineProperty(window, 'innerWidth', { value: originalWidth, configurable: true, writable: true });
     }
   });
+
+  it('should clear transitioning state without console error or unhandled rejection when router.navigate rejects during a chapter change', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const unhandledRejections: unknown[] = [];
+    const onUnhandledRejection = (event: PromiseRejectionEvent): void => {
+      unhandledRejections.push(event.reason);
+    };
+    window.addEventListener('unhandledrejection', onUnhandledRejection);
+
+    try {
+      stateService.isDesktop.set(false);
+      vi.spyOn(router, 'navigate').mockRejectedValueOnce(new Error('chunk load failed'));
+      stateService.navigateWithFlip(enChapterUrl, 1);
+      expect(stateService.isTransitioning()).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(BOOK_NAVIGATION_FIXTURES.mobileTurnMs);
+      await Promise.resolve();
+
+      expect(stateService.isTransitioning()).toBe(false);
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+      expect(unhandledRejections).toEqual([]);
+    } finally {
+      window.removeEventListener('unhandledrejection', onUnhandledRejection);
+      consoleErrorSpy.mockRestore();
+    }
+  });
 });

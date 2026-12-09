@@ -47,7 +47,7 @@
     <header class="page-header">
       <h2 class="page-title">{{ section.title }}</h2>
     </header>
-    <div class="preface-content" [websiteStaticHtml]="section.content"></div>
+    <div class="preface-content" [innerHTML]="section.content | safeHtml" [websitePicturePreviews]="section.content"></div>
   </section>
   }
   }

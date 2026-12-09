@@ -1,4 +1,11 @@
-import { EnvironmentProviders, Injector, inject, makeEnvironmentProviders } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  EnvironmentProviders,
+  Injector,
+  PLATFORM_ID,
+  inject,
+  makeEnvironmentProviders
+} from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { errorInterceptor } from './infrastructure/interceptors/error.interceptor';
@@ -21,13 +28,22 @@ function createRenderedApiContentRepository(): ApiContentRepository {
 
 export type ContentMode = 'static' | 'api';
 
+function resolveContentMode(defaultMode: ContentMode): ContentMode {
+  if (!isPlatformBrowser(inject(PLATFORM_ID))) {
+    return defaultMode;
+  }
+  const override = window.sessionStorage.getItem('ibid-content-mode');
+  return override === 'api' || override === 'static' ? override : defaultMode;
+}
+
 export function provideContentRepositories(mode: ContentMode): EnvironmentProviders {
   return makeEnvironmentProviders([
     {
       provide: CONTENT_READ_REPOSITORY,
-      ...(mode === 'static'
-        ? { useClass: StaticHtmlContentRepository }
-        : { useFactory: createRenderedApiContentRepository })
+      useFactory: () =>
+        resolveContentMode(mode) === 'api'
+          ? createRenderedApiContentRepository()
+          : inject(StaticHtmlContentRepository)
     },
     {
       provide: ADMIN_CONTENT_REPOSITORY,
