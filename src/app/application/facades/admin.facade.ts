@@ -1,6 +1,7 @@
 import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/admin-content-repository.token';
 import { RoutingService } from '../../infrastructure/services/routing.service';
+import { SUPPORTED_LANGUAGES } from '../../infrastructure/services/i18n.service';
 import { SITE_PUBLISHER } from '../../infrastructure/tokens/site-publisher.token';
 import { CmsPage, CmsPagePayload, CmsUrl, PageStatus } from '../../domain/models/cms.interface';
 import { PageType } from '../../domain/models/page-type.enum';
@@ -12,6 +13,8 @@ import { locationToInt } from '../../domain/utils/location.utils';
 export class AdminFacade {
   private readonly repo = inject(ADMIN_CONTENT_REPOSITORY);
   private readonly injector = inject(Injector);
+
+  public readonly supportedLanguages: readonly string[] = inject(SUPPORTED_LANGUAGES);
 
   public readonly lang = signal<string>('');
   public readonly isLoading = signal<boolean>(true);

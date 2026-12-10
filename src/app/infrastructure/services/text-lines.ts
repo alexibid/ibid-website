@@ -1,4 +1,5 @@
-export type LineFontSpec = { readonly size: number; readonly weight: number; readonly family: string; readonly serif: string };
+import type { LineFontSpec } from '../../domain/models/book-layout.model';
+
 type LineWrapState = { lineCount: number; lineWidth: number; spaceWidth: number };
 
 const wordWidthCache = new Map<string, number>();

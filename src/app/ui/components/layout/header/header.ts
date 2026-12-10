@@ -2,10 +2,10 @@ import { Component, ChangeDetectionStrategy, ElementRef, computed, inject, signa
 import { Settings } from '../settings/settings';
 import { BookmarkNav } from '../bookmark-nav/bookmark-nav';
 import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
-import { BookService } from '../../../../infrastructure/services/book.service';
-import { RoutingService } from '../../../../infrastructure/services/routing.service';
+import { BookService } from '../../../../application/state/book.service';
+import { BookFacade } from '../../../../application/facades/book.facade';
+import { SiteFacade } from '../../../../application/facades/site.facade';
 import { PageType } from '../../../../domain/models/page-type.enum';
-import { I18nService } from '../../../../infrastructure/services/i18n.service';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 
 interface CurrentChapter {
@@ -26,18 +26,18 @@ type MenuState = 'closed' | 'previewing' | 'pinned';
 })
 export class Header {
   private readonly bookService = inject(BookService);
-  private readonly routingService = inject(RoutingService);
+  private readonly book = inject(BookFacade);
   private readonly menuState = signal<MenuState>('closed');
   private readonly menuTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('menuTrigger');
 
-  protected readonly ui = inject(I18nService).ui;
+  protected readonly ui = inject(SiteFacade).ui;
   protected readonly isMenuOpen = computed(() => this.menuState() !== 'closed');
   protected readonly currentChapter = computed(() => this.findChapter(this.bookService.activeChapterSlug()));
 
   private findChapter(slug: string): CurrentChapter | undefined {
     this.bookService.routesMetadata();
-    if (!this.routingService.hasPage(slug, PageType.Chapter)) return undefined;
-    const page = this.routingService.getPage(slug);
+    if (!this.book.hasPage(slug, PageType.Chapter)) return undefined;
+    const page = this.book.pageAt(slug);
     return {
       numeral: this.bookService.getChapterNumeral(slug) || page.metadata?.location || '',
       title: page.title

@@ -5,7 +5,7 @@ import { ANTI_SPAM_TOKEN_PORT, CONTACT_ENDPOINT } from '../../infrastructure/tok
 import { FETCH } from '../../infrastructure/http/fetch.token';
 import { fetchOk } from '../../infrastructure/http/fetch-ok';
 import { RequestTimeoutError } from '../../infrastructure/http/http-request.errors';
-import { BookService } from '../../infrastructure/services/book.service';
+import { BookService } from '../state/book.service';
 import { classifyContactHttpError } from '../../infrastructure/services/contact-http-error.mapper';
 import { I18nService } from '../../infrastructure/services/i18n.service';
 import { RoutingService } from '../../infrastructure/services/routing.service';

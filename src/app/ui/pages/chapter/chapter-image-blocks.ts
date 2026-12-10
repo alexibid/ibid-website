@@ -1,5 +1,6 @@
 import { classifyPictureShape } from '../../../domain/utils/picture-shape.utils';
-import type { FlowBlock, LayoutMetrics } from '../../../infrastructure/services/book.service';
+import type { FlowBlock } from '../../../domain/utils/column-count.utils';
+import type { LayoutMetrics } from '../../../domain/models/book-layout.model';
 import { readImageDimensions } from './offline-pictures';
 
 const LANDSCAPE_A_MARGIN = 24;

@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { ContactFacade } from '../../../application/facades/contact.facade';
 import { StateService } from '../../../application/state/state.service';
 import { PageType } from '../../../domain/models/page-type.enum';
-import { BookService } from '../../../infrastructure/services/book.service';
+import { BookService } from '../../../application/state/book.service';
 import { ANTI_SPAM_TOKEN_PORT } from '../../../infrastructure/tokens/contact.tokens';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { BOOK_NAVIGATION_FIXTURES } from '../../../../mocks/book-navigation.mock';

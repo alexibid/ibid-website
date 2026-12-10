@@ -1,11 +1,13 @@
 import { Injectable, PLATFORM_ID, PendingTasks, TransferState, inject, signal } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { CONTENT_READ_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
-import { BookService } from '../../infrastructure/services/book.service';
-import { StateService } from '../state/state.service';
+import { BookService } from '../state/book.service';
+import { type BookPaginationDeps, type ChapterEstimator, StateService } from '../state/state.service';
+import { RoutingService } from '../../infrastructure/services/routing.service';
+import { PageNumbersService } from '../state/page-numbers.service';
 import { readTransferredSections, writeTransferredSections } from '../state/page-sections.transfer';
 import { PageType } from '../../domain/models/page-type.enum';
-import { CmsPage } from '../../domain/models/cms.interface';
+import { CmsPage, CmsRouteData, CmsTranslationLink } from '../../domain/models/cms.interface';
 import { locationToInt } from '../../domain/utils/location.utils';
 
 @Injectable({
@@ -14,6 +16,8 @@ import { locationToInt } from '../../domain/utils/location.utils';
 export class BookFacade {
   private readonly repo = inject(CONTENT_READ_REPOSITORY);
   private readonly bookService = inject(BookService);
+  private readonly routingService = inject(RoutingService);
+  private readonly pageNumbers = inject(PageNumbersService);
   private readonly pendingTasks = inject(PendingTasks);
   private readonly transferState = inject(TransferState);
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
@@ -86,8 +90,43 @@ export class BookFacade {
     }
   }
 
+  public pageLabelOf(slug: string): string {
+    return this.pageNumbers.labelOf(slug);
+  }
+
+  public hasPage(address: string, type: PageType): boolean {
+    return this.routingService.hasPage(address, type);
+  }
+
+  public pageAt(address: string): CmsRouteData {
+    return this.routingService.getPage(address);
+  }
+
+  public addressesOf(location: string): readonly CmsTranslationLink[] {
+    return this.routingService.translationMap.get(location) ?? [];
+  }
+
   public setPageCount(slug: string, count: number): void {
     this.bookService.setPageCount(slug, count);
+  }
+
+  public syncBookPagination(host: HTMLElement, estimate: ChapterEstimator): Promise<void> {
+    return this.stateService.syncAllChapterPageCounts(host, this.paginationDeps(), estimate);
+  }
+
+  public recordMeasuredChapterPage(
+    host: HTMLElement, entry: { readonly slug: string; readonly totalCols: number }
+  ): void {
+    this.stateService.recordMeasuredChapterPage(host, this.paginationDeps(), entry);
+  }
+
+  private paginationDeps(): BookPaginationDeps {
+    return {
+      bookService: this.bookService,
+      routingService: this.routingService,
+      contentRepo: this.repo,
+      isDesktop: this.stateService.isDesktop()
+    };
   }
 
   private showHomeSections(sections: readonly CmsPage[]): void {

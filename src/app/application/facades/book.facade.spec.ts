@@ -9,6 +9,7 @@ import {
   STATIC_HTML_FIXTURES,
   type ContentReadRepositoryMock
 } from '../../../mocks/static-html.mock';
+import { BOOK_FACADE_FIXTURES } from '../../../mocks/book-facade.mock';
 
 describe('BookFacade', () => {
   let facade: BookFacade;
@@ -88,6 +89,22 @@ describe('BookFacade', () => {
     firstDeferred.resolve(STATIC_HTML_FIXTURES.homeSections);
     await firstCall;
     expect(facade.sections()).toEqual([STATIC_HTML_FIXTURES.secondaryChapterPage]);
+    expect(facade.isLoading()).toBe(false);
+  });
+
+  it('should show only the last chapter asked for when the chapter changes several times quickly', async () => {
+    const [first, second, last] = BOOK_FACADE_FIXTURES.rapidChapters;
+    const requests = BOOK_FACADE_FIXTURES.rapidChapters.map(() => createDeferred<CmsPage>());
+    requests.forEach((request) => mockRepo.getPage.mockReturnValueOnce(request.promise));
+
+    const calls = [first, second, last].map((chapter) => facade.loadChapter(chapter.id));
+    requests[2].resolve(last);
+    requests[0].resolve(first);
+    requests[1].reject(new Error('Chapter unavailable'));
+    await Promise.all(calls);
+
+    expect(facade.currentChapter()).toEqual(last);
+    expect(facade.error()).toBeNull();
     expect(facade.isLoading()).toBe(false);
   });
 

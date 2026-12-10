@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RoutingService } from './routing.service';
-import { BookService } from './book.service';
+import { BookService } from '../../application/state/book.service';
 import { I18nService } from './i18n.service';
 import { UiErrorService } from './ui-error.service';
 import { CONTENT_READ_REPOSITORY } from '../tokens/content-repository.token';

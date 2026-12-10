@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BookFacade } from '../../../application/facades/book.facade';
-import { type BookPaginationDeps, StateService } from '../../../application/state/state.service';
+import { StateService } from '../../../application/state/state.service';
 import type { CmsPageMetadata, CmsRouteData } from '../../../domain/models/cms.interface';
 import { PageType } from '../../../domain/models/page-type.enum';
 import { evenedColumns } from '../../../domain/utils/page-balance.utils';
 import { isRecord, toPageType } from '../../../domain/models/static-routes.model';
-import { BookService, type EstimateOptions, countColumnPages } from '../../../infrastructure/services/book.service';
-import { I18nService } from '../../../infrastructure/services/i18n.service';
-import { RoutingService } from '../../../infrastructure/services/routing.service';
-import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
+import { BookService } from '../../../application/state/book.service';
+import type { EstimateOptions } from '../../../domain/models/book-layout.model';
+import { countColumnPages } from '../../../domain/utils/column-count.utils';
+import { SiteFacade } from '../../../application/facades/site.facade';
 import { BookNavigationDirective, BookPageWindowDirective } from '../../directives/book-directives';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
@@ -98,10 +98,8 @@ export class Chapter implements OnInit {
   private readonly bookService = inject(BookService);
   private readonly bookFacade = inject(BookFacade);
   private readonly route = inject(ActivatedRoute);
-  private readonly routingService = inject(RoutingService);
-  private readonly contentRepo = inject(CONTENT_READ_REPOSITORY);
   public readonly stateService = inject(StateService);
-  protected readonly ui = inject(I18nService).ui;
+  protected readonly ui = inject(SiteFacade).ui;
 
   private readonly routePageData = signal<CmsRouteData | null>(null, { equal: sameRouteData });
   private readonly basePageData = computed<CmsRouteData | null>(() => {
@@ -151,7 +149,7 @@ export class Chapter implements OnInit {
     });
     effect(() => {
       if (this.bookService.dynamicRouteOrder().length > 0 && this.stateService.isBrowser) {
-        void this.stateService.syncAllChapterPageCounts(this.nav.hostEl, this.paginationDeps(), estimateChapterPageCount);
+        void this.bookFacade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
       }
     });
 
@@ -186,8 +184,7 @@ export class Chapter implements OnInit {
   }
 
   protected onPageMeasured(totalColumns: number): void {
-    const deps = this.paginationDeps();
-    this.recordMeasuredColumns(deps, totalColumns);
+    this.recordMeasuredColumns(totalColumns);
     if (this.address.isPending()) {
       this.address.land(totalColumns);
       if (this.pendingAssets === 0) this.address.settle();
@@ -196,15 +193,15 @@ export class Chapter implements OnInit {
       this.scrollToLastPage();
       if (this.pendingAssets === 0) this.landsOnLastPage = false;
     }
-    void this.stateService.syncAllChapterPageCounts(this.nav.hostEl, deps, estimateChapterPageCount);
+    void this.bookFacade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
   }
 
-  private recordMeasuredColumns(deps: BookPaginationDeps, totalColumns: number): void {
+  private recordMeasuredColumns(totalColumns: number): void {
     const slug = this.nav.currentSlug;
     this.bookService.setMeasuredPageCount(slug, totalColumns);
     if (this.pendingAssets > 0) return;
     this.bookService.setPageCount(slug, totalColumns);
-    this.stateService.recordMeasuredChapterPage(this.nav.hostEl, deps, { slug, totalCols: totalColumns });
+    this.bookFacade.recordMeasuredChapterPage(this.nav.hostEl, { slug, totalCols: totalColumns });
   }
 
   private applyRouteData(value: unknown): void {
@@ -217,13 +214,6 @@ export class Chapter implements OnInit {
       content, metadata: isRecord(value['metadata']) ? value['metadata'] : undefined,
       location: typeof value['location'] === 'string' ? value['location'] : undefined
     });
-  }
-
-  private paginationDeps(): BookPaginationDeps {
-    return {
-      bookService: this.bookService, routingService: this.routingService,
-      contentRepo: this.contentRepo, isDesktop: this.stateService.isDesktop()
-    };
   }
 
   private observeContentAssets(controller: AbortController): void {

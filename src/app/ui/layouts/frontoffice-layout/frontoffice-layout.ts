@@ -7,8 +7,8 @@ import { CoverMotion } from '../../components/layout/cover-motion/cover-motion';
 import { GlobalAlertComponent } from '../../components/ui/global-alert/global-alert';
 import { StateService } from '../../../application/state/state.service';
 import { CoverMotionState } from '../../../application/state/cover-motion.state';
-import { BookService } from '../../../infrastructure/services/book.service';
-import { PageStylesheetService } from '../../../infrastructure/services/page-stylesheet.service';
+import { BookService } from '../../../application/state/book.service';
+import { SiteFacade } from '../../../application/facades/site.facade';
 import { PageType } from '../../../domain/models/page-type.enum';
 
 @Component({
@@ -26,7 +26,7 @@ export class FrontofficeLayout {
   public globalState = inject(StateService);
   private readonly coverMotion = inject(CoverMotionState);
   protected readonly bookService = inject(BookService);
-  private readonly stylesheets = inject(PageStylesheetService);
+  private readonly site = inject(SiteFacade);
 
   protected readonly isCoverClosed = computed(
     () => this.bookService.activePageType() === PageType.Home && !this.coverMotion.isOpen()
@@ -38,10 +38,10 @@ export class FrontofficeLayout {
   });
 
   constructor() {
-    afterNextRender(() => this.stylesheets.applyDeferredMedia());
+    afterNextRender(() => this.site.applyDeferredPageStyles());
     effect(() => {
       const nextPageType = this.nextPageType();
-      if (nextPageType) this.stylesheets.prefetchFor(nextPageType);
+      if (nextPageType) this.site.prefetchPageStyles(nextPageType);
     });
   }
 }

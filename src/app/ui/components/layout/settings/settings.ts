@@ -1,8 +1,7 @@
 import { Component, ChangeDetectionStrategy, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
 import { CoverAutoOpenState } from '../../../../application/state/cover-auto-open.state';
-import { TextSizeService } from '../../../../infrastructure/services/text-size.service';
-import { I18nService } from '../../../../infrastructure/services/i18n.service';
+import { SiteFacade } from '../../../../application/facades/site.facade';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { LangSelector } from '../lang-selector/lang-selector';
 
@@ -20,8 +19,8 @@ import { LangSelector } from '../lang-selector/lang-selector';
   hostDirectives: [{ directive: ClickOutsideDirective, outputs: ['websiteClickOutside'] }]
 })
 export class Settings {
-  protected readonly textSize = inject(TextSizeService);
-  protected readonly ui = inject(I18nService).ui;
+  protected readonly site = inject(SiteFacade);
+  protected readonly ui = this.site.ui;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 

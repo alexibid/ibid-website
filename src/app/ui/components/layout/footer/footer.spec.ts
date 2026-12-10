@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { CoverMotionState } from '../../../../application/state/cover-motion.state';
 import { StateService } from '../../../../application/state/state.service';
 import { PageType } from '../../../../domain/models/page-type.enum';
-import { BookService } from '../../../../infrastructure/services/book.service';
+import { BookService } from '../../../../application/state/book.service';
 import {
   BOOK_NAVIGATION_FIXTURES,
   createRouterMock,
@@ -21,6 +21,7 @@ import {
   type BookPaginationDeps,
   type ChapterEstimator
 } from './footer';
+import { provideEmptyContentRepository } from '../../../../../mocks/content-repository.mock';
 
 function queryFooterEl(fixture: ComponentFixture<Footer>, selector: string): HTMLElement | null {
   const root = fixture.nativeElement;
@@ -55,7 +56,7 @@ describe('Footer', () => {
     router = createRouterMock(prefaceUrl, 'resolve');
     await TestBed.configureTestingModule({
       imports: [Footer],
-      providers: [{ provide: Router, useValue: router }]
+      providers: [{ provide: Router, useValue: router }, provideEmptyContentRepository()]
     }).compileComponents();
     bookService = TestBed.inject(BookService);
     stateService = TestBed.inject(StateService);

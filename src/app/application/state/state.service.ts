@@ -2,7 +2,8 @@ import { Injectable, OnDestroy, computed, effect, inject, signal, PLATFORM_ID } 
 import { isPlatformBrowser } from '@angular/common';
 import { Router, ActivatedRoute, NavigationEnd, type NavigationExtras } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { BookService, turnCoverDelayMs } from '../../infrastructure/services/book.service';
+import { BookService } from './book.service';
+import { turnCoverDelayMs } from '../../domain/utils/page-turn-timing.utils';
 import { I18nService } from '../../infrastructure/services/i18n.service';
 import { PageType } from '../../domain/models/page-type.enum';
 import { CmsPage } from '../../domain/models/cms.interface';

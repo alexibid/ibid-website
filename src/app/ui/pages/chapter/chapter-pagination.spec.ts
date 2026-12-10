@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StateService } from '../../../application/state/state.service';
 import { PageType } from '../../../domain/models/page-type.enum';
-import { BookService } from '../../../infrastructure/services/book.service';
+import { BookService } from '../../../application/state/book.service';
 import { RoutingService } from '../../../infrastructure/services/routing.service';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { createActivatedRouteMock } from '../../../../mocks/book-navigation.mock';

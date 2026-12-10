@@ -76,7 +76,7 @@ describe('LangSelector', () => {
     return match instanceof HTMLElement ? match : undefined;
   }
 
-  it('should display German (de) as selectable in the language selector and navigate to localized German route', async () => {
+  it('should switch the texts and the address to German (de) when German is chosen', async () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     const deOption = getOptionByLabel('DE');
 
@@ -87,6 +87,8 @@ describe('LangSelector', () => {
 
     expect(i18n.currentLangCode()).toBe('de');
     expect(navigateSpy).toHaveBeenCalledWith(['/de/vorwort']);
+    expect(document.documentElement.lang).toBe('de');
+    expect(fixture.nativeElement.querySelector('.lang-dropdown')?.getAttribute('aria-label')).toBe('Sprache');
 
     expect(deOption?.classList.contains('active')).toBe(true);
   });

@@ -1,15 +1,15 @@
-import { Injectable, inject, signal, effect } from '@angular/core';
+import { Injectable, inject, signal, computed, type Signal } from '@angular/core';
 import { CONTENT_READ_REPOSITORY } from '../tokens/content-repository.token';
 import { PageType } from '../../domain/models/page-type.enum';
 import {
   CmsRouteData,
+  CmsRouteOrderEntry,
   CmsRouteParams,
   CmsRouteTable,
   CmsUrl
 } from '../../domain/models/cms.interface';
 import { buildCmsRouteTable, buildRouteOrder } from '../../domain/utils/cms-route-table.utils';
 import { UiErrorService } from './ui-error.service';
-import { BookService } from './book.service';
 import { I18nService, SUPPORTED_LANGUAGES } from './i18n.service';
 
 const EMPTY_TABLE: CmsRouteTable = { pages: new Map(), translations: new Map() };
@@ -24,21 +24,16 @@ function isNetworkError(error: unknown): error is { readonly status?: number; re
 export class RoutingService {
   private readonly repo = inject(CONTENT_READ_REPOSITORY);
   private readonly uiErrorService = inject(UiErrorService);
-  private readonly bookService = inject(BookService);
   private readonly i18n = inject(I18nService);
   private readonly supportedLanguages = inject(SUPPORTED_LANGUAGES);
   private readonly allUrlRecords = signal<readonly CmsUrl[]>([]);
   private table: CmsRouteTable = EMPTY_TABLE;
   private initialLoad?: Promise<void>;
   public readonly translationMap = new Map<string, { lang: string; url: string }[]>();
-
-  constructor() {
-    effect(() => {
-      const records = this.allUrlRecords();
-      if (records.length === 0) return;
-      this.bookService.setRouteOrder(buildRouteOrder(records, this.i18n.currentLangCode()));
-    });
-  }
+  public readonly routeOrder: Signal<readonly CmsRouteOrderEntry[]> = computed(() => {
+    const records = this.allUrlRecords();
+    return records.length === 0 ? [] : buildRouteOrder(records, this.i18n.currentLangCode());
+  });
 
   public loadRoutes(): Promise<void> {
     this.initialLoad ??= this.refreshRoutes();

@@ -1,5 +1,5 @@
 import {Component, inject, signal, effect, computed, ChangeDetectionStrategy } from '@angular/core';
-import { BookService } from '../../../../infrastructure/services/book.service';
+import { BookService } from '../../../../application/state/book.service';
 import { StateService } from '../../../../application/state/state.service';
 
 @Component({

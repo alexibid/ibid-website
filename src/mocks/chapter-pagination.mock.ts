@@ -1,9 +1,10 @@
-import { Injector, PLATFORM_ID } from '@angular/core';
+import { EnvironmentInjector, Injector, PLATFORM_ID, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import type { CmsPage } from '../app/domain/models/cms.interface';
+import type { CmsPage, CmsRouteOrderEntry } from '../app/domain/models/cms.interface';
 import { PageType } from '../app/domain/models/page-type.enum';
 import type { BookPaginationDeps } from '../app/application/state/state.service';
-import { BookService } from '../app/infrastructure/services/book.service';
+import { BookService } from '../app/application/state/book.service';
 import { RoutingService } from '../app/infrastructure/services/routing.service';
 import { TURN_BACK_NAVIGATION_STATE, createRouterMock } from './book-navigation.mock';
 
@@ -63,6 +64,7 @@ export function createColdReloadStorageKey(
 export function createRoutingServiceMock(pages: readonly { slug: string; title: string; type: PageType; content?: string }[]) {
   const byPath = new Map(pages.map(page => [page.slug, page]));
   return {
+    routeOrder: signal<readonly CmsRouteOrderEntry[]>([]),
     hasPage: vi.fn((path: string, type: PageType) => byPath.get(path)?.type === type),
     getPage: vi.fn((path: string) => {
       const page = byPath.get(path);
@@ -97,7 +99,8 @@ export function createBookPaginationDeps(isDesktop: boolean, chapterHtml: string
       { provide: PLATFORM_ID, useValue: 'browser' },
       { provide: BookService, useClass: BookService },
       { provide: RoutingService, useValue: createRoutingServiceMock(CHAPTER_PAGINATION_FIXTURES.routes) }
-    ]
+    ],
+    parent: TestBed.inject(EnvironmentInjector)
   });
   const bookService = injector.get(BookService);
   bookService.setRouteOrder([...CHAPTER_PAGINATION_FIXTURES.routes]);

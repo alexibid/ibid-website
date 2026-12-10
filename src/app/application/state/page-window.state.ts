@@ -1,6 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { type PageWindowInput, pageAheadOf, pageWindowOf } from '../../domain/utils/page-window.utils';
-import { BookService } from '../../infrastructure/services/book.service';
+import { BookService } from './book.service';
 import { StateService } from './state.service';
 
 @Injectable({ providedIn: 'root' })

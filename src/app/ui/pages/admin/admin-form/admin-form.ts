@@ -12,7 +12,6 @@ import { PageType } from '../../../../domain/models/page-type.enum';
 import { normalizeEditorHtml } from '../../../../domain/utils/editor-html.utils';
 import { intToRoman, locationToInt } from '../../../../domain/utils/location.utils';
 import { buildPageMetadata, readPageSeoFields } from '../../../../domain/utils/page-metadata.utils';
-import { SUPPORTED_LANGUAGES } from '../../../../infrastructure/services/i18n.service';
 import { CustomImage, cssWidthOf } from './custom-image';
 
 const ALIGN_MARGINS: Readonly<Record<string, readonly [string, string]>> = {
@@ -30,7 +29,7 @@ export class AdminForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly adminService = inject(AdminFacade);
-  public readonly supportedLanguages = inject(SUPPORTED_LANGUAGES);
+  public readonly supportedLanguages = this.adminService.supportedLanguages;
   public readonly languageOptions = this.supportedLanguages.map((code) => ({
     code, label: isSupportedLanguage(code) ? LANGUAGE_LABELS[code].optionLabel : code.toUpperCase()
   }));

@@ -5,8 +5,8 @@
       class="lang-selector__option"
       [attr.lang]="lang"
       (click)="changeLanguage(lang)"
-      [class.active]="i18n.currentLangCode() === lang"
-      [attr.aria-pressed]="i18n.currentLangCode() === lang"
+      [class.active]="currentLang() === lang"
+      [attr.aria-pressed]="currentLang() === lang"
     >
       {{ lang | uppercase }}
     </button>

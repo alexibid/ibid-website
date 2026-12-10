@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
-import { SUPPORTED_LANGUAGES } from '../../../../infrastructure/services/i18n.service';
+import { AdminFacade } from '../../../../application/facades/admin.facade';
 import { LANGUAGE_LABELS, isSupportedLanguage } from '../../../../domain/constants/languages';
 
 @Component({
@@ -145,7 +145,7 @@ import { LANGUAGE_LABELS, isSupportedLanguage } from '../../../../domain/constan
   `]
 })
 export class AdminLangSelect {
-  public readonly languages = inject(SUPPORTED_LANGUAGES);
+  public readonly languages = inject(AdminFacade).supportedLanguages;
 
   getLangName(code: string): string {
     return isSupportedLanguage(code) ? LANGUAGE_LABELS[code].name : code;

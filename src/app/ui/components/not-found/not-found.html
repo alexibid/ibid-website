@@ -1,5 +1,5 @@
 <div class="not-found-container">
   <h1>{{ 'not-found.title' | translate: ui() }}</h1>
   <p>{{ 'not-found.message' | translate: ui() }}</p>
-  <a [routerLink]="['/', i18n.currentLangCode()]">{{ 'not-found.back' | translate: ui() }}</a>
+  <a [routerLink]="['/', currentLang()]">{{ 'not-found.back' | translate: ui() }}</a>
 </div>

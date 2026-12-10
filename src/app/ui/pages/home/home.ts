@@ -1,17 +1,10 @@
 import { Component, DestroyRef, computed, effect, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BookFacade } from '../../../application/facades/book.facade';
-import { I18nService } from '../../../infrastructure/services/i18n.service';
+import { SiteFacade } from '../../../application/facades/site.facade';
 import { StateService } from '../../../application/state/state.service';
 import { CoverAutoOpenState } from '../../../application/state/cover-auto-open.state';
-import { PageNumbersService } from '../../../infrastructure/services/page-numbers.service';
-import { BookService } from '../../../infrastructure/services/book.service';
-import { RoutingService } from '../../../infrastructure/services/routing.service';
-import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
-import {
-  type BookPaginationDeps,
-  syncAllChapterPageCounts
-} from '../../components/layout/footer/footer';
+import { BookService } from '../../../application/state/book.service';
 import { estimateChapterPageCount } from '../chapter/chapter';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { TranslatePipe } from '../../pipes/translate.pipe';
@@ -43,19 +36,16 @@ export class Home {
   private readonly nav = inject(BookNavigationDirective);
   public readonly bookService = inject(BookService);
   public readonly facade = inject(BookFacade);
-  private readonly i18n = inject(I18nService);
-  protected readonly ui = this.i18n.ui;
-  private readonly routingService = inject(RoutingService);
-  private readonly contentRepo = inject(CONTENT_READ_REPOSITORY);
+  private readonly site = inject(SiteFacade);
+  protected readonly ui = this.site.ui;
   public readonly stateService = inject(StateService);
   private readonly coverAutoOpen = inject(CoverAutoOpenState);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly pageNumbers = inject(PageNumbersService);
 
   public readonly sections = this.facade.sections;
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
   protected readonly isIndexPage = computed(() => this.location() === INDEX_LOCATION);
-  protected readonly coverUrl = computed(() => `/${this.i18n.currentLangCode()}`);
+  protected readonly coverUrl = computed(() => `/${this.site.currentLang()}`);
 
   public previousUrl(event: MouseEvent): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
@@ -65,20 +55,15 @@ export class Home {
 
   constructor() {
     effect(() => {
-      const lang = this.i18n.currentLangCode();
+      const lang = this.site.currentLang();
       void this.facade.loadHomeSections(lang);
     });
 
     effect(() => {
       const order = this.bookService.dynamicRouteOrder();
       const sections = this.sections();
-      const isDesktop = this.stateService.isDesktop();
       if (order.length > 0 && sections.length > 0 && this.stateService.isBrowser) {
-        void syncAllChapterPageCounts(
-          this.nav.hostEl,
-          this.paginationDeps(isDesktop),
-          estimateChapterPageCount
-        );
+        void this.facade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
       }
     });
 
@@ -136,19 +121,6 @@ export class Home {
 
   protected onPageMeasured(totalCols: number): void {
     this.bookService.setPageCount(this.nav.currentSlug, totalCols);
-    void syncAllChapterPageCounts(
-      this.nav.hostEl,
-      this.paginationDeps(this.stateService.isDesktop()),
-      estimateChapterPageCount
-    );
-  }
-
-  private paginationDeps(isDesktop: boolean): BookPaginationDeps {
-    return {
-      bookService: this.bookService,
-      routingService: this.routingService,
-      contentRepo: this.contentRepo,
-      isDesktop
-    };
+    void this.facade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
   }
 }

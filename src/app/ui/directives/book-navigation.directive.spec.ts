@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { NavigationEnd } from '@angular/router';
 import { CoverMotionState } from '../../application/state/cover-motion.state';
 import { PageType } from '../../domain/models/page-type.enum';
-import { BookService } from '../../infrastructure/services/book.service';
+import { BookService } from '../../application/state/book.service';
 import {
   BOOK_NAVIGATION_FIXTURES,
   BOOK_NAVIGATION_SCENARIOS,

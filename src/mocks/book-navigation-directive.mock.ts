@@ -1,10 +1,12 @@
-import { ElementRef } from '@angular/core';
+import { ElementRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoverMotionState } from '../app/application/state/cover-motion.state';
 import { StateService } from '../app/application/state/state.service';
+import type { CmsRouteOrderEntry } from '../app/domain/models/cms.interface';
 import { PageType } from '../app/domain/models/page-type.enum';
-import { BookService } from '../app/infrastructure/services/book.service';
+import { BookService } from '../app/application/state/book.service';
+import { RoutingService } from '../app/infrastructure/services/routing.service';
 import { BookNavigationDirective } from '../app/ui/directives/book-navigation.directive';
 import {
   BOOK_NAVIGATION_FIXTURES,
@@ -64,7 +66,8 @@ export function createBookNavigationDirective(
       { provide: ElementRef, useValue: new ElementRef(harness.host) },
       { provide: Router, useValue: harness.router },
       { provide: ActivatedRoute, useValue: harness.activatedRoute },
-      { provide: StateService, useValue: harness.stateService }
+      { provide: StateService, useValue: harness.stateService },
+      { provide: RoutingService, useValue: { routeOrder: signal<readonly CmsRouteOrderEntry[]>([]) } }
     ]
   });
   const bookService = TestBed.inject(BookService);

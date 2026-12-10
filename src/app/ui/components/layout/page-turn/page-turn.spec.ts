@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PageType } from '../../../../domain/models/page-type.enum';
-import { BookService } from '../../../../infrastructure/services/book.service';
+import { BookService } from '../../../../application/state/book.service';
 import { BOOK_NAVIGATION_FIXTURES } from '../../../../../mocks/book-navigation.mock';
 import { PageTurn } from './page-turn';
+import { provideEmptyContentRepository } from '../../../../../mocks/content-repository.mock';
 
 function hostElementOf(fixture: ComponentFixture<PageTurn>): HTMLElement {
   const root: unknown = fixture.nativeElement;
@@ -20,7 +21,7 @@ describe('PageTurn', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PageTurn],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), provideEmptyContentRepository()]
     }).compileComponents();
     bookService = TestBed.inject(BookService);
     bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);

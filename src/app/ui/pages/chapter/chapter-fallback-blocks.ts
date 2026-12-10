@@ -1,8 +1,9 @@
 import type { CmsRouteData } from '../../../domain/models/cms.interface';
 import { markTallPictures } from '../../../domain/utils/picture-shape.utils';
-import {
-  type EstimateOptions, type FlowBlock, type LayoutMetrics, measureTextLines, readLayoutMetrics
-} from '../../../infrastructure/services/book.service';
+import type { EstimateOptions, LayoutMetrics } from '../../../domain/models/book-layout.model';
+import type { FlowBlock } from '../../../domain/utils/column-count.utils';
+import { measureTextLines } from '../../../infrastructure/services/text-lines';
+import { readLayoutMetrics } from '../../../infrastructure/services/book-layout-measure';
 import { createImageBlocks } from './chapter-image-blocks';
 
 function createHeadingBlock(element: Element, nextTagName: string, metrics: LayoutMetrics): FlowBlock {

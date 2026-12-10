@@ -1,6 +1,7 @@
-import {
-  BookService, type EstimateOptions, buildPaginationViewportKey, readStoredPageCounts, writeStoredPageCounts
-} from '../../infrastructure/services/book.service';
+import type { EstimateOptions } from '../../domain/models/book-layout.model';
+import { BookService } from './book.service';
+import { buildPaginationViewportKey } from '../../infrastructure/services/book-layout-measure';
+import { readStoredPageCounts, writeStoredPageCounts } from '../../infrastructure/services/page-count-storage';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { PageType } from '../../domain/models/page-type.enum';
 import { type CmsRouteData } from '../../domain/models/cms.interface';
@@ -35,14 +36,23 @@ function buildChapterViewportKey(host: HTMLElement, deps: BookPaginationDeps, sl
   return buildPaginationViewportKey(host, { isDesktop: deps.isDesktop, signature });
 }
 
-async function loadChapterPages(slugs: readonly string[], deps: BookPaginationDeps): Promise<readonly { readonly slug: string; readonly page: CmsRouteData }[]> {
+type ChapterPageEntry = { readonly slug: string; readonly page: CmsRouteData };
+
+function isChapterPageEntry(entry: ChapterPageEntry | undefined): entry is ChapterPageEntry {
+  return entry !== undefined;
+}
+
+async function loadChapterPage(slug: string, deps: BookPaginationDeps): Promise<ChapterPageEntry> {
+  const basePage = deps.routingService.getPage(slug);
+  if (basePage.content !== '') return { slug, page: basePage };
+  const fullPage = await deps.contentRepo.getPage(basePage.pageId, BACKGROUND_REQUEST);
+  return { slug, page: { ...basePage, title: fullPage.title || basePage.title, content: fullPage.content } };
+}
+
+async function loadChapterPages(slugs: readonly string[], deps: BookPaginationDeps): Promise<readonly ChapterPageEntry[]> {
   await afterPageLoadIdle();
-  return Promise.all(slugs.map(async slug => {
-    const basePage = deps.routingService.getPage(slug);
-    if (basePage.content !== '') return { slug, page: basePage };
-    const fullPage = await deps.contentRepo.getPage(basePage.pageId, BACKGROUND_REQUEST);
-    return { slug, page: { ...basePage, title: fullPage.title || basePage.title, content: fullPage.content } };
-  }));
+  const entries = await Promise.all(slugs.map(slug => loadChapterPage(slug, deps).catch(() => undefined)));
+  return entries.filter(isChapterPageEntry);
 }
 
 function scheduleFontResync(host: HTMLElement, deps: BookPaginationDeps, context: { readonly epoch: number; readonly estimate: ChapterEstimator }): void {

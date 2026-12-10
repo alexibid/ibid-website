@@ -1,7 +1,7 @@
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { BookService } from '../../../infrastructure/services/book.service';
+import { BookService } from '../../../application/state/book.service';
 import { ANTI_SPAM_TOKEN_PORT } from '../../../infrastructure/tokens/contact.tokens';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { CONTACT_HTTP_FIXTURES, CONTACT_LAYOUT_FIXTURES } from '../../../../mocks/contact-form.mock';

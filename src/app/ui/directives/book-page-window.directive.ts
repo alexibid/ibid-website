@@ -5,9 +5,9 @@ import { debounceTime, fromEvent, merge } from 'rxjs';
 import { PageAheadState } from '../../application/state/page-ahead.state';
 import { PageWindowState } from '../../application/state/page-window.state';
 import { isPageFragment, requestedPageOf } from '../../domain/utils/page-address.utils';
-import { BookService } from '../../infrastructure/services/book.service';
+import { BookService } from '../../application/state/book.service';
 import { StateService } from '../../application/state/state.service';
-import { TextSizeService } from '../../infrastructure/services/text-size.service';
+import { SiteFacade } from '../../application/facades/site.facade';
 import { BookNavigationDirective } from './book-navigation.directive';
 import { aheadPictureUrls } from './book-page-ahead';
 import { type PageBlock, collectBlocks, columnStrideOf, firstPageOf, isSinglePage } from './book-page-blocks';
@@ -25,7 +25,7 @@ export class BookPageWindowDirective {
   private readonly stateService = inject(StateService);
   private readonly pageWindow = inject(PageWindowState);
   private readonly pageAhead = inject(PageAheadState);
-  private readonly textSize = inject(TextSizeService);
+  private readonly site = inject(SiteFacade);
 
   private blocks: readonly PageBlock[] = [];
   private armed = false;
@@ -37,7 +37,7 @@ export class BookPageWindowDirective {
     outputToObservable(this.nav.pageMeasured)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.onMeasured());
-    merge(fromEvent(window, 'resize'), this.textSize.resized)
+    merge(fromEvent(window, 'resize'), this.site.textResized)
       .pipe(debounceTime(REMEASURE_DEBOUNCE_MS), takeUntilDestroyed())
       .subscribe(() => this.beginRemeasure());
     effect(() => {

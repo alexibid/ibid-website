@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { StateService } from '../../../../application/state/state.service';
 import { CoverMotionState } from '../../../../application/state/cover-motion.state';
-import { BookService } from '../../../../infrastructure/services/book.service';
+import { BookService } from '../../../../application/state/book.service';
 import { PageTurn } from '../page-turn/page-turn';
 
 export {

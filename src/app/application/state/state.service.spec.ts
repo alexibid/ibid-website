@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { PageType } from '../../domain/models/page-type.enum';
-import { BookService } from '../../infrastructure/services/book.service';
+import { BookService } from './book.service';
 import { I18nService } from '../../infrastructure/services/i18n.service';
 import { BOOK_NAVIGATION_FIXTURES, STATE_SERVICE_FIXTURES } from '../../../mocks/book-navigation.mock';
 import {
@@ -10,6 +10,7 @@ import {
   createBookPaginationDeps
 } from '../../../mocks/chapter-pagination.mock';
 import { type ChapterEstimator, StateService } from './state.service';
+import { provideEmptyContentRepository } from '../../../mocks/content-repository.mock';
 
 @Component({
   selector: 'website-state-route-stub',
@@ -48,6 +49,7 @@ describe('StateService', () => {
     document.cookie = 'ibid-lang=; path=/; max-age=0';
     TestBed.configureTestingModule({
       providers: [
+        provideEmptyContentRepository(),
         provideRouter([
           {
             path: enChapterPath,

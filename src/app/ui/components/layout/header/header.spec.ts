@@ -2,7 +2,7 @@ import userEvent from '@testing-library/user-event';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { BookService } from '../../../../infrastructure/services/book.service';
+import { BookService } from '../../../../application/state/book.service';
 import { I18nService } from '../../../../infrastructure/services/i18n.service';
 import { RoutingService } from '../../../../infrastructure/services/routing.service';
 import { CONTENT_READ_REPOSITORY } from '../../../../infrastructure/tokens/content-repository.token';

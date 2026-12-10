@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Cover } from '../../cover/cover';
 import { CoverMotionState } from '../../../../application/state/cover-motion.state';
 import { StateService } from '../../../../application/state/state.service';
-import { BookService } from '../../../../infrastructure/services/book.service';
+import { BookService } from '../../../../application/state/book.service';
 import { PageType } from '../../../../domain/models/page-type.enum';
 
 @Component({

@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { BookService } from '../../infrastructure/services/book.service';
+import { BookService } from '../../application/state/book.service';
 import { StateService } from '../../application/state/state.service';
 import { CoverMotionState } from '../../application/state/cover-motion.state';
 import { PageType } from '../../domain/models/page-type.enum';

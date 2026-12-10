@@ -3,15 +3,18 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
-import { BookService, readFeatureSides, turnCoverDelayMs } from '../../infrastructure/services/book.service';
+import { BookService } from '../../application/state/book.service';
+import { readFeatureSides } from '../../infrastructure/services/book-layout-measure';
+import { turnCoverDelayMs } from '../../domain/utils/page-turn-timing.utils';
 import { StateService } from '../../application/state/state.service';
 import { CoverMotionState } from '../../application/state/cover-motion.state';
 import { fromEvent, merge } from 'rxjs';
-import { TextSizeService } from '../../infrastructure/services/text-size.service';
+import { SiteFacade } from '../../application/facades/site.facade';
 import { debounceTime, filter } from 'rxjs/operators';
 import { focusScrollTargetOf, keyDirectionOf, ownsPageKeys, ownsPointerGesture, snapFocusScrollTo } from './book-navigation-target';
 import { columnsWithoutBlank, lastSpreadPageOf, needsBlankPage } from '../../domain/utils/page-balance.utils';
 import { anchorOf, isFragmentOnlyNavigation } from './book-page-fragment';
+import { alignScrollToPage, scrollToAnchor } from './book-page-scroll';
 import { BookFrontCover } from './book-front-cover';
 import { BookBackCover } from './book-back-cover';
 
@@ -32,7 +35,7 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   private readonly bookService = inject(BookService);
   private readonly stateService = inject(StateService);
   private readonly coverMotion = inject(CoverMotionState);
-  private readonly textSize = inject(TextSizeService);
+  private readonly site = inject(SiteFacade);
   private readonly coverHost = {
     element: this.hostEl,
     updateCurrentPage: () => this.updateCurrentPage(),
@@ -86,7 +89,7 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;
     this.bookService.setActiveChapter(this.currentSlug);
-    merge(fromEvent(window, 'resize'), this.textSize.resized)
+    merge(fromEvent(window, 'resize'), this.site.textResized)
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.measurePage());
   }
@@ -234,13 +237,7 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
     if (!this.isBrowser || !this.anchorTarget) return;
     clearTimeout(this.anchorScrollTimer);
     this.anchorScrollTimer = setTimeout(() => {
-      const targetElement = document.getElementById(this.anchorTarget);
-      const viewportWidth = this.hostEl.clientWidth;
-      if (targetElement && viewportWidth > 0) {
-        const targetScroll = Math.floor(targetElement.offsetLeft / viewportWidth) * viewportWidth;
-        this.hostEl.scrollTo({ left: targetScroll, behavior: 'instant' });
-        this.updateCurrentPage();
-      }
+      if (scrollToAnchor(this.hostEl, this.anchorTarget)) this.updateCurrentPage();
     }, 100);
   }
 
@@ -250,17 +247,8 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
     if (this.isBlankPageOutOfBalance(totalCols)) return this.toggleBlankPage();
     this.frontCover.align();
     this.pageMeasured.emit(totalCols);
-    this.alignScrollToPage(totalCols);
+    alignScrollToPage(this.hostEl, totalCols, this.stateService.isDesktop());
     this.updateCurrentPage();
-  }
-
-  private alignScrollToPage(totalCols: number): void {
-    const pageWidth = this.hostEl.clientWidth;
-    if (pageWidth <= 0 || this.hostEl.scrollLeft <= 0 || typeof this.hostEl.scrollTo !== 'function') return;
-    const isDesktop = this.stateService.isDesktop();
-    const maxScroll = Math.max(0, (lastSpreadPageOf(totalCols, isDesktop) - 1) * (isDesktop ? pageWidth / 2 : pageWidth));
-    const snapped = Math.min(maxScroll, Math.round(this.hostEl.scrollLeft / pageWidth) * pageWidth);
-    if (Math.abs(this.hostEl.scrollLeft - snapped) > 1) this.hostEl.scrollTo({ left: snapped, behavior: 'instant' });
   }
 
   public resetBlankPage(): void { this.needsBlankPage.set(false); }

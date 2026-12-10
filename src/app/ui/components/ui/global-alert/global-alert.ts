@@ -2,8 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy, Component, ElementRef, PLATFORM_ID, computed, effect, inject, viewChild
 } from '@angular/core';
-import { UiErrorService } from '../../../../infrastructure/services/ui-error.service';
-import { I18nService } from '../../../../infrastructure/services/i18n.service';
+import { SiteFacade } from '../../../../application/facades/site.facade';
 
 interface AlertText {
   readonly title: string;
@@ -30,17 +29,16 @@ function textOf(translations: unknown, key: string): AlertText | undefined {
   templateUrl: './global-alert.html'
 })
 export class GlobalAlertComponent {
-  private readonly uiService = inject(UiErrorService);
-  private readonly i18nService = inject(I18nService);
+  private readonly site = inject(SiteFacade);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly alertDialog = viewChild<ElementRef<HTMLDialogElement>>('alertDialog');
   private focusedBeforeOpen: HTMLElement | undefined;
   
   protected readonly alertData = computed(() => {
-    const errType = this.uiService.currentError();
+    const errType = this.site.alert();
     if (!errType) return null;
     
-    const translations = this.i18nService.ui();
+    const translations = this.site.ui();
     const message = textOf(translations, errType) ?? textOf(translations, 'error-generic');
     if (!message) return null;
 
@@ -53,7 +51,7 @@ export class GlobalAlertComponent {
   }
 
   protected closeAlert(): void {
-    this.uiService.clearError();
+    this.site.clearAlert();
     this.focusedBeforeOpen?.focus();
     this.focusedBeforeOpen = undefined;
   }

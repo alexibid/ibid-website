@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AdminLangSelect } from './admin-lang-select';
 import { ALL_SUPPORTED_LANGUAGE_CODES } from '../../../../../mocks/i18n.mock';
+import { createMockAdminRepository } from '../../../../../mocks/admin.mock';
+import { ADMIN_CONTENT_REPOSITORY } from '../../../../infrastructure/tokens/admin-content-repository.token';
 
 describe('AdminLangSelect', () => {
   let fixture: ComponentFixture<AdminLangSelect>;
@@ -10,7 +12,10 @@ describe('AdminLangSelect', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AdminLangSelect],
-      providers: [provideRouter([])]
+      providers: [
+        provideRouter([]),
+        { provide: ADMIN_CONTENT_REPOSITORY, useValue: createMockAdminRepository() }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AdminLangSelect);

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18nService } from '../../../infrastructure/services/i18n.service';
+import { SiteFacade } from '../../../application/facades/site.facade';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
@@ -11,6 +11,7 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
   styleUrl: './not-found.scss'
 })
 export class NotFound {
-  protected readonly i18n = inject(I18nService);
-  protected readonly ui = this.i18n.ui;
+  private readonly site = inject(SiteFacade);
+  protected readonly ui = this.site.ui;
+  protected readonly currentLang = this.site.currentLang;
 }

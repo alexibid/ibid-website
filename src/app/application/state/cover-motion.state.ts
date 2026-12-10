@@ -1,7 +1,7 @@
 import { Injectable, PLATFORM_ID, Signal, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, Subject } from 'rxjs';
-import { BookService } from '../../infrastructure/services/book.service';
+import { BookService } from './book.service';
 import { StateService } from './state.service';
 import { PageType } from '../../domain/models/page-type.enum';
 

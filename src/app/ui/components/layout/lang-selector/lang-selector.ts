@@ -1,8 +1,8 @@
 import { Component, inject, output, ChangeDetectionStrategy } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
-import { I18nService, SUPPORTED_LANGUAGES } from '../../../../infrastructure/services/i18n.service';
-import { RoutingService } from '../../../../infrastructure/services/routing.service';
+import { SiteFacade } from '../../../../application/facades/site.facade';
+import { BookFacade } from '../../../../application/facades/book.facade';
 import { normalizeLanguageCode } from '../../../../domain/constants/languages';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 
@@ -13,12 +13,13 @@ import { TranslatePipe } from '../../../pipes/translate.pipe';
   templateUrl: './lang-selector.html'
 })
 export class LangSelector {
-  public readonly i18n = inject(I18nService);
-  protected readonly ui = this.i18n.ui;
-  public readonly languages = inject(SUPPORTED_LANGUAGES);
+  private readonly site = inject(SiteFacade);
+  private readonly book = inject(BookFacade);
+  protected readonly ui = this.site.ui;
+  protected readonly currentLang = this.site.currentLang;
+  public readonly languages = this.site.languages;
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
-  private readonly routingService = inject(RoutingService);
 
   public readonly languageChosen = output<void>();
 
@@ -28,7 +29,7 @@ export class LangSelector {
       return;
     }
 
-    this.i18n.setLanguage(normalized);
+    this.site.setLanguage(normalized);
 
     let currentRoute = this.activatedRoute;
     while (currentRoute.firstChild) {
@@ -39,8 +40,7 @@ export class LangSelector {
     const currentLocation = typeof location === 'string' ? location : '';
 
     if (currentLocation) {
-      const translations = this.routingService.translationMap.get(currentLocation);
-      const matchedTranslation = translations?.find((t) => t.lang === normalized);
+      const matchedTranslation = this.book.addressesOf(currentLocation).find((t) => t.lang === normalized);
       if (matchedTranslation) {
         this.router.navigate([matchedTranslation.url]);
         this.languageChosen.emit();

@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { BookService } from '../../../../infrastructure/services/book.service';
-import { RoutingService } from '../../../../infrastructure/services/routing.service';
-import { PageNumbersService } from '../../../../infrastructure/services/page-numbers.service';
+import { BookService } from '../../../../application/state/book.service';
+import { BookFacade } from '../../../../application/facades/book.facade';
+import { SiteFacade } from '../../../../application/facades/site.facade';
 import { CoverAutoOpenState } from '../../../../application/state/cover-auto-open.state';
-import { I18nService } from '../../../../infrastructure/services/i18n.service';
 import { PageType } from '../../../../domain/models/page-type.enum';
 import { PageLocation } from '../../../../domain/models/cms.interface';
 
@@ -35,17 +34,16 @@ export class BookmarkNav {
   public readonly destinationChosen = output<void>();
 
   private readonly bookService = inject(BookService);
-  private readonly routingService = inject(RoutingService);
-  private readonly i18n = inject(I18nService);
-  private readonly pageNumbers = inject(PageNumbersService);
+  private readonly book = inject(BookFacade);
+  private readonly site = inject(SiteFacade);
   private readonly coverAutoOpen = inject(CoverAutoOpenState);
 
   protected readonly exactMatch = { exact: true } as const;
   protected readonly coverDestinations = computed(() =>
-    this.findHomeDestinations(COVER_LOCATION, this.i18n.currentLangCode())
+    this.findHomeDestinations(COVER_LOCATION, this.site.currentLang())
   );
   protected readonly indexDestinations = computed(() =>
-    this.findHomeDestinations(INDEX_LOCATION, this.i18n.currentLangCode())
+    this.findHomeDestinations(INDEX_LOCATION, this.site.currentLang())
   );
   protected readonly indexTitle = computed(() => this.indexDestinations()[0]?.title ?? '');
   protected readonly destinations = computed(() => [
@@ -78,7 +76,7 @@ export class BookmarkNav {
 
   private toPageDestination(title: string, slug: string, type: PageType): BookmarkDestination {
     const chapterNumeral = this.chapterNumeralOf(slug, type);
-    const page = this.pageNumbers.labelOf(slug);
+    const page = this.book.pageLabelOf(slug);
     const name = chapterNumeral ? `${chapterNumeral} ${title}` : title;
     return {
       path: '/' + slug,
@@ -96,16 +94,16 @@ export class BookmarkNav {
 
   private findHomeDestinations(location: PageLocation, lang: string): readonly BookmarkDestination[] {
     if (this.bookService.routesMetadata().length === 0) return [];
-    const links = this.routingService.translationMap.get(location) ?? [];
+    const links = this.book.addressesOf(location);
     return links
       .filter((link) => link.lang === lang)
       .map((link) => link.url.slice(1))
-      .filter((key) => this.routingService.hasPage(key, PageType.Home))
+      .filter((key) => this.book.hasPage(key, PageType.Home))
       .map((key) => this.toHomeDestination(key, location));
   }
 
   private toHomeDestination(key: string, location: PageLocation): BookmarkDestination {
-    const title = this.routingService.getPage(key).title;
+    const title = this.book.pageAt(key).title;
     return {
       path: '/' + key,
       title,

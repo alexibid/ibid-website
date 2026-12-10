@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { StateService } from '../../../../application/state/state.service';
 import { PageType } from '../../../../domain/models/page-type.enum';
-import { BookService } from '../../../../infrastructure/services/book.service';
+import { BookService } from '../../../../application/state/book.service';
 import {
   BOOK_NAVIGATION_FIXTURES,
   createRouterMock,
@@ -10,6 +10,7 @@ import {
 } from '../../../../../mocks/book-navigation.mock';
 import { PageTurn } from '../page-turn/page-turn';
 import { Footer } from './footer';
+import { provideEmptyContentRepository } from '../../../../../mocks/content-repository.mock';
 
 function queryFooterEl(fixture: ComponentFixture<Footer>, selector: string): HTMLElement | null {
   const root = fixture.nativeElement;
@@ -43,7 +44,7 @@ describe('Footer navigation failure', () => {
     router = createRouterMock(prefaceUrl, 'resolve');
     await TestBed.configureTestingModule({
       imports: [Footer],
-      providers: [{ provide: Router, useValue: router }]
+      providers: [{ provide: Router, useValue: router }, provideEmptyContentRepository()]
     }).compileComponents();
     bookService = TestBed.inject(BookService);
     stateService = TestBed.inject(StateService);

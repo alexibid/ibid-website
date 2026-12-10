@@ -1,4 +1,4 @@
-import type { ImageDimensions } from '../../../infrastructure/services/book.service';
+import type { ImageDimensions } from '../../../domain/models/book-layout.model';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 

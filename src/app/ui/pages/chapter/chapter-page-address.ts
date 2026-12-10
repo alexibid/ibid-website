@@ -6,7 +6,7 @@ import { PageType } from '../../../domain/models/page-type.enum';
 import {
   isPageFragment, nearestPageOf, pageFragmentOf, requestedPageOf
 } from '../../../domain/utils/page-address.utils';
-import { BookService } from '../../../infrastructure/services/book.service';
+import { BookService } from '../../../application/state/book.service';
 import { carriedNavigationState } from '../../directives/book-page-fragment';
 import type { BookNavigationDirective } from '../../directives/book-navigation.directive';
 

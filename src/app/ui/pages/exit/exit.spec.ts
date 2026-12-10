@@ -6,7 +6,7 @@ import { StateService } from '../../../application/state/state.service';
 import { CONTACT_I18N } from '../../../domain/constants/contact-i18n';
 import { SUPPORTED_LANGUAGE_CODES } from '../../../domain/constants/languages';
 import { PageType } from '../../../domain/models/page-type.enum';
-import { BookService } from '../../../infrastructure/services/book.service';
+import { BookService } from '../../../application/state/book.service';
 import { I18nService } from '../../../infrastructure/services/i18n.service';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';

@@ -5,13 +5,14 @@ import { provideBookRouter } from '../../../../app.config';
 import { GlobalErrorHandler } from '../../../../infrastructure/handlers/global-error.handler';
 import { StateService } from '../../../../application/state/state.service';
 import { PageType } from '../../../../domain/models/page-type.enum';
-import { BookService } from '../../../../infrastructure/services/book.service';
+import { BookService } from '../../../../application/state/book.service';
 import {
   BOOK_NAVIGATION_FIXTURES,
   stubMotionPreference
 } from '../../../../../mocks/book-navigation.mock';
 import { PageTurn } from '../page-turn/page-turn';
 import { Footer } from './footer';
+import { provideEmptyContentRepository } from '../../../../../mocks/content-repository.mock';
 
 function queryFooterEl(fixture: ComponentFixture<Footer>, selector: string): HTMLElement | null {
   const root = fixture.nativeElement;
@@ -71,7 +72,8 @@ describe('Footer with provideBookRouter', () => {
       imports: [Footer, BrokenChapterLinkHost],
       providers: [
         provideBookRouter(BOOK_ROUTER_TEST_ROUTES),
-        { provide: ErrorHandler, useClass: GlobalErrorHandler }
+        { provide: ErrorHandler, useClass: GlobalErrorHandler },
+        provideEmptyContentRepository()
       ]
     }).compileComponents();
 
