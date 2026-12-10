@@ -1,3 +1,9 @@
+## 0.0.15 (2026-12-10)
+
+### 🚀 Features
+
+- **ibid-website:** add automatic checks for layer boundaries, book state writes, and accessibility (dea9626)
+
 ## 0.0.14 (2026-12-09)
 
 ### 🚀 Features
