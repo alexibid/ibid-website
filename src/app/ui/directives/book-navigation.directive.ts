@@ -14,7 +14,7 @@ import { debounceTime, filter } from 'rxjs/operators';
 import { focusScrollTargetOf, keyDirectionOf, ownsPageKeys, ownsPointerGesture, snapFocusScrollTo } from './book-navigation-target';
 import { columnsWithoutBlank, lastSpreadPageOf, needsBlankPage } from '../../domain/utils/page-balance.utils';
 import { anchorOf, isFragmentOnlyNavigation } from './book-page-fragment';
-import { alignScrollToPage, scrollToAnchor } from './book-page-scroll';
+import { alignScrollToSinglePage, alignScrollToSpread, scrollToAnchor } from './book-page-scroll';
 import { BookFrontCover } from './book-front-cover';
 import { BookBackCover } from './book-back-cover';
 
@@ -247,8 +247,13 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
     if (this.isBlankPageOutOfBalance(totalCols)) return this.toggleBlankPage();
     this.frontCover.align();
     this.pageMeasured.emit(totalCols);
-    alignScrollToPage(this.hostEl, totalCols, this.stateService.isDesktop());
+    this.alignScroll(totalCols);
     this.updateCurrentPage();
+  }
+
+  private alignScroll(totalCols: number): void {
+    if (this.stateService.isDesktop()) alignScrollToSpread(this.hostEl, totalCols);
+    else alignScrollToSinglePage(this.hostEl, totalCols);
   }
 
   public resetBlankPage(): void { this.needsBlankPage.set(false); }

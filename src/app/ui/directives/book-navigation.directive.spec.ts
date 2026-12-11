@@ -63,7 +63,7 @@ describe('BookNavigationDirective', () => {
   it('should scroll one spread and update the current page when next is clicked within the chapter', async () => {
     createDirective('/preface', 0);
 
-    bookService.navigationRequest.next(1);
+    bookService.requestNavigation(1);
     await mobileTurnSettles();
 
     expect(harness.host.scrollLeft).toBe(viewportWidth);
@@ -74,7 +74,7 @@ describe('BookNavigationDirective', () => {
   it('should keep the current page on a phone until the backward leaf has covered it', async () => {
     createDirective('/preface', viewportWidth);
 
-    bookService.navigationRequest.next(-1);
+    bookService.requestNavigation(-1);
     await vi.advanceTimersByTimeAsync(navigationDelayMs);
     expect(harness.host.scrollLeft).toBe(viewportWidth);
     expect(bookService.isContentCovered()).toBe(false);
@@ -87,19 +87,19 @@ describe('BookNavigationDirective', () => {
   it('should show the next two pages on desktop when next is clicked and go back on previous in desktop and mobile', async () => {
     createDirective('/preface', 0, { isDesktop: true });
 
-    bookService.navigationRequest.next(1);
+    bookService.requestNavigation(1);
     expect(harness.host.scrollLeft).toBe(desktopViewportWidth);
     expect(bookService.currentChapterPage()).toBe(3);
 
     await vi.advanceTimersByTimeAsync(scrollLockMs);
-    bookService.navigationRequest.next(-1);
+    bookService.requestNavigation(-1);
     expect(harness.host.scrollLeft).toBe(0);
     expect(bookService.currentChapterPage()).toBe(1);
 
     resetDirective();
     createDirective('/preface', viewportWidth);
 
-    bookService.navigationRequest.next(-1);
+    bookService.requestNavigation(-1);
     await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(0);
     expect(bookService.currentChapterPage()).toBe(1);
@@ -112,12 +112,12 @@ describe('BookNavigationDirective', () => {
       harness.host.scrollWidth = row.scrollWidth;
       if (row.coverOpen) coverMotion.open();
       if (row.requiresCoverOpen) {
-        bookService.navigationRequest.next(1);
+        bookService.requestNavigation(1);
         expect(coverMotion.isOpen()).toBe(true);
         await vi.advanceTimersByTimeAsync(scrollLockMs);
       }
 
-      bookService.navigationRequest.next(1);
+      bookService.requestNavigation(1);
       expect(harness.stateService.navigateWithFlip).toHaveBeenCalledWith(
         row.expectedTarget,
         1,
@@ -127,7 +127,7 @@ describe('BookNavigationDirective', () => {
 
       expect(harness.router.navigate).toHaveBeenCalledWith([row.expectedTarget], { state: { turnDirection: 1 } });
 
-      bookService.currentChapterPage.set(3);
+      bookService.setCurrentPage(3);
       harness.router.url = row.expectedTarget;
       harness.router.lastSuccessfulNavigation.set(BOOK_NAVIGATION_SCENARIOS.turnForwardState);
       harness.router.events.next(new NavigationEnd(1, row.url, row.expectedTarget));
@@ -142,7 +142,7 @@ describe('BookNavigationDirective', () => {
     async row => {
       createDirective(row.url, 0);
 
-      bookService.navigationRequest.next(-1);
+      bookService.requestNavigation(-1);
       expect(coverMotion.isOpen()).toBe(row.expectedCoverOpen);
       expect(harness.stateService.navigateWithFlip).toHaveBeenCalledWith(
         row.expectedTarget,
@@ -158,7 +158,7 @@ describe('BookNavigationDirective', () => {
   it('should close an open desktop cover on previous and ignore previous when the cover is closed', () => {
     createDirective('/', 0, { isDesktop: true, pageType: PageType.Home });
 
-    bookService.navigationRequest.next(-1);
+    bookService.requestNavigation(-1);
     expect(harness.router.navigate).not.toHaveBeenCalled();
     expect(harness.host.scrollBy).not.toHaveBeenCalled();
     expect(harness.host.scrollTo).not.toHaveBeenCalled();
@@ -166,7 +166,7 @@ describe('BookNavigationDirective', () => {
 
     coverMotion.open();
     harness.host.scrollLeft = desktopViewportWidth;
-    bookService.navigationRequest.next(-1);
+    bookService.requestNavigation(-1);
     expect(coverMotion.isOpen()).toBe(false);
     expect(harness.router.navigate).not.toHaveBeenCalled();
   });
@@ -179,18 +179,18 @@ describe('BookNavigationDirective', () => {
 
     expect(bookService.currentChapterPage()).toBe(3);
 
-    bookService.navigationRequest.next(-1);
+    bookService.requestNavigation(-1);
     await vi.advanceTimersByTimeAsync(navigationDelayMs);
     expect(harness.router.navigate).not.toHaveBeenCalled();
 
     harness.host.scrollLeft = lastSpreadScroll;
-    bookService.navigationRequest.next(-1);
+    bookService.requestNavigation(-1);
     await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(viewportWidth);
     expect(bookService.currentChapterPage()).toBe(2);
 
     await vi.advanceTimersByTimeAsync(scrollLockMs);
-    bookService.navigationRequest.next(-1);
+    bookService.requestNavigation(-1);
     await mobileTurnSettles();
     expect(harness.host.scrollLeft).toBe(0);
     expect(bookService.currentChapterPage()).toBe(1);
@@ -201,24 +201,24 @@ describe('BookNavigationDirective', () => {
     async outcome => {
       createDirective('/preface', viewportWidth, { outcome });
 
-      bookService.navigationRequest.next(1);
-      bookService.navigationRequest.next(1);
+      bookService.requestNavigation(1);
+      bookService.requestNavigation(1);
       await mobileTurnSettles();
       expect(harness.host.scrollLeft).toBe(lastSpreadScroll);
       expect(bookService.currentChapterPage()).toBe(3);
       await vi.advanceTimersByTimeAsync(scrollLockMs);
 
-      bookService.navigationRequest.next(1);
-      bookService.navigationRequest.next(1);
-      bookService.navigationRequest.next(1);
+      bookService.requestNavigation(1);
+      bookService.requestNavigation(1);
+      bookService.requestNavigation(1);
       await vi.advanceTimersByTimeAsync(navigationDelayMs);
-      bookService.navigationRequest.next(1);
+      bookService.requestNavigation(1);
       expect(harness.router.navigate).toHaveBeenCalledTimes(1);
 
       if (outcome === 'pending') {
         harness.router.events.next(new NavigationEnd(1, '/preface', '/chapter-one'));
       }
-      bookService.navigationRequest.next(1);
+      bookService.requestNavigation(1);
       await vi.advanceTimersByTimeAsync(navigationDelayMs);
 
       expect(harness.router.navigate).toHaveBeenCalledTimes(2);

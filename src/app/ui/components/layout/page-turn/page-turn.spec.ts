@@ -37,7 +37,7 @@ describe('PageTurn', () => {
   it('should apply page-turn--to-cover and page-turn--from-cover host classes based on book state', () => {
     const host = hostElementOf(fixture);
 
-    bookService.activePageType.set(PageType.Home);
+    bookService.setActivePageType(PageType.Home);
     bookService.setActiveChapter('');
     bookService.setCurrentPage(1);
     fixture.detectChanges();
@@ -46,7 +46,7 @@ describe('PageTurn', () => {
     expect(host.classList.contains('page-turn--from-cover')).toBe(true);
     expect(host.classList.contains('page-turn--to-cover')).toBe(false);
 
-    bookService.activePageType.set(PageType.Chapter);
+    bookService.setActivePageType(PageType.Chapter);
     bookService.setActiveChapter(BOOK_NAVIGATION_FIXTURES.prefaceSlug);
     bookService.setCurrentPage(1);
     fixture.detectChanges();

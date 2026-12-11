@@ -76,7 +76,7 @@ describe('Footer navigation failure', () => {
       const sub = bookService.navigationRequest.subscribe((direction) => requests.push(direction));
 
       stateService.isDesktop.set(false);
-      bookService.activePageType.set(PageType.Chapter);
+      bookService.setActivePageType(PageType.Chapter);
       bookService.setActiveChapter(prefaceSlug);
       bookService.setPageCount(prefaceSlug, 4);
       bookService.setCurrentPage(2);

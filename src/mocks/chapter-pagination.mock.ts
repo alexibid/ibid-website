@@ -5,6 +5,7 @@ import type { CmsPage, CmsRouteOrderEntry } from '../app/domain/models/cms.inter
 import { PageType } from '../app/domain/models/page-type.enum';
 import type { BookPaginationDeps } from '../app/application/state/state.service';
 import { BookService } from '../app/application/state/book.service';
+import { ChapterPageCountsState } from '../app/application/state/chapter-page-counts.state';
 import { RoutingService } from '../app/infrastructure/services/routing.service';
 import { TURN_BACK_NAVIGATION_STATE, createRouterMock } from './book-navigation.mock';
 
@@ -108,6 +109,7 @@ export function createBookPaginationDeps(isDesktop: boolean, chapterHtml: string
     bookService,
     routingService: injector.get(RoutingService),
     contentRepo: createChapterPaginationContentRepoMock(chapterHtml),
+    counts: new ChapterPageCountsState(),
     isDesktop
   };
 }

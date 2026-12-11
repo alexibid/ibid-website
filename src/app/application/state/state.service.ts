@@ -192,12 +192,12 @@ export class StateService implements OnDestroy {
 
         const actionMatch = url.match(/\/admin\/(create|update|read|delete)/);
         this.adminAction.set(actionMatch ? actionMatch[1] : null);
-        this.bookService.activeChapterSlug.set(slug);
+        this.bookService.setActiveChapter(slug);
 
         let route = this.activatedRoute ?? this.router?.routerState?.root ?? null;
         while (route?.firstChild) route = route.firstChild;
         const routeType = route?.snapshot.data['type'];
-        if (isPageType(routeType)) this.bookService.activePageType.set(routeType);
+        if (isPageType(routeType)) this.bookService.setActivePageType(routeType);
 
         const routeLang: unknown = route?.snapshot.data['lang'];
         if (!url.startsWith('/admin') && typeof routeLang === 'string' && routeLang !== this.i18n.currentLangCode()) {

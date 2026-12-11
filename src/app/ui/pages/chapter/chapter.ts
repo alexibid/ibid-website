@@ -148,7 +148,9 @@ export class Chapter implements OnInit {
       if (baseData && !baseData.content && baseData.pageId) void this.bookFacade.loadChapter(baseData.pageId);
     });
     effect(() => {
-      if (this.bookService.dynamicRouteOrder().length > 0 && this.stateService.isBrowser) {
+      const order = this.bookService.dynamicRouteOrder();
+      this.stateService.isDesktop();
+      if (order.length > 0 && this.stateService.isBrowser) {
         void this.bookFacade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
       }
     });

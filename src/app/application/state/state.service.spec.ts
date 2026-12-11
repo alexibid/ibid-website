@@ -74,9 +74,9 @@ describe('StateService', () => {
   });
 
   it('should update currentState page numbers and approachingCover reactively when chapter page counts update', () => {
-    bookService.activePageType.set(PageType.Chapter);
-    bookService.activeChapterSlug.set(chapterOneSlug);
-    bookService.currentChapterPage.set(1);
+    bookService.setActivePageType(PageType.Chapter);
+    bookService.setActiveChapter(chapterOneSlug);
+    bookService.setCurrentPage(1);
 
     expect(stateService.currentState().page).toBe(0);
     expect(stateService.currentState().leftPage).toBe(-1);
@@ -86,29 +86,29 @@ describe('StateService', () => {
 
     stateService.isDesktop.set(false);
     expect(stateService.currentState().page).toBe(prefacePageCount + 1);
-    bookService.currentChapterPage.set(2);
+    bookService.setCurrentPage(2);
     expect(stateService.currentState().page).toBe(prefacePageCount + 2);
 
     stateService.isDesktop.set(true);
-    bookService.currentChapterPage.set(1);
+    bookService.setCurrentPage(1);
     expect(stateService.currentState().page).toBe(prefacePageCount + 1);
     expect(stateService.currentState().leftPage).toBe(prefacePageCount + 1);
     expect(stateService.currentState().rightPage).toBe(prefacePageCount + 2);
 
-    bookService.currentChapterPage.set(3);
+    bookService.setCurrentPage(3);
     expect(stateService.currentState().page).toBe(prefacePageCount + 3);
     expect(stateService.currentState().leftPage).toBe(prefacePageCount + 3);
     expect(stateService.currentState().rightPage).toBe(prefacePageCount + 4);
 
-    bookService.currentChapterPage.set(chapterOnePageCount);
+    bookService.setCurrentPage(chapterOnePageCount);
     expect(stateService.approachingCover()).toBe(false);
 
     bookService.setPageCount(chapterOneSlug, chapterOnePageCount);
     expect(stateService.approachingCover()).toBe(true);
     expect(stateService.currentState().isGoingToCover).toBe(true);
 
-    bookService.activeChapterSlug.set(prefaceSlug);
-    bookService.currentChapterPage.set(1);
+    bookService.setActiveChapter(prefaceSlug);
+    bookService.setCurrentPage(1);
     expect(stateService.approachingCover()).toBe(true);
   });
 
@@ -178,9 +178,9 @@ describe('StateService', () => {
     expect(stateService.resolveSlugFromUrl(`/${enChapterPath}/?p=2#top`)).toBe(enChapterPath);
 
     stateService.isDesktop.set(true);
-    bookService.activePageType.set(PageType.Home);
+    bookService.setActivePageType(PageType.Home);
     expect(stateService.isDesktopCoverStage()).toBe(true);
-    bookService.activePageType.set(PageType.Chapter);
+    bookService.setActivePageType(PageType.Chapter);
     expect(stateService.isDesktopCoverStage()).toBe(false);
 
     const host = document.createElement('div');

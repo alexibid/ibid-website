@@ -73,7 +73,7 @@ export function createBookNavigationDirective(
   const bookService = TestBed.inject(BookService);
   const coverMotion = TestBed.inject(CoverMotionState);
   bookService.setRouteOrder([...routes]);
-  bookService.activePageType.set(pageType);
+  bookService.setActivePageType(pageType);
   const directive = TestBed.runInInjectionContext(() => new BookNavigationDirective());
   directive.ngOnInit();
   return { harness, bookService, coverMotion, directive };

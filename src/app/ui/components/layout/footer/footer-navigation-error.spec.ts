@@ -88,7 +88,7 @@ describe('Footer with provideBookRouter', () => {
     bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
     bookService.setPageCount(prefaceSlug, 4);
     await router.navigateByUrl(prefaceUrl);
-    bookService.activePageType.set(PageType.Chapter);
+    bookService.setActivePageType(PageType.Chapter);
     bookService.setActiveChapter(prefaceSlug);
     bookService.setCurrentPage(2);
 

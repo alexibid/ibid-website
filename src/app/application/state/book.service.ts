@@ -1,5 +1,5 @@
 import { Injectable, signal, inject, effect } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Subject, type Observable } from 'rxjs';
 import { PageType } from '../../domain/models/page-type.enum';
 import type { FeatureSides } from '../../domain/models/book-layout.model';
 import {
@@ -21,19 +21,32 @@ export class BookService {
   private coverTimer: ReturnType<typeof setTimeout> | undefined;
   private revealTimer: ReturnType<typeof setTimeout> | undefined;
 
-  public readonly pageCountsUpdated = signal<number>(0);
-  public readonly activeChapterSlug = signal<string>('');
-  public readonly activePageType = signal<PageType | null>(null);
-  public readonly currentChapterPage = signal<number>(1);
-  public readonly isFlipping = signal<boolean>(false);
-  public readonly flipDirection = signal<number>(1);
-  public readonly isContentCovered = signal<boolean>(false);
-  public readonly featureSides = signal<FeatureSides>({ left: false, right: false });
-  public readonly dynamicRouteOrder = signal<string[]>([]);
-  public readonly routesMetadata = signal<{ slug: string; title: string; type: PageType }[]>([]);
-  public readonly indexRevealRequested = signal<boolean>(false);
+  private readonly pageCountsUpdatedState = signal<number>(0);
+  private readonly activeChapterSlugState = signal<string>('');
+  private readonly activePageTypeState = signal<PageType | null>(null);
+  private readonly currentChapterPageState = signal<number>(1);
+  private readonly isFlippingState = signal<boolean>(false);
+  private readonly flipDirectionState = signal<number>(1);
+  private readonly isContentCoveredState = signal<boolean>(false);
+  private readonly featureSidesState = signal<FeatureSides>({ left: false, right: false });
+  private readonly dynamicRouteOrderState = signal<string[]>([]);
+  private readonly routesMetadataState = signal<{ slug: string; title: string; type: PageType }[]>([]);
+  private readonly indexRevealRequestedState = signal<boolean>(false);
 
-  public readonly navigationRequest = new Subject<number>();
+  public readonly pageCountsUpdated = this.pageCountsUpdatedState.asReadonly();
+  public readonly activeChapterSlug = this.activeChapterSlugState.asReadonly();
+  public readonly activePageType = this.activePageTypeState.asReadonly();
+  public readonly currentChapterPage = this.currentChapterPageState.asReadonly();
+  public readonly isFlipping = this.isFlippingState.asReadonly();
+  public readonly flipDirection = this.flipDirectionState.asReadonly();
+  public readonly isContentCovered = this.isContentCoveredState.asReadonly();
+  public readonly featureSides = this.featureSidesState.asReadonly();
+  public readonly dynamicRouteOrder = this.dynamicRouteOrderState.asReadonly();
+  public readonly routesMetadata = this.routesMetadataState.asReadonly();
+  public readonly indexRevealRequested = this.indexRevealRequestedState.asReadonly();
+
+  private readonly navigationRequestSubject = new Subject<number>();
+  public readonly navigationRequest: Observable<number> = this.navigationRequestSubject.asObservable();
 
   constructor() {
     effect(() => {
@@ -45,44 +58,52 @@ export class BookService {
 
   triggerFlip(direction: number): void {
     clearTimeout(this.flipTimer);
-    this.flipDirection.set(direction);
-    this.isFlipping.set(true);
+    this.flipDirectionState.set(direction);
+    this.isFlippingState.set(true);
     clearTimeout(this.coverTimer);
-    this.isContentCovered.set(false);
-    this.coverTimer = setTimeout(() => this.isContentCovered.set(true), turnCoverDelayMs(direction));
+    this.isContentCoveredState.set(false);
+    this.coverTimer = setTimeout(() => this.isContentCoveredState.set(true), turnCoverDelayMs(direction));
     const { endMs, revealMs } = turnTimingOf(direction, readViewportWidth());
     clearTimeout(this.revealTimer);
-    this.revealTimer = setTimeout(() => this.isContentCovered.set(false), revealMs);
+    this.revealTimer = setTimeout(() => this.isContentCoveredState.set(false), revealMs);
     this.flipTimer = setTimeout(() => {
       this.flipTimer = undefined;
-      this.isFlipping.set(false);
+      this.isFlippingState.set(false);
     }, endMs);
   }
 
   setActiveChapter(slug: string): void {
-    this.activeChapterSlug.set(slug);
+    this.activeChapterSlugState.set(slug);
+  }
+
+  setActivePageType(type: PageType): void {
+    this.activePageTypeState.set(type);
+  }
+
+  requestNavigation(direction: number): void {
+    this.navigationRequestSubject.next(direction);
   }
 
   setCurrentPage(page: number): void {
-    this.currentChapterPage.set(page);
+    this.currentChapterPageState.set(page);
   }
 
   setFeatureSides(sides: FeatureSides): void {
-    this.featureSides.set(sides);
+    this.featureSidesState.set(sides);
   }
 
   requestIndexReveal(): void {
-    this.indexRevealRequested.set(true);
+    this.indexRevealRequestedState.set(true);
   }
 
   dismissIndexReveal(): void {
-    this.indexRevealRequested.set(false);
+    this.indexRevealRequestedState.set(false);
   }
 
   setRouteOrder(routes: { slug: string; title: string; type: PageType }[]): void {
     const slugs = routes.map(route => route.slug);
-    this.dynamicRouteOrder.set(slugs);
-    this.routesMetadata.set(routes);
+    this.dynamicRouteOrderState.set(slugs);
+    this.routesMetadataState.set(routes);
 
     this.routeTypes.clear();
     routes.forEach(route => this.routeTypes.set(route.slug, route.type));
@@ -92,7 +113,7 @@ export class BookService {
     const isNewNumbering = this.numberedPageCounts.get(slug) !== count;
     this.numberedPageCounts.set(slug, count);
     if (!this.storeMeasuredCount(slug, count) && isNewNumbering) {
-      this.pageCountsUpdated.update(value => value + 1);
+      this.pageCountsUpdatedState.update(value => value + 1);
     }
   }
 
@@ -103,7 +124,7 @@ export class BookService {
   private storeMeasuredCount(slug: string, count: number): boolean {
     if (this.chapterPageCounts.get(slug) === count) return false;
     this.chapterPageCounts.set(slug, count);
-    this.pageCountsUpdated.update(value => value + 1);
+    this.pageCountsUpdatedState.update(value => value + 1);
     return true;
   }
 

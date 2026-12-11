@@ -1,9 +1,12 @@
 import {
   ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { StateService } from '../../../../application/state/state.service';
 import { CoverMotionState } from '../../../../application/state/cover-motion.state';
 import { BookService } from '../../../../application/state/book.service';
+import { SiteFacade } from '../../../../application/facades/site.facade';
+import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { PageTurn } from '../page-turn/page-turn';
 
 export {
@@ -16,12 +19,14 @@ export {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'website-footer',
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './footer.html'
 })
 export class Footer implements OnDestroy {
   public readonly globalState = inject(StateService);
   public readonly bookService = inject(BookService);
   private readonly coverMotion = inject(CoverMotionState);
+  protected readonly site = inject(SiteFacade);
   public readonly pageTurn = input.required<PageTurn>();
 
   public readonly canGoPrev = computed(() => {
@@ -48,7 +53,7 @@ export class Footer implements OnDestroy {
     if (this.globalState.isTransitioning()) return;
     if (direction === -1 && !this.canGoPrev()) return;
     if (direction === 1 && !this.canGoNext()) return;
-    this.bookService.navigationRequest.next(direction);
+    this.bookService.requestNavigation(direction);
   }
 
   public navigateChapter(link: string | null, direction: number): void {

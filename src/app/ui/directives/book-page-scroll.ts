@@ -1,11 +1,22 @@
 import { lastSpreadPageOf } from '../../domain/utils/page-balance.utils';
 
-export function alignScrollToPage(host: HTMLElement, totalCols: number, isDesktop: boolean): void {
-  const pageWidth = host.clientWidth;
-  if (pageWidth <= 0 || host.scrollLeft <= 0 || typeof host.scrollTo !== 'function') return;
-  const maxScroll = Math.max(0, (lastSpreadPageOf(totalCols, isDesktop) - 1) * (isDesktop ? pageWidth / 2 : pageWidth));
-  const snapped = Math.min(maxScroll, Math.round(host.scrollLeft / pageWidth) * pageWidth);
+type ScrollLayout = { readonly lastPage: number; readonly pageWidth: number; readonly stepWidth: number };
+
+function snapScrollToLayout(host: HTMLElement, layout: ScrollLayout): void {
+  if (layout.pageWidth <= 0 || host.scrollLeft <= 0 || typeof host.scrollTo !== 'function') return;
+  const maxScroll = Math.max(0, (layout.lastPage - 1) * layout.stepWidth);
+  const snapped = Math.min(maxScroll, Math.round(host.scrollLeft / layout.pageWidth) * layout.pageWidth);
   if (Math.abs(host.scrollLeft - snapped) > 1) host.scrollTo({ left: snapped, behavior: 'instant' });
+}
+
+export function alignScrollToSinglePage(host: HTMLElement, totalCols: number): void {
+  const pageWidth = host.clientWidth;
+  snapScrollToLayout(host, { lastPage: lastSpreadPageOf(totalCols, false), pageWidth, stepWidth: pageWidth });
+}
+
+export function alignScrollToSpread(host: HTMLElement, totalCols: number): void {
+  const pageWidth = host.clientWidth;
+  snapScrollToLayout(host, { lastPage: lastSpreadPageOf(totalCols, true), pageWidth, stepWidth: pageWidth / 2 });
 }
 
 export function scrollToAnchor(host: HTMLElement, anchorId: string): boolean {

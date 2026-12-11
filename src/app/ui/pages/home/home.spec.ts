@@ -2,6 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { BookService } from '../../../application/state/book.service';
+import { BookFacade } from '../../../application/facades/book.facade';
+import { StateService } from '../../../application/state/state.service';
+import { BOOK_NAVIGATION_FIXTURES } from '../../../../mocks/book-navigation.mock';
 import { I18nService } from '../../../infrastructure/services/i18n.service';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { createMockContentReadRepository } from '../../../../mocks/static-html.mock';
@@ -78,5 +81,35 @@ describe('Home', () => {
 
     expect(revealSection).toHaveBeenCalledWith('menu');
     expect(bookService.indexRevealRequested()).toBe(false);
+  });
+
+  it('should list each chapter of the index with the page where it starts', async () => {
+    const bookService = TestBed.inject(BookService);
+    bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
+    bookService.setPageCount('preface', 4);
+    bookService.setPageCount('chapter-one', 6);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const labels = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.index-list__page'))
+      .map((label) => label.textContent?.trim());
+    expect(labels).toEqual(expect.arrayContaining(['5']));
+  });
+
+  it('should count the book pages again once when the layout switches between phone and desktop', async () => {
+    const bookService = TestBed.inject(BookService);
+    const stateService = TestBed.inject(StateService);
+    const sync = vi.spyOn(TestBed.inject(BookFacade), 'syncBookPagination').mockResolvedValue();
+    bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
+    stateService.isDesktop.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    sync.mockClear();
+
+    stateService.isDesktop.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(sync).toHaveBeenCalledTimes(1);
   });
 });

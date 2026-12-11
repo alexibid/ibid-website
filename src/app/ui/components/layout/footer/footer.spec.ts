@@ -77,38 +77,38 @@ describe('Footer', () => {
 
   it('should render and update bottom page numbers for mobile single-page and desktop spread advances, and hide on cover and exit', () => {
     bookService.setPageCount(prefaceSlug, 4);
-    bookService.activePageType.set(PageType.Chapter);
-    bookService.activeChapterSlug.set(prefaceSlug);
+    bookService.setActivePageType(PageType.Chapter);
+    bookService.setActiveChapter(prefaceSlug);
 
     stateService.isDesktop.set(false);
-    bookService.currentChapterPage.set(1);
+    bookService.setCurrentPage(1);
     fixture.detectChanges();
     expect(queryFooterEl(fixture, '.page-left')?.textContent?.trim()).toBe('1');
     expect(queryFooterEl(fixture, '.page-right')?.textContent?.trim()).toBe('1');
 
-    bookService.currentChapterPage.set(2);
+    bookService.setCurrentPage(2);
     fixture.detectChanges();
     expect(queryFooterEl(fixture, '.page-left')?.textContent?.trim()).toBe('2');
     expect(queryFooterEl(fixture, '.page-right')?.textContent?.trim()).toBe('2');
 
     stateService.isDesktop.set(true);
-    bookService.currentChapterPage.set(1);
+    bookService.setCurrentPage(1);
     fixture.detectChanges();
     expect(queryFooterEl(fixture, '.page-left')?.textContent?.trim()).toBe('1');
     expect(queryFooterEl(fixture, '.page-right')?.textContent?.trim()).toBe('2');
 
-    bookService.currentChapterPage.set(3);
+    bookService.setCurrentPage(3);
     fixture.detectChanges();
     expect(queryFooterEl(fixture, '.page-left')?.textContent?.trim()).toBe('3');
     expect(queryFooterEl(fixture, '.page-right')?.textContent?.trim()).toBe('4');
 
-    bookService.activePageType.set(PageType.Home);
-    bookService.activeChapterSlug.set('');
+    bookService.setActivePageType(PageType.Home);
+    bookService.setActiveChapter('');
     fixture.detectChanges();
     expect(queryFooterEl(fixture, '.pagination-footer')).toBeNull();
 
-    bookService.activePageType.set(PageType.Exit);
-    bookService.activeChapterSlug.set('exit');
+    bookService.setActivePageType(PageType.Exit);
+    bookService.setActiveChapter('exit');
     fixture.detectChanges();
     expect(queryFooterEl(fixture, '.pagination-footer')).toBeNull();
   });
@@ -117,10 +117,10 @@ describe('Footer', () => {
     const requests: number[] = [];
     bookService.navigationRequest.subscribe(direction => requests.push(direction));
     stateService.isDesktop.set(true);
-    bookService.activePageType.set(PageType.Home);
-    bookService.activeChapterSlug.set('');
+    bookService.setActivePageType(PageType.Home);
+    bookService.setActiveChapter('');
     bookService.setPageCount('', 2);
-    bookService.currentChapterPage.set(1);
+    bookService.setCurrentPage(1);
     fixture.detectChanges();
 
     const prevButton = queryButton(fixture, '.page-prev');
@@ -147,10 +147,10 @@ describe('Footer', () => {
     const requests: number[] = [];
     bookService.navigationRequest.subscribe(direction => requests.push(direction));
     stateService.isDesktop.set(false);
-    bookService.activePageType.set(PageType.Chapter);
-    bookService.activeChapterSlug.set(prefaceSlug);
+    bookService.setActivePageType(PageType.Chapter);
+    bookService.setActiveChapter(prefaceSlug);
     bookService.setPageCount(prefaceSlug, 4);
-    bookService.currentChapterPage.set(2);
+    bookService.setCurrentPage(2);
     fixture.detectChanges();
 
     const prevButton = queryButton(fixture, '.page-prev');
@@ -162,29 +162,29 @@ describe('Footer', () => {
     nextButton.click();
     expect(requests).toEqual([-1, 1]);
 
-    bookService.currentChapterPage.set(1);
+    bookService.setCurrentPage(1);
     fixture.detectChanges();
     expect(prevButton.disabled).toBe(false);
 
-    bookService.currentChapterPage.set(4);
+    bookService.setCurrentPage(4);
     fixture.detectChanges();
     expect(nextButton.disabled).toBe(false);
 
-    bookService.activePageType.set(PageType.Exit);
-    bookService.activeChapterSlug.set('exit');
+    bookService.setActivePageType(PageType.Exit);
+    bookService.setActiveChapter('exit');
     bookService.setPageCount('exit', 2);
-    bookService.currentChapterPage.set(2);
+    bookService.setCurrentPage(2);
     fixture.detectChanges();
     expect(prevButton.disabled).toBe(false);
     expect(nextButton.disabled).toBe(true);
 
     stateService.isDesktop.set(true);
     bookService.setPageCount('exit', 4);
-    bookService.currentChapterPage.set(1);
+    bookService.setCurrentPage(1);
     fixture.detectChanges();
     expect(nextButton.disabled).toBe(false);
 
-    bookService.currentChapterPage.set(3);
+    bookService.setCurrentPage(3);
     fixture.detectChanges();
     expect(nextButton.disabled).toBe(true);
   });
@@ -193,10 +193,10 @@ describe('Footer', () => {
     const requests: number[] = [];
     bookService.navigationRequest.subscribe(direction => requests.push(direction));
     stateService.isDesktop.set(false);
-    bookService.activePageType.set(PageType.Chapter);
-    bookService.activeChapterSlug.set(prefaceSlug);
+    bookService.setActivePageType(PageType.Chapter);
+    bookService.setActiveChapter(prefaceSlug);
     bookService.setPageCount(prefaceSlug, 4);
-    bookService.currentChapterPage.set(2);
+    bookService.setCurrentPage(2);
     fixture.detectChanges();
 
     const chapterPrev = queryButton(fixture, '.chapter-prev');

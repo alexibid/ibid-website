@@ -19,8 +19,7 @@ describe('BookFacade pagination', () => {
   const estimate = (): number => estimatedPages;
   const startingPages = (): readonly number[] => chapterSlugs.map((slug) => bookService.getStartingPage(slug));
 
-  beforeEach(() => {
-    sessionStorage.clear();
+  function startApplication(): void {
     content = createUnreliableContentRepo();
     TestBed.configureTestingModule({
       providers: [
@@ -32,6 +31,11 @@ describe('BookFacade pagination', () => {
     bookService.setRouteOrder([...routes]);
     facade = TestBed.inject(BookFacade);
     facade.stateService.isDesktop.set(true);
+  }
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    startApplication();
   });
 
   afterEach(() => {
@@ -80,5 +84,23 @@ describe('BookFacade pagination', () => {
 
     expect(startingPages()).toEqual([1, 6, 11]);
     expect(bookService.getTotalPages()).toBe(15);
+  });
+
+  it('should count chapter pages once per application and start again from nothing in a new application', async () => {
+    const host = createPaginationHost(viewports.unavailable);
+
+    await facade.syncBookPagination(host, estimate);
+    const fetchesOfFirstSync = content.repo.getPage.mock.calls.length;
+    await facade.syncBookPagination(host, estimate);
+
+    expect(fetchesOfFirstSync).toBeGreaterThan(0);
+    expect(content.repo.getPage).toHaveBeenCalledTimes(fetchesOfFirstSync);
+
+    TestBed.resetTestingModule();
+    sessionStorage.clear();
+    startApplication();
+    await facade.syncBookPagination(host, estimate);
+
+    expect(content.repo.getPage).toHaveBeenCalledTimes(fetchesOfFirstSync);
   });
 });

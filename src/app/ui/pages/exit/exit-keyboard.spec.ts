@@ -106,8 +106,8 @@ describe('Exit keyboard navigation guard', () => {
     const midScrollLeft = CONTACT_FORM_FIXTURES.viewportWidth;
     const endScrollLeft = CONTACT_FORM_FIXTURES.scrollWidth - CONTACT_FORM_FIXTURES.viewportWidth;
     const scrollBySpy = configureScrollableHost(root, midScrollLeft);
-    bookService.activePageType.set(PageType.Exit);
-    bookService.currentChapterPage.set(1);
+    bookService.setActivePageType(PageType.Exit);
+    bookService.setCurrentPage(1);
     stateService.prevLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[2].slug);
     stateService.nextLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[3].slug);
     const triggerFlipSpy = vi.spyOn(bookService, 'triggerFlip');
@@ -149,7 +149,7 @@ describe('Exit keyboard navigation guard', () => {
     const root = requireHost(fixture);
     const midScrollLeft = CONTACT_FORM_FIXTURES.viewportWidth;
     const scrollBySpy = configureScrollableHost(root, midScrollLeft);
-    bookService.activePageType.set(PageType.Exit);
+    bookService.setActivePageType(PageType.Exit);
     stateService.nextLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[3].slug);
     const triggerFlipSpy = vi.spyOn(bookService, 'triggerFlip');
     const navigateSpy = vi.spyOn(stateService, 'navigateWithFlip');

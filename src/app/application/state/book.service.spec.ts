@@ -48,4 +48,22 @@ describe('BookService', () => {
 
     expect([chapterOneStart(), totalPages()]).toEqual([5, 10]);
   });
+
+  it('should expose its state as read-only signals and its navigation requests as a stream screens can only listen to', () => {
+    const exposed = [
+      bookService.pageCountsUpdated, bookService.activeChapterSlug, bookService.activePageType,
+      bookService.currentChapterPage, bookService.isFlipping, bookService.flipDirection,
+      bookService.isContentCovered, bookService.featureSides, bookService.dynamicRouteOrder,
+      bookService.routesMetadata, bookService.indexRevealRequested
+    ];
+    const requests: number[] = [];
+    bookService.navigationRequest.subscribe(direction => requests.push(direction));
+
+    bookService.requestNavigation(-1);
+    bookService.requestNavigation(1);
+
+    exposed.forEach(state => expect(state).not.toHaveProperty('set'));
+    expect(bookService.navigationRequest).not.toHaveProperty('next');
+    expect(requests).toEqual([-1, 1]);
+  });
 });

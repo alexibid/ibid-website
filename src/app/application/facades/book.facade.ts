@@ -2,7 +2,8 @@ import { Injectable, PLATFORM_ID, PendingTasks, TransferState, inject, signal } 
 import { isPlatformServer } from '@angular/common';
 import { CONTENT_READ_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
 import { BookService } from '../state/book.service';
-import { type BookPaginationDeps, type ChapterEstimator, StateService } from '../state/state.service';
+import { type ChapterEstimator, StateService } from '../state/state.service';
+import { PaginationDepsBuilder } from '../state/pagination-deps.builder';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { PageNumbersService } from '../state/page-numbers.service';
 import { readTransferredSections, writeTransferredSections } from '../state/page-sections.transfer';
@@ -21,13 +22,19 @@ export class BookFacade {
   private readonly pendingTasks = inject(PendingTasks);
   private readonly transferState = inject(TransferState);
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
+  private readonly paginationDeps = inject(PaginationDepsBuilder);
   public readonly stateService = inject(StateService);
 
-  public readonly sections = signal<readonly CmsPage[]>([]);
-  public readonly currentChapter = signal<CmsPage | null>(null);
-  public readonly activeChapter = this.currentChapter.asReadonly();
-  public readonly isLoading = signal<boolean>(false);
-  public readonly error = signal<string | null>(null);
+  private readonly sectionsState = signal<readonly CmsPage[]>([]);
+  private readonly currentChapterState = signal<CmsPage | null>(null);
+  private readonly isLoadingState = signal<boolean>(false);
+  private readonly errorState = signal<string | null>(null);
+
+  public readonly sections = this.sectionsState.asReadonly();
+  public readonly currentChapter = this.currentChapterState.asReadonly();
+  public readonly activeChapter = this.currentChapterState.asReadonly();
+  public readonly isLoading = this.isLoadingState.asReadonly();
+  public readonly error = this.errorState.asReadonly();
 
   private sectionsRequestToken = 0;
   private chapterRequestToken = 0;
@@ -40,8 +47,8 @@ export class BookFacade {
     }
     const token = ++this.sectionsRequestToken;
     const done = this.pendingTasks.add();
-    this.isLoading.set(true);
-    this.error.set(null);
+    this.isLoadingState.set(true);
+    this.errorState.set(null);
     try {
       const records = await this.repo.loadSections(PageType.Home, lang);
       if (token !== this.sectionsRequestToken) {
@@ -56,10 +63,10 @@ export class BookFacade {
       if (token !== this.sectionsRequestToken) {
         return;
       }
-      this.error.set(err instanceof Error && err.message ? err.message : 'Failed to load sections.');
+      this.errorState.set(err instanceof Error && err.message ? err.message : 'Failed to load sections.');
     } finally {
       if (token === this.sectionsRequestToken) {
-        this.isLoading.set(false);
+        this.isLoadingState.set(false);
       }
       done();
     }
@@ -68,23 +75,23 @@ export class BookFacade {
   public async loadChapter(pageId: string): Promise<void> {
     const token = ++this.chapterRequestToken;
     const done = this.pendingTasks.add();
-    this.isLoading.set(true);
-    this.error.set(null);
+    this.isLoadingState.set(true);
+    this.errorState.set(null);
     try {
       const chapter = await this.repo.getPage(pageId);
       if (token !== this.chapterRequestToken) {
         return;
       }
-      this.currentChapter.set(chapter);
+      this.currentChapterState.set(chapter);
     } catch (err) {
       if (token !== this.chapterRequestToken) {
         return;
       }
-      this.currentChapter.set(null);
-      this.error.set(err instanceof Error && err.message ? err.message : 'Failed to load chapter.');
+      this.currentChapterState.set(null);
+      this.errorState.set(err instanceof Error && err.message ? err.message : 'Failed to load chapter.');
     } finally {
       if (token === this.chapterRequestToken) {
-        this.isLoading.set(false);
+        this.isLoadingState.set(false);
       }
       done();
     }
@@ -111,26 +118,17 @@ export class BookFacade {
   }
 
   public syncBookPagination(host: HTMLElement, estimate: ChapterEstimator): Promise<void> {
-    return this.stateService.syncAllChapterPageCounts(host, this.paginationDeps(), estimate);
+    return this.stateService.syncAllChapterPageCounts(host, this.paginationDeps.build(), estimate);
   }
 
   public recordMeasuredChapterPage(
     host: HTMLElement, entry: { readonly slug: string; readonly totalCols: number }
   ): void {
-    this.stateService.recordMeasuredChapterPage(host, this.paginationDeps(), entry);
-  }
-
-  private paginationDeps(): BookPaginationDeps {
-    return {
-      bookService: this.bookService,
-      routingService: this.routingService,
-      contentRepo: this.repo,
-      isDesktop: this.stateService.isDesktop()
-    };
+    this.stateService.recordMeasuredChapterPage(host, this.paginationDeps.build(), entry);
   }
 
   private showHomeSections(sections: readonly CmsPage[]): void {
-    this.sections.set([...sections]);
+    this.sectionsState.set([...sections]);
     const frontCover = sections.find((s) => s.metadata?.location === 'front-cover');
     if (frontCover) {
       this.stateService.coverData.set(frontCover);

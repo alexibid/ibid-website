@@ -120,4 +120,10 @@ describe('BookFacade', () => {
     expect(facade.isLoading()).toBe(false);
     expect(facade.error()).toBeTruthy();
   });
+
+  it('should expose its state as read-only signals so screens cannot write to them', () => {
+    const exposed = [facade.sections, facade.currentChapter, facade.activeChapter, facade.isLoading, facade.error];
+
+    exposed.forEach((state) => expect(state).not.toHaveProperty('set'));
+  });
 });

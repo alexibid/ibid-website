@@ -12,6 +12,7 @@ import { RoutingService } from '../../infrastructure/services/routing.service';
 import { ContactStore } from '../state/contact.store';
 import { readTransferredSections, writeTransferredSections } from '../state/page-sections.transfer';
 import { type ChapterEstimator, StateService } from '../state/state.service';
+import { PaginationDepsBuilder } from '../state/pagination-deps.builder';
 import { PageType } from '../../domain/models/page-type.enum';
 import type {
   ContactFieldErrorCode, ContactFieldName,
@@ -51,6 +52,7 @@ export class ContactFacade {
   private readonly i18n = inject(I18nService);
   private readonly routingService = inject(RoutingService);
   private readonly stateService = inject(StateService);
+  private readonly paginationDeps = inject(PaginationDepsBuilder);
   private readonly transferState = inject(TransferState);
   private readonly pendingTasks = inject(PendingTasks);
 
@@ -75,7 +77,7 @@ export class ContactFacade {
   public readonly currentLang = this.i18n.currentLangCode.asReadonly();
   public readonly ui = this.i18n.ui;
   public readonly isDesktop = this.stateService.isDesktop.asReadonly();
-  public readonly dynamicRouteOrder = this.bookService.dynamicRouteOrder.asReadonly();
+  public readonly dynamicRouteOrder = this.bookService.dynamicRouteOrder;
 
   public readonly errors = computed<ContactFormErrors>(() => {
     const visible = this.visibleErrors();
@@ -201,12 +203,7 @@ export class ContactFacade {
   public syncBookPagination(host: HTMLElement, estimate: ChapterEstimator): Promise<void> {
     return this.stateService.syncAllChapterPageCounts(
       host,
-      {
-        bookService: this.bookService,
-        routingService: this.routingService,
-        contentRepo: this.repo,
-        isDesktop: this.isDesktop()
-      },
+      this.paginationDeps.build(),
       estimate
     );
   }

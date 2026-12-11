@@ -257,8 +257,8 @@ describe('Exit', () => {
       scrollBy: { value: scrollBySpy, configurable: true }, scrollTo: { value: scrollToSpy, configurable: true },
       scrollLeft: { get: () => scrollLeftValue, set: (value: number) => { scrollLeftValue = value; }, configurable: true }
     });
-    bookService.activePageType.set(PageType.Exit);
-    bookService.currentChapterPage.set(1);
+    bookService.setActivePageType(PageType.Exit);
+    bookService.setCurrentPage(1);
     stateService.prevLink.set('/' + STATIC_HTML_FIXTURES.urls[1].url);
     stateService.nextLink.set('/' + STATIC_HTML_FIXTURES.urls[3].url);
     const [handleNavSpy, triggerFlipSpy, navigateSpy] = [vi.spyOn(bookNav, 'handleNavigation'), vi.spyOn(bookService, 'triggerFlip'), vi.spyOn(stateService, 'navigateWithFlip')];

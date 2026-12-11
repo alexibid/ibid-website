@@ -181,14 +181,14 @@ describe('Header', () => {
     };
 
     await TestBed.inject(Router).navigateByUrl(PUBLISHED_BOOK.chapterUrl);
-    bookService.activeChapterSlug.set(PUBLISHED_BOOK.chapterSlug);
+    bookService.setActiveChapter(PUBLISHED_BOOK.chapterSlug);
     fixture.detectChanges();
 
     expect(menuLink(PUBLISHED_BOOK.chapterUrl).getAttribute('aria-current')).toBe('page');
     expect(menuLink(PUBLISHED_BOOK.indexUrl).hasAttribute('aria-current')).toBe(false);
     expect(chapterTitle()).toContain(PUBLISHED_BOOK.chapterTitle);
 
-    bookService.activeChapterSlug.set(PUBLISHED_BOOK.exitSlug);
+    bookService.setActiveChapter(PUBLISHED_BOOK.exitSlug);
     expect(chapterTitle()).toBeUndefined();
   });
 });
@@ -206,7 +206,7 @@ describe('Header chapter title', () => {
 
   async function openPage(url: string, slug: string): Promise<void> {
     await TestBed.inject(Router).navigateByUrl(url);
-    TestBed.inject(BookService).activeChapterSlug.set(slug);
+    TestBed.inject(BookService).setActiveChapter(slug);
   }
 
   beforeEach(async () => {

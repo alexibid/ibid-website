@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StateService } from '../../../application/state/state.service';
 import { PageType } from '../../../domain/models/page-type.enum';
+import { BookFacade } from '../../../application/facades/book.facade';
 import { BookService } from '../../../application/state/book.service';
 import { RoutingService } from '../../../infrastructure/services/routing.service';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
@@ -62,7 +63,7 @@ describe('Chapter pagination', () => {
     stateService = TestBed.inject(StateService);
     bookService = TestBed.inject(BookService);
     bookService.setRouteOrder([...routes]);
-    bookService.activePageType.set(PageType.Chapter);
+    bookService.setActivePageType(PageType.Chapter);
     fixture = TestBed.createComponent(Chapter);
     nav = fixture.debugElement.injector.get(BookNavigationDirective);
     scrollTo = vi.fn((options?: ScrollToOptions) => {
@@ -138,4 +139,15 @@ describe('Chapter pagination', () => {
       }
     }
   );
+
+  it('should count the book pages again once when the layout switches between phone and desktop', async () => {
+    await renderChapter(true);
+    const sync = vi.spyOn(TestBed.inject(BookFacade), 'syncBookPagination').mockResolvedValue();
+
+    stateService.isDesktop.set(false);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(syncTimerMs);
+
+    expect(sync).toHaveBeenCalledTimes(1);
+  });
 });

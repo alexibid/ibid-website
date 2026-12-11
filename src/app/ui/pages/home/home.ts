@@ -35,14 +35,14 @@ export class Home {
   public readonly location = input<string>();
   private readonly nav = inject(BookNavigationDirective);
   public readonly bookService = inject(BookService);
-  public readonly facade = inject(BookFacade);
+  public readonly book = inject(BookFacade);
   private readonly site = inject(SiteFacade);
   protected readonly ui = this.site.ui;
   public readonly stateService = inject(StateService);
   private readonly coverAutoOpen = inject(CoverAutoOpenState);
   private readonly destroyRef = inject(DestroyRef);
 
-  public readonly sections = this.facade.sections;
+  public readonly sections = this.book.sections;
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
   protected readonly isIndexPage = computed(() => this.location() === INDEX_LOCATION);
   protected readonly coverUrl = computed(() => `/${this.site.currentLang()}`);
@@ -56,14 +56,15 @@ export class Home {
   constructor() {
     effect(() => {
       const lang = this.site.currentLang();
-      void this.facade.loadHomeSections(lang);
+      void this.book.loadHomeSections(lang);
     });
 
     effect(() => {
       const order = this.bookService.dynamicRouteOrder();
       const sections = this.sections();
+      this.stateService.isDesktop();
       if (order.length > 0 && sections.length > 0 && this.stateService.isBrowser) {
-        void this.facade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
+        void this.book.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
       }
     });
 
@@ -121,6 +122,6 @@ export class Home {
 
   protected onPageMeasured(totalCols: number): void {
     this.bookService.setPageCount(this.nav.currentSlug, totalCols);
-    void this.facade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
+    void this.book.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
   }
 }
