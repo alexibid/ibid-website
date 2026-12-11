@@ -1,3 +1,15 @@
+## 0.1.1 (2026-12-11)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** enforce readonly signals, injectable page counts and explicit desktop effects (542503a)
+- **ibid-website:** stack mobile footer legal links, raise cookie banner z-index and fix specs (f818fa9)
+- **ibid-website:** guard gtag init, exclude robots and sitemap from noindex, and fix specs (e51d251)
+
+### 🚀 Features
+
+- **ibid-website:** add ga4 consent, cookie notice, privacy policy and gsc setup (4f74292)
+
 ## 0.0.15 (2026-12-10)
 
 ### 🚀 Features
