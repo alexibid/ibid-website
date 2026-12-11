@@ -8,6 +8,7 @@ export const UI_I18N: Record<string, unknown> = {
     'close': 'Fechar',
     'chapter': 'Capítulo',
     'return': 'Voltar',
+    cookies: { message: 'Usamos cookies de análise (Google Analytics) para perceber como o site é usado. Aceitas?', accept: 'Aceitar', privacy: 'Política de privacidade', decline: 'Recusar', link: 'Cookies' },
     home: { loading: 'A carregar o livro...' }
   },
   en: {
@@ -19,6 +20,7 @@ export const UI_I18N: Record<string, unknown> = {
     'close': 'Close',
     'chapter': 'Chapter',
     'return': 'Return',
+    cookies: { message: 'We use analytics cookies (Google Analytics) to understand how the site is used. Do you accept?', accept: 'Accept', privacy: 'Privacy policy', decline: 'Decline', link: 'Cookies' },
     home: { loading: 'Loading the book...' }
   },
   es: {
@@ -30,6 +32,7 @@ export const UI_I18N: Record<string, unknown> = {
     'close': 'Cerrar',
     'chapter': 'Capítulo',
     'return': 'Voltar',
+    cookies: { message: 'Usamos cookies de análisis (Google Analytics) para entender cómo se usa el sitio. ¿Aceptas?', accept: 'Aceptar', privacy: 'Política de privacidad', decline: 'Rechazar', link: 'Cookies' },
     home: { loading: 'Cargando el libro...' }
   },
   fr: {
@@ -41,6 +44,7 @@ export const UI_I18N: Record<string, unknown> = {
     'close': 'Fermer',
     'chapter': 'Chapitre',
     'return': 'Retour',
+    cookies: { message: 'Nous utilisons des cookies d’analyse (Google Analytics) pour comprendre comment le site est utilisé. Acceptez-vous ?', accept: 'Accepter', privacy: 'Politique de confidentialité', decline: 'Refuser', link: 'Cookies' },
     home: { loading: 'Chargement du livre...' }
   },
   de: {
@@ -65,6 +69,7 @@ export const UI_I18N: Record<string, unknown> = {
     'close': 'Schließen',
     'chapter': 'Kapitel',
     'return': 'Zurück',
+    cookies: { message: 'Wir verwenden Analyse-Cookies (Google Analytics), um zu verstehen, wie die Website genutzt wird. Stimmst du zu?', accept: 'Akzeptieren', privacy: 'Datenschutzerklärung', decline: 'Ablehnen', link: 'Cookies' },
     home: { loading: 'Das Buch wird geladen...' }
   }
 };

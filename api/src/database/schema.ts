@@ -1,4 +1,4 @@
-import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core';
+import { boolean, integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core';
 
 export const pages = pgTable('pages', {
   id: text('id').primaryKey(),
@@ -8,6 +8,7 @@ export const pages = pgTable('pages', {
   lang: text('lang').notNull(),
   location: text('location'),
   status: text('status').notNull().default('published'),
+  hiddenFromNav: boolean('hidden_from_nav').notNull().default(false),
   metadata: jsonb('metadata').$type<Record<string, unknown>>(),
 });
 

@@ -117,6 +117,7 @@ function toPreparedPage(row: Record<string, unknown>, staticPagesDir: string): P
       type: readString(row, 'type'),
       lang,
       ...(location !== undefined ? { location } : {}),
+      ...(row['hiddenFromNav'] === true || row['hidden_from_nav'] === true ? { hiddenFromNav: true } : {}),
       ...(metadata !== undefined ? { metadata } : {}),
     },
     sanitizedHtml: sanitizePageHtml(readString(row, 'content')),

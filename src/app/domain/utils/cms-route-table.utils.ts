@@ -40,7 +40,9 @@ export function buildCmsRouteTable(
 }
 
 export function buildRouteOrder(records: readonly CmsUrl[], lang: string): CmsRouteOrderEntry[] {
-  const langRecords = records.filter((record) => record.lang === lang);
+  const langRecords = records.filter(
+    (record) => record.lang === lang && record.expand?.page_id?.hiddenFromNav !== true
+  );
   if (langRecords.length === 0) {
     return [{ slug: lang, title: FALLBACK_TITLE, type: PageType.Home }];
   }

@@ -23,6 +23,14 @@
       <div class="copyright">
         MMXXVI • ® IBID.
       </div>
+      <button type="button" class="copyright copyright--link" (click)="site.reopenCookieNotice()">
+        {{ 'cookies.link' | translate: site.ui() }}
+      </button>
+      @if (site.privacyPagePath(); as privacyPath) {
+      <a class="copyright copyright--link" [routerLink]="privacyPath">
+        {{ 'cookies.privacy' | translate: site.ui() }}
+      </a>
+      }
     </div>
 
     <div class="nav-group right">

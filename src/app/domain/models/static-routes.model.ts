@@ -7,6 +7,7 @@ export interface StaticPageMetadata {
   readonly type: string;
   readonly lang: string;
   readonly location?: string;
+  readonly hiddenFromNav?: boolean;
   readonly metadata?: Record<string, unknown>;
 }
 
@@ -55,7 +56,8 @@ function isStaticPageMetadata(value: unknown): value is StaticPageMetadata {
     typeof value['lang'] === 'string';
   const hasValidLocation = value['location'] === undefined || typeof value['location'] === 'string';
   const hasValidMetadata = value['metadata'] === undefined || isRecord(value['metadata']);
-  return hasRequiredStrings && hasValidLocation && hasValidMetadata;
+  const hasValidHidden = value['hiddenFromNav'] === undefined || typeof value['hiddenFromNav'] === 'boolean';
+  return hasRequiredStrings && hasValidLocation && hasValidMetadata && hasValidHidden;
 }
 
 function isStaticUrlEntry(value: unknown): value is StaticUrlEntry {
@@ -118,6 +120,7 @@ export function toCmsPageFromMetadata(meta: StaticPageMetadata, content = ''): C
     content,
     type: toPageType(meta.type),
     lang: meta.lang,
+    ...(meta.hiddenFromNav ? { hiddenFromNav: true } : {}),
     ...(metadata !== undefined ? { metadata } : {})
   };
 }

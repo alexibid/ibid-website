@@ -1,0 +1,24 @@
+@if (site.isCookieNoticeOpen()) {
+  <section class="cookie-notice" role="region" aria-labelledby="cookie-notice-message">
+    <p class="cookie-notice__message" id="cookie-notice-message">
+      {{ 'cookies.message' | translate: site.ui() }}
+      @if (site.privacyPagePath(); as privacyPath) {
+        <a class="cookie-notice__link" [routerLink]="privacyPath">
+          {{ 'cookies.privacy' | translate: site.ui() }}
+        </a>
+      }
+    </p>
+    <div class="cookie-notice__actions">
+      <button class="cookie-notice__button" type="button" (click)="site.chooseCookies('declined')">
+        {{ 'cookies.decline' | translate: site.ui() }}
+      </button>
+      <button
+        class="cookie-notice__button cookie-notice__button--accept"
+        type="button"
+        (click)="site.chooseCookies('accepted')"
+      >
+        {{ 'cookies.accept' | translate: site.ui() }}
+      </button>
+    </div>
+  </section>
+}

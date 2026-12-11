@@ -63,3 +63,4 @@ api/*.tsbuildinfo
 /public/pages/
 /public/images/
 /public/content-media/
+/public/google*.html

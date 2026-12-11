@@ -4,6 +4,7 @@ export interface StaticPageMetadata {
   readonly type: string;
   readonly lang: string;
   readonly location?: string;
+  readonly hiddenFromNav?: boolean;
   readonly metadata?: Record<string, unknown>;
 }
 

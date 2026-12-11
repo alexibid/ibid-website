@@ -3,9 +3,11 @@ export const environment: {
   readonly contentMode: 'static' | 'api';
   readonly apiBaseUrl: string;
   readonly recaptchaSiteKey: string;
+  readonly analyticsMeasurementId: string;
 } = {
   production: false,
   contentMode: 'api',
   apiBaseUrl: '',
-  recaptchaSiteKey: ''
+  recaptchaSiteKey: '',
+  analyticsMeasurementId: ''
 };

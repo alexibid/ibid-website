@@ -9,14 +9,15 @@ describe('hosting header rules', () => {
     const files = [
       '500-fatal.html',
       'data.json',
+      'docs/notes.txt',
       'docs/sample.pdf',
+      'feed.xml',
       'index.csr.html',
+      'llms.txt',
       'manifest.webmanifest',
       'pages/en/intro.md',
       'pages/pt/sample.html',
-      'robots.txt',
-      'sample.pdf',
-      'sitemap.xml'
+      'sample.pdf'
     ];
     const root = await HOSTING_BUILD.write(files);
 
@@ -28,8 +29,15 @@ describe('hosting header rules', () => {
     }
   });
 
-  it('should not apply a noindex header to normal pages', async () => {
-    const pages = ['en/index.html', 'index.html', 'pt/chapter-one/index.html', 'pt/index.html'];
+  it('should not apply a noindex header to normal pages, robots.txt, or sitemap.xml', async () => {
+    const pages = [
+      'en/index.html',
+      'index.html',
+      'pt/chapter-one/index.html',
+      'pt/index.html',
+      'robots.txt',
+      'sitemap.xml'
+    ];
     const root = await HOSTING_BUILD.write(pages);
 
     expect(await HOSTING_BUILD.list(root)).toEqual(pages);

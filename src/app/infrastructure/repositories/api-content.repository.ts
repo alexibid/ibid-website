@@ -67,6 +67,7 @@ function toCmsPage(raw: unknown): CmsPage {
     type: toPageType(raw['type']),
     lang: raw['lang'],
     status,
+    ...(raw['hiddenFromNav'] === true ? { hiddenFromNav: true } : {}),
     ...(metadata !== undefined ? { metadata } : {})
   };
 }

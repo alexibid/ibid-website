@@ -65,7 +65,7 @@ export class AdminForm implements OnInit {
       title: ['', Validators.required], type: [PageType.Chapter, Validators.required],
       lang: ['pt', Validators.required], content: ['', Validators.required],
       location: [''], customLocation: [''],
-      seoTitle: [''], seoDescription: [''], product: [false], status: ['published']
+      seoTitle: [''], seoDescription: [''], product: [false], status: ['published'], hiddenFromNav: [false]
     });
   }
 
@@ -75,7 +75,7 @@ export class AdminForm implements OnInit {
       this.form.patchValue({
         title: data.title, type: data.type, lang: data.lang,
         content: data.content, location: data.metadata?.location || '',
-        status: data.status ?? 'published', ...readPageSeoFields(data.metadata ?? {})
+        status: data.status ?? 'published', hiddenFromNav: data.hiddenFromNav === true, ...readPageSeoFields(data.metadata ?? {})
       });
     }
     void this.updateLocationOptions();
@@ -280,6 +280,7 @@ export class AdminForm implements OnInit {
       this.save.emit({
         title: val.title, type: val.type, lang: val.lang,
         status: val.status === 'draft' ? 'draft' : 'published',
+        hiddenFromNav: val.hiddenFromNav === true,
         content: normalizeEditorHtml(val.content), metadata
       });
     } catch (err) {

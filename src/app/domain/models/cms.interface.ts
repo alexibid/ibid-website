@@ -24,6 +24,7 @@ export interface CmsPage extends RecordModel {
   type: PageType;
   lang: string;
   status?: PageStatus;
+  hiddenFromNav?: boolean;
   metadata?: CmsPageMetadata;
 }
 
@@ -54,6 +55,7 @@ export interface CmsPagePayload {
   lang: string;
   content: string;
   status?: PageStatus;
+  hiddenFromNav?: boolean;
   metadata: CmsPageMetadata & { location: string };
 }
 

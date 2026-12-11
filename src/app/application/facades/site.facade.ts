@@ -3,6 +3,8 @@ import { Observable } from 'rxjs';
 import { I18nService, SUPPORTED_LANGUAGES } from '../../infrastructure/services/i18n.service';
 import { ErrorType, UiErrorService } from '../../infrastructure/services/ui-error.service';
 import { TextSizeLimit, TextSizeService } from '../../infrastructure/services/text-size.service';
+import { AnalyticsConsentService, ConsentChoice } from '../../infrastructure/services/analytics-consent.service';
+import { RoutingService } from '../../infrastructure/services/routing.service';
 import { PageStylesheetService } from '../../infrastructure/services/page-stylesheet.service';
 import { PageType } from '../../domain/models/page-type.enum';
 
@@ -12,6 +14,8 @@ export class SiteFacade {
   private readonly uiError = inject(UiErrorService);
   private readonly textSize = inject(TextSizeService);
   private readonly stylesheets = inject(PageStylesheetService);
+  private readonly routing = inject(RoutingService);
+  private readonly analyticsConsent = inject(AnalyticsConsentService);
 
   public readonly languages: readonly string[] = inject(SUPPORTED_LANGUAGES);
   public readonly currentLang: Signal<string> = this.i18n.currentLangCode.asReadonly();
@@ -20,7 +24,21 @@ export class SiteFacade {
   public readonly isTextSmallest: Signal<boolean> = this.textSize.isSmallest;
   public readonly isTextLargest: Signal<boolean> = this.textSize.isLargest;
   public readonly textSizeLimit: Signal<TextSizeLimit> = this.textSize.reachedLimit;
+  public readonly isCookieNoticeOpen: Signal<boolean> = this.analyticsConsent.isNoticeOpen.asReadonly();
+  public readonly privacyPagePath: Signal<string | undefined> = this.routing.privacyPagePath;
   public readonly textResized: Observable<void> = this.textSize.resized.asObservable();
+
+  public startAnalytics(): void {
+    this.analyticsConsent.start();
+  }
+
+  public chooseCookies(choice: ConsentChoice): void {
+    this.analyticsConsent.choose(choice);
+  }
+
+  public reopenCookieNotice(): void {
+    this.analyticsConsent.reopenNotice();
+  }
 
   public setLanguage(lang: string): void {
     this.i18n.setLanguage(lang);

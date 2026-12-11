@@ -15,6 +15,7 @@ export interface PageRecord {
   readonly type: string;
   readonly lang: string;
   readonly status?: PageStatus;
+  readonly hiddenFromNav?: boolean;
   readonly location?: string;
   readonly metadata?: Record<string, unknown>;
 }
@@ -32,6 +33,7 @@ export interface CreatePageInput {
   readonly type: string;
   readonly lang: string;
   readonly status?: PageStatus;
+  readonly hiddenFromNav?: boolean;
   readonly location?: string;
   readonly metadata?: Record<string, unknown>;
 }
@@ -42,6 +44,7 @@ export interface UpdatePageInput {
   readonly type?: string;
   readonly lang?: string;
   readonly status?: PageStatus;
+  readonly hiddenFromNav?: boolean;
   readonly location?: string;
   readonly metadata?: Record<string, unknown>;
 }
@@ -95,6 +98,7 @@ export class PagesService {
         type: payload.type,
         lang: payload.lang,
         status: payload.status ?? 'published',
+        hiddenFromNav: payload.hiddenFromNav ?? false,
         location: payload.location ?? null,
         metadata: payload.metadata ?? null,
       })
@@ -174,6 +178,7 @@ function buildPagePatch(payload: UpdatePageInput): Partial<typeof pages.$inferIn
     ...(payload.type !== undefined ? { type: payload.type } : {}),
     ...(payload.lang !== undefined ? { lang: payload.lang } : {}),
     ...(payload.status !== undefined ? { status: payload.status } : {}),
+    ...(payload.hiddenFromNav !== undefined ? { hiddenFromNav: payload.hiddenFromNav } : {}),
     ...(payload.location !== undefined ? { location: payload.location } : {}),
     ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
   };
@@ -190,6 +195,7 @@ function toPageRecord(row: Record<string, unknown>): PageRecord {
     type: typeof row['type'] === 'string' ? row['type'] : '',
     lang: typeof row['lang'] === 'string' ? row['lang'] : '',
     status,
+    hiddenFromNav: row['hiddenFromNav'] === true || row['hidden_from_nav'] === true,
     ...(location !== undefined ? { location } : {}),
     ...(metadata !== undefined ? { metadata } : {}),
   };

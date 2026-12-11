@@ -8,7 +8,7 @@ import {
   CmsRouteTable,
   CmsUrl
 } from '../../domain/models/cms.interface';
-import { buildCmsRouteTable, buildRouteOrder } from '../../domain/utils/cms-route-table.utils';
+import { buildCmsRouteTable, buildRouteOrder, toRouteKey } from '../../domain/utils/cms-route-table.utils';
 import { UiErrorService } from './ui-error.service';
 import { I18nService, SUPPORTED_LANGUAGES } from './i18n.service';
 
@@ -33,6 +33,14 @@ export class RoutingService {
   public readonly routeOrder: Signal<readonly CmsRouteOrderEntry[]> = computed(() => {
     const records = this.allUrlRecords();
     return records.length === 0 ? [] : buildRouteOrder(records, this.i18n.currentLangCode());
+  });
+
+  public readonly privacyPagePath: Signal<string | undefined> = computed(() => {
+    const lang = this.i18n.currentLangCode();
+    const record = this.allUrlRecords().find(
+      (candidate) => candidate.lang === lang && candidate.expand?.page_id?.hiddenFromNav === true
+    );
+    return record ? '/' + toRouteKey(record) : undefined;
   });
 
   public loadRoutes(): Promise<void> {

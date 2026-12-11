@@ -90,7 +90,7 @@ function validateCreatePage(body: unknown): CreatePageInput {
   if (!isRecord(body)) {
     throw new BadRequestException('Page payload must be an object');
   }
-  const { id, title, content, type, lang, status, location, metadata } = body;
+  const { id, title, content, type, lang, status, hiddenFromNav, location, metadata } = body;
   if (
     typeof title !== 'string' ||
     typeof content !== 'string' ||
@@ -106,6 +106,7 @@ function validateCreatePage(body: unknown): CreatePageInput {
     type,
     lang,
     ...(status !== undefined ? { status: parsePageStatus(status) } : {}),
+    ...(typeof hiddenFromNav === 'boolean' ? { hiddenFromNav } : {}),
     ...(typeof location === 'string' ? { location } : {}),
     ...(isRecord(metadata) ? { metadata } : {}),
   };
@@ -115,13 +116,14 @@ function validateUpdatePage(body: unknown): UpdatePageInput {
   if (!isRecord(body)) {
     throw new BadRequestException('Page payload must be an object');
   }
-  const { title, content, type, lang, status, location, metadata } = body;
+  const { title, content, type, lang, status, hiddenFromNav, location, metadata } = body;
   return {
     ...(typeof title === 'string' ? { title } : {}),
     ...(typeof content === 'string' ? { content } : {}),
     ...(typeof type === 'string' ? { type } : {}),
     ...(typeof lang === 'string' ? { lang } : {}),
     ...(status !== undefined ? { status: parsePageStatus(status) } : {}),
+    ...(typeof hiddenFromNav === 'boolean' ? { hiddenFromNav } : {}),
     ...(typeof location === 'string' ? { location } : {}),
     ...(isRecord(metadata) ? { metadata } : {}),
   };

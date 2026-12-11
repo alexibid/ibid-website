@@ -1,6 +1,7 @@
 /
 /de
 /de/architektur-laufbahn
+/de/datenschutzerklaerung
 /de/frontend-laufbahn
 /de/inhalt
 /de/kenntnisse-und-werkzeuge
@@ -19,6 +20,7 @@
 /en/oh-save-me
 /en/other-projects
 /en/papikapi
+/en/privacy-policy
 /en/skills-and-tools
 /en/tshirtsqfalam
 /es
@@ -28,6 +30,7 @@
 /es/oh-save-me
 /es/otros-proyectos
 /es/papikapi
+/es/politica-de-privacidad
 /es/practica-ibid
 /es/trayectoria-arquitectura
 /es/trayectoria-frontend
@@ -40,6 +43,7 @@
 /fr/papikapi
 /fr/parcours-architecture
 /fr/parcours-frontend
+/fr/politique-de-confidentialite
 /fr/pratique-ibid
 /fr/sommaire
 /fr/tshirtsqfalam
@@ -52,5 +56,6 @@
 /pt/papikapi
 /pt/percurso-arquitetura
 /pt/percurso-frontend
+/pt/politica-de-privacidade
 /pt/pratica-ibid
 /pt/tshirtsqfalam
