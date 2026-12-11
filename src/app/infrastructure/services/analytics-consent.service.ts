@@ -17,11 +17,13 @@ export class AnalyticsConsentService {
   private readonly document = inject(DOCUMENT);
   private readonly measurementId = environment.analyticsMeasurementId;
   private sendCommand: (...command: readonly unknown[]) => void = () => undefined;
+  private started = false;
 
   public readonly isNoticeOpen = signal(false);
 
   public start(): void {
-    if (!this.isBrowser || !this.measurementId) return;
+    if (!this.isBrowser || !this.measurementId || this.started) return;
+    this.started = true;
     this.installGtag();
     const stored = this.readChoice();
     if (stored) this.applyChoice(stored);
@@ -41,8 +43,8 @@ export class AnalyticsConsentService {
   private installGtag(): void {
     const dataLayer: unknown[] = [];
     Object.assign(this.document.defaultView ?? {}, { dataLayer });
-    this.sendCommand = function () {
-      dataLayer.push(arguments);
+    this.sendCommand = (...command: readonly unknown[]) => {
+      dataLayer.push(command);
     };
     this.sendCommand('consent', 'default', {
       ad_storage: 'denied',

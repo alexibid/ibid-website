@@ -2,6 +2,8 @@ import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { I18nService } from '../../../infrastructure/services/i18n.service';
+import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
+import { createMockContentReadRepository } from '../../../../mocks/i18n.mock';
 import { NotFound } from './not-found';
 
 describe('NotFound', () => {
@@ -13,6 +15,7 @@ describe('NotFound', () => {
       imports: [NotFound],
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: CONTENT_READ_REPOSITORY, useValue: createMockContentReadRepository() },
         provideRouter([])
       ]
     }).compileComponents();

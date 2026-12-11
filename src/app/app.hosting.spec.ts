@@ -9,15 +9,15 @@ describe('hosting header rules', () => {
     const files = [
       '500-fatal.html',
       'data.json',
+      'docs/feed.xml',
       'docs/notes.txt',
       'docs/sample.pdf',
-      'feed.xml',
       'index.csr.html',
-      'llms.txt',
       'manifest.webmanifest',
       'pages/en/intro.md',
       'pages/pt/sample.html',
-      'sample.pdf'
+      'sample.pdf',
+      'sub/foo.txt'
     ];
     const root = await HOSTING_BUILD.write(files);
 
@@ -33,6 +33,7 @@ describe('hosting header rules', () => {
     const pages = [
       'en/index.html',
       'index.html',
+      'llms.txt',
       'pt/chapter-one/index.html',
       'pt/index.html',
       'robots.txt',

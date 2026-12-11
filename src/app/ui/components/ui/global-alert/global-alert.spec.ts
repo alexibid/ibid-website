@@ -2,6 +2,8 @@ import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { I18nService } from '../../../../infrastructure/services/i18n.service';
 import { ErrorType, UiErrorService } from '../../../../infrastructure/services/ui-error.service';
+import { CONTENT_READ_REPOSITORY } from '../../../../infrastructure/tokens/content-repository.token';
+import { createMockContentReadRepository } from '../../../../../mocks/i18n.mock';
 import { GlobalAlertComponent } from './global-alert';
 
 describe('GlobalAlertComponent', () => {
@@ -24,7 +26,10 @@ describe('GlobalAlertComponent', () => {
     });
     await TestBed.configureTestingModule({
       imports: [GlobalAlertComponent],
-      providers: [{ provide: PLATFORM_ID, useValue: 'browser' }]
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: CONTENT_READ_REPOSITORY, useValue: createMockContentReadRepository() }
+      ]
     }).compileComponents();
 
     i18n = TestBed.inject(I18nService);
