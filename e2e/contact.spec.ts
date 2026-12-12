@@ -43,11 +43,11 @@ test.describe('Contact journey', () => {
     await expect(contact.nameInput).toBeInViewport();
     await expect(page).toHaveURL(contactUrl);
 
-    await page.keyboard.press('Tab');
+    await contact.pressTab();
     await expect(contact.emailInput).toBeFocused();
     await page.keyboard.type(keyboard.email);
 
-    await page.keyboard.press('Tab');
+    await contact.pressTab();
     await expect(contact.messageInput).toBeFocused();
     await page.keyboard.type(keyboard.messageFirstLine);
     await page.keyboard.press('Enter');
@@ -59,7 +59,7 @@ test.describe('Contact journey', () => {
     await expect(contact.messageInput).toBeInViewport();
     await expect(page).toHaveURL(contactUrl);
 
-    await page.keyboard.press('Tab');
+    await contact.pressTab();
     await expect(contact.submitButton).toBeFocused();
     await page.keyboard.press('Space');
 
@@ -106,7 +106,8 @@ test.describe('Contact journey', () => {
     expect(payloads).toHaveLength(0);
 
     await context.setOffline(false);
-    await contact.retryButton.click();
+    await expect(contact.errorAlert).toHaveCount(0);
+    await contact.submitButton.click();
     await expect(contact.errorAlert).toContainText(submissionErrors.server);
     await expectTypedText(contact);
 

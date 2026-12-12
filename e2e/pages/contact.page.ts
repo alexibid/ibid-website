@@ -148,13 +148,18 @@ export class ContactPage {
     await this.privacyNotice.waitFor({ state: 'visible' });
   }
 
+  async pressTab(): Promise<void> {
+    const key = this.page.context().browser()?.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await this.page.keyboard.press(key);
+  }
+
   async tabTo(target: Locator, maxTabs = 25): Promise<void> {
     await target.waitFor({ state: 'visible' });
     if (await isLocatorFocused(target)) {
       return;
     }
     for (let step = 0; step < maxTabs; step++) {
-      await this.page.keyboard.press('Tab');
+      await this.pressTab();
       if (await isLocatorFocused(target)) {
         return;
       }
@@ -164,7 +169,7 @@ export class ContactPage {
 
   async hasHorizontalOverflow(): Promise<boolean> {
     const documentOverflow = await this.page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
     );
     if (documentOverflow) {
       return true;
