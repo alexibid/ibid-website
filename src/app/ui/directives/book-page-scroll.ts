@@ -19,6 +19,16 @@ export function alignScrollToSpread(host: HTMLElement, totalCols: number): void 
   snapScrollToLayout(host, { lastPage: lastSpreadPageOf(totalCols, true), pageWidth, stepWidth: pageWidth / 2 });
 }
 
+export function scrollToLastPage(host: HTMLElement, totalCols: number, isDesktop: boolean): void {
+  const pageWidth = host.clientWidth;
+  if (pageWidth <= 0 || typeof host.scrollTo !== 'function') return;
+  const stepWidth = isDesktop ? pageWidth / 2 : pageWidth;
+  const lastPage = lastSpreadPageOf(totalCols, isDesktop);
+  const maxScroll = Math.max(0, (lastPage - 1) * stepWidth);
+  const targetLeft = Math.min(maxScroll, Math.max(0, host.scrollWidth - pageWidth));
+  host.scrollTo({ left: targetLeft, behavior: 'instant' });
+}
+
 export function scrollToAnchor(host: HTMLElement, anchorId: string): boolean {
   const targetElement = document.getElementById(anchorId);
   const viewportWidth = host.clientWidth;

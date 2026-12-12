@@ -57,7 +57,7 @@ export class Footer implements OnDestroy {
   }
 
   public navigateChapter(link: string | null, direction: number): void {
-    if (!link || this.bookService.isFlipping()) return;
-    this.globalState.navigateWithFlip(link, direction);
+    if (!link || this.bookService.isFlipping() || this.globalState.isTransitioning()) return;
+    this.globalState.navigateWithFlip(link, direction, { state: { turnDirection: direction } });
   }
 }

@@ -87,7 +87,7 @@ describe('Footer navigation failure', () => {
       await Promise.resolve();
       fixture.detectChanges();
 
-      expect(router.navigate).toHaveBeenCalledWith([chapterOneUrl]);
+      expect(router.navigate).toHaveBeenCalledWith([chapterOneUrl], { state: { turnDirection: 1 } });
       expect(consoleErrorSpy).not.toHaveBeenCalled();
       expect(unhandledRejections).toEqual([]);
       expect(stateService.isTransitioning()).toBe(false);

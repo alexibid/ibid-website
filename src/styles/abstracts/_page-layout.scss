@@ -2,15 +2,15 @@
   display: block;
   width: 100%;
   height: 100%;
-  padding: var(--book-margin);
+  padding: var(--book-margin) 0;
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: hidden;
   overflow-wrap: anywhere;
 
   column-fill: auto;
-  column-width: calc(var(--book-width-mobile) - 2 * var(--book-margin));
-  column-gap: calc(2 * var(--book-margin));
+  column-width: var(--book-width-mobile);
+  column-gap: 0;
 
   @media (min-width: 768px) {
     column-count: 2;

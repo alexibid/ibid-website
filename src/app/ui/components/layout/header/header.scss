@@ -6,7 +6,8 @@
   bottom: calc(50dvh + var(--book-height-mobile) / 2);
   left: 0;
   width: 100%;
-  z-index: 200;
+  z-index: 10000;
+  transform: translateZ(0);
   pointer-events: none;
   display: flex;
   justify-content: center;

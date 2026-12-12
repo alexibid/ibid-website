@@ -37,11 +37,10 @@ export class PageTurn {
       const isFlipping = this.bookService.isFlipping();
       const direction = this.bookService.flipDirection();
 
-      if (!isFlipping) {
-        this.flippedNext.set(false);
-        this.flippedPrev.set(false);
-        return;
-      }
+      this.flippedNext.set(false);
+      this.flippedPrev.set(false);
+
+      if (!isFlipping) return;
 
       let frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => this.turnLeaf(direction));

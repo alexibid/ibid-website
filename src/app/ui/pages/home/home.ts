@@ -7,6 +7,7 @@ import { CoverAutoOpenState } from '../../../application/state/cover-auto-open.s
 import { BookService } from '../../../application/state/book.service';
 import { estimateChapterPageCount } from '../chapter/chapter';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
+import { scrollToLastPage } from '../../directives/book-page-scroll';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
 import { PicturePreviewsDirective } from '../../directives/picture-previews.directive';
@@ -75,7 +76,9 @@ export class Home {
         const timerId = setTimeout(() => {
           if (!this.nav.hasFragment) {
             if (this.nav.isTurningBack() && !this.stateService.isDesktop()) {
-              this.nav.hostEl.scrollTo({ left: this.nav.hostEl.scrollWidth, behavior: 'instant' });
+              const host = this.nav.hostEl;
+              const totalCols = host.clientWidth > 0 ? Math.max(1, this.nav.columnsIn(host.scrollWidth)) : 1;
+              scrollToLastPage(host, totalCols, false);
             } else {
               this.nav.scrollToStart();
             }

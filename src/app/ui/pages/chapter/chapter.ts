@@ -12,6 +12,7 @@ import type { EstimateOptions } from '../../../domain/models/book-layout.model';
 import { countColumnPages } from '../../../domain/utils/column-count.utils';
 import { SiteFacade } from '../../../application/facades/site.facade';
 import { BookNavigationDirective, BookPageWindowDirective } from '../../directives/book-directives';
+import { scrollToLastPage as scrollHostToLastPage } from '../../directives/book-page-scroll';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
 import { PicturePreviewsDirective } from '../../directives/picture-previews.directive';
@@ -243,7 +244,9 @@ export class Chapter implements OnInit {
   }
 
   private scrollToLastPage(): void {
-    this.nav.hostEl.scrollTo({ left: this.nav.hostEl.scrollWidth, behavior: 'instant' });
+    const host = this.nav.hostEl;
+    const totalCols = host.clientWidth > 0 ? Math.max(1, this.nav.columnsIn(host.scrollWidth)) : 1;
+    scrollHostToLastPage(host, totalCols, this.stateService.isDesktop());
     this.nav.updateCurrentPage();
   }
 }

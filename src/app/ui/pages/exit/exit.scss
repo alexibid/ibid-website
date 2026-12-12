@@ -11,8 +11,7 @@
   @extend %contact-box;
   position: relative;
   max-width: var(--contact-form-max-width);
-  margin-top: var(--contact-form-top);
-  margin-bottom: var(--contact-block-gap);
+  margin: var(--contact-form-top) var(--book-margin) var(--contact-block-gap);
   padding: var(--contact-focus-clearance);
   &--banner {
     @include contact-compact-tokens;

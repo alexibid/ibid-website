@@ -19,6 +19,19 @@ export default defineConfig({
     {
       name: 'mobile',
       use: { ...devices['Pixel 5'], viewport: { width: 375, height: 844 } }
+    },
+    {
+      name: 'desktop-safari',
+      use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } }
+    },
+    {
+      name: 'mobile-safari',
+      use: {
+        ...devices['iPhone 15 Pro'],
+        viewport: { width: 402, height: 874 },
+        isMobile: true,
+        hasTouch: true
+      }
     }
   ],
   use: {

@@ -13,6 +13,13 @@ import { UiErrorService } from './ui-error.service';
 import { I18nService, SUPPORTED_LANGUAGES } from './i18n.service';
 
 const EMPTY_TABLE: CmsRouteTable = { pages: new Map(), translations: new Map() };
+const PRIVACY_SLUGS = new Set([
+  'politica-de-privacidade',
+  'privacy-policy',
+  'politica-de-privacidad',
+  'politique-de-confidentialite',
+  'datenschutzerklaerung'
+]);
 
 function isNetworkError(error: unknown): error is { readonly status?: number; readonly isAbort?: boolean } {
   return typeof error === 'object' && error !== null;
@@ -37,9 +44,16 @@ export class RoutingService {
 
   public readonly privacyPagePath: Signal<string | undefined> = computed(() => {
     const lang = this.i18n.currentLangCode();
-    const record = this.allUrlRecords().find(
-      (candidate) => candidate.lang === lang && candidate.expand?.page_id?.hiddenFromNav === true
-    );
+    const records = this.allUrlRecords();
+    const record =
+      records.find(
+        (candidate) => candidate.lang === lang && candidate.expand?.page_id?.hiddenFromNav === true
+      ) ??
+      records.find(
+        (candidate) =>
+          candidate.lang === lang &&
+          (candidate.expand?.page_id?.metadata?.location === 'X' || PRIVACY_SLUGS.has(candidate.url))
+      );
     return record ? '/' + toRouteKey(record) : undefined;
   });
 

@@ -130,7 +130,7 @@ describe('Chapter pagination', () => {
       const currentFooter = stateService.currentState();
       const expectedPageInChapter = isDesktop ? measuredPages - 1 : measuredPages;
 
-      expect(scrollTo).toHaveBeenLastCalledWith({ left: viewport.scrollWidth, behavior: 'instant' });
+      expect(scrollTo).toHaveBeenLastCalledWith({ left: viewport.scrollWidth - viewport.width, behavior: 'instant' });
       expect(bookService.currentChapterPage()).toBe(expectedPageInChapter);
       expect(currentFooter.page).toBe(expectedStart + expectedPageInChapter - 1);
       if (isDesktop) {

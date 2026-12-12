@@ -29,7 +29,7 @@
     0 10px 30px rgba(0, 0, 0, 0.1);
   --book-pages-edge-opacity: 1;
   --book-pages-opacity: 1;
-  --book-pages-clip: inset(var(--cover-reveal-bleed));
+  --book-pages-clip: none;
   --book-pages-transition:
     opacity 0s linear var(--cover-slide-duration),
     clip-path 0s linear calc(var(--cover-slide-duration) + var(--cover-turn-duration));
@@ -57,6 +57,7 @@
     --book-pages-texture: none;
     --book-pages-shadow: none;
     --book-pages-edge-opacity: 0;
+    --book-pages-clip: inset(var(--cover-reveal-bleed));
   }
 
   &--cover-closed {

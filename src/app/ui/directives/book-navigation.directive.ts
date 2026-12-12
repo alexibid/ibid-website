@@ -4,8 +4,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { BookService } from '../../application/state/book.service';
-import { readFeatureSides } from '../../infrastructure/services/book-layout-measure';
-import { turnCoverDelayMs } from '../../domain/utils/page-turn-timing.utils';
+import { readFeatureSides, readViewportWidth } from '../../infrastructure/services/book-layout-measure';
+import { turnCoverDelayMs, turnTimingOf } from '../../domain/utils/page-turn-timing.utils';
 import { StateService } from '../../application/state/state.service';
 import { CoverMotionState } from '../../application/state/cover-motion.state';
 import { fromEvent, merge } from 'rxjs';
@@ -122,7 +122,9 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   public isTurningBack(): boolean { return this.turningBack || this.readTurningBack(); }
 
   private readTurningBack(): boolean {
-    return typeof this.router.lastSuccessfulNavigation === 'function' && this.router.lastSuccessfulNavigation()?.extras.state?.['turnDirection'] === -1;
+    if (typeof this.router.lastSuccessfulNavigation !== 'function') return false;
+    const navigation = this.router.lastSuccessfulNavigation();
+    return navigation?.trigger !== 'popstate' && navigation?.extras.state?.['turnDirection'] === -1;
   }
 
   onFocusIn(event: FocusEvent): void {
@@ -197,13 +199,18 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   }
 
   private swapPageWhenCovered(direction: number): void {
+    const isDesktop = this.stateService.isDesktop();
+    const coverDelay = turnCoverDelayMs(direction);
+    const settleDelay = isDesktop
+      ? 500
+      : Math.max(50, turnTimingOf(direction, readViewportWidth()).endMs - coverDelay);
     const swap = (): void => {
       this.hostEl.scrollBy({ left: direction * this.hostEl.clientWidth, behavior: 'instant' });
       this.updateCurrentPage();
-      this.lockUntilScrollSettles();
+      this.lockUntilScrollSettles(settleDelay);
     };
-    if (this.stateService.isDesktop()) return swap();
-    this.pageSwapTimer = setTimeout(swap, turnCoverDelayMs(direction));
+    if (isDesktop) return swap();
+    this.pageSwapTimer = setTimeout(swap, coverDelay);
   }
 
   private scheduleRouteTransition(targetSlug: string, direction: number): void {
@@ -211,13 +218,13 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
     this.stateService.navigateWithFlip('/' + targetSlug, direction, { state: { turnDirection: direction } });
   }
 
-  public lockUntilScrollSettles(): void {
+  public lockUntilScrollSettles(delayMs = 500): void {
     clearTimeout(this.scrollLockTimer);
     this.isScrolling = true;
     this.scrollLockTimer = setTimeout(() => {
       this.isScrolling = false;
       this.updateCurrentPage();
-    }, 500);
+    }, delayMs);
   }
 
   public revealSectionFromCover(sectionId: string): void {

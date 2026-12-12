@@ -182,6 +182,28 @@
         "location": "front-cover",
         "seoDescription": "Fiktive Beschreibung des Testumschlags."
       }
+    },
+    {
+      "id": "mock-pt-chapter-privacy",
+      "title": "Política de privacidade",
+      "type": "chapter",
+      "lang": "pt",
+      "location": "X",
+      "hiddenFromNav": true,
+      "metadata": {
+        "location": "X"
+      }
+    },
+    {
+      "id": "mock-en-chapter-privacy",
+      "title": "Privacy policy",
+      "type": "chapter",
+      "lang": "en",
+      "location": "X",
+      "hiddenFromNav": true,
+      "metadata": {
+        "location": "X"
+      }
     }
   ],
   "urls": [
@@ -286,6 +308,18 @@
       "url": "",
       "lang": "de",
       "pageId": "mock-de-home-front-cover"
+    },
+    {
+      "id": "mock-pt-chapter-privacy-url",
+      "url": "politica-de-privacidade",
+      "lang": "pt",
+      "pageId": "mock-pt-chapter-privacy"
+    },
+    {
+      "id": "mock-en-chapter-privacy-url",
+      "url": "privacy-policy",
+      "lang": "en",
+      "pageId": "mock-en-chapter-privacy"
     }
   ],
   "media": []

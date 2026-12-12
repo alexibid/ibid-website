@@ -56,6 +56,12 @@
     @include contained-image(65vh, 70vh, 32px);
   }
 
+  > img:not(.img-feature),
+  .preface-content > img:not(.img-feature) {
+    width: calc(100% - 2 * var(--book-margin));
+    margin-inline: var(--book-margin);
+  }
+
   .img-feature {
     break-before: column;
     break-after: column;
@@ -67,8 +73,8 @@
     background-size: cover;
     border-radius: 0;
     box-sizing: border-box;
-    margin: calc(0px - var(--book-margin));
-    width: calc(100% + 2 * var(--book-margin));
+    margin: calc(0px - var(--book-margin)) 0;
+    width: 100%;
     max-width: none;
     height: var(--book-height-mobile);
     max-height: none;

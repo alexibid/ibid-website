@@ -1,7 +1,6 @@
 .book-cover-page--front {
-  @media (max-width: 767.98px) {
-    overflow: hidden;
-  }
+  overflow: hidden;
+  contain: layout paint;
 }
 
 .page-break-spacer {
@@ -21,7 +20,8 @@
 
 .index-list {
   list-style: none;
-  padding: 0;
+  padding: 0 var(--book-margin);
+  box-sizing: border-box;
   margin: 0 0 calc(2 * var(--text-unit)) 0;
   break-after: column;
 
