@@ -6,6 +6,7 @@ import { StateService } from '../../../../application/state/state.service';
 import { CoverMotionState } from '../../../../application/state/cover-motion.state';
 import { BookService } from '../../../../application/state/book.service';
 import { SiteFacade } from '../../../../application/facades/site.facade';
+import { PageType } from '../../../../domain/models/page-type.enum';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { PageTurn } from '../page-turn/page-turn';
 
@@ -58,6 +59,11 @@ export class Footer implements OnDestroy {
 
   public navigateChapter(link: string | null, direction: number): void {
     if (!link || this.bookService.isFlipping() || this.globalState.isTransitioning()) return;
+    if (direction === -1) {
+      const slug = this.globalState.resolveSlugFromUrl(link);
+      const target = this.bookService.routesMetadata().find(route => route.slug === slug);
+      if (target?.type === PageType.Home) this.coverMotion.open();
+    }
     this.globalState.navigateWithFlip(link, direction, { state: { turnDirection: direction } });
   }
 }

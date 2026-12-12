@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewEncapsulation, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BookFacade } from '../../../application/facades/book.facade';
@@ -39,8 +39,16 @@ function populateProbeContent(probe: HTMLElement, host: HTMLElement, page: CmsRo
   [numberElement.textContent, titleElement.textContent] = [locationLabel ? `${chapterPrefix} ${locationLabel}` : '', page.title];
   body.append(parseWithoutPictureFiles(parts.body));
   header.append(numberElement, titleElement);
-  probe.append(header, body);
-  prependProbeCover(probe, parts.cover);
+  if (parts.cover) {
+    probe.classList.add('book-page--segmented');
+    const flow = document.createElement('div');
+    flow.className = 'book-page book-page--flow';
+    flow.append(header, body);
+    probe.append(flow);
+    prependProbeCover(probe, parts.cover);
+  } else {
+    probe.append(header, body);
+  }
 }
 
 function afterNextRendering(): Promise<void> {
@@ -51,7 +59,9 @@ async function measureChapterWithDom(host: HTMLElement, page: CmsRouteData, opti
   const parent = host.parentElement;
   if (!parent || host.clientWidth <= 0 || host.clientHeight <= 0) return 0;
   const hostStyles = getComputedStyle(host);
-  if (hostStyles.columnCount === 'auto' && !(parseFloat(hostStyles.columnWidth) > 0)) return 0;
+  const flowEl = host.querySelector('.book-page--flow');
+  const flowStyles = flowEl ? getComputedStyle(flowEl) : hostStyles;
+  if (flowStyles.columnCount === 'auto' && !(parseFloat(flowStyles.columnWidth) > 0)) return 0;
   const probe = createChapterProbe(host);
   const columnWidth = options.isDesktop ? host.clientWidth / 2 : host.clientWidth;
   populateProbeContent(probe, host, page);
@@ -82,9 +92,10 @@ function sameRouteData(a: CmsRouteData | null, b: CmsRouteData | null): boolean 
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush, selector: 'website-chapter',
-  imports: [TranslatePipe, SafeHtmlPipe, PicturePreviewsDirective], templateUrl: './chapter.html',
+  encapsulation: ViewEncapsulation.None,
+  imports: [TranslatePipe, SafeHtmlPipe, PicturePreviewsDirective], templateUrl: './chapter.html', styleUrl: './chapter.scss',
   hostDirectives: [{ directive: BookNavigationDirective, outputs: ['pageMeasured'] }, BookPageWindowDirective],
-  host: { class: 'book-page', '(pageMeasured)': 'onPageMeasured($event)' }
+  host: { class: 'book-page', '[class.book-page--segmented]': '!!parts().cover', '(pageMeasured)': 'onPageMeasured($event)' }
 })
 export class Chapter implements OnInit {
   public readonly lang = input<string>();

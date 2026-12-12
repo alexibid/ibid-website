@@ -23,7 +23,7 @@ export function splitChapterCover(content: string): ChapterParts {
 export function prependProbeCover(probe: HTMLElement, cover: string): void {
   if (!cover) return;
   const element = document.createElement('div');
-  element.className = 'page-body';
+  element.className = 'page-body page-cover';
   element.append(parseWithoutPictureFiles(cover));
   probe.prepend(element);
 }

@@ -1,8 +1,19 @@
 @if (pageData(); as data) {
 @if (parts().cover) {
-<div class="page-body" [innerHTML]="parts().cover | safeHtml" [websitePicturePreviews]="parts().cover"></div>
-}
+<div class="page-body page-cover" [innerHTML]="parts().cover | safeHtml" [websitePicturePreviews]="parts().cover"></div>
+<div class="book-page book-page--flow">
+  <header class="page-header">
+    <div class="page-number">{{ 'chapter' | translate: ui() }} {{ chapterNumeral() }}</div>
+    <h1 class="page-title">{{ data.title }}</h1>
+  </header>
 
+  <article class="page-body drop-cap" [innerHTML]="parts().body | safeHtml" [websitePicturePreviews]="parts().body"></article>
+
+  @if (needsBlankPage()) {
+  <div class="page-blank"></div>
+  }
+</div>
+} @else {
 <header class="page-header">
   <div class="page-number">{{ 'chapter' | translate: ui() }} {{ chapterNumeral() }}</div>
   <h1 class="page-title">{{ data.title }}</h1>
@@ -12,5 +23,6 @@
 
 @if (needsBlankPage()) {
 <div class="page-blank"></div>
+}
 }
 }

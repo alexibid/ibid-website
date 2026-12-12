@@ -10,7 +10,7 @@ export interface PageBlock {
 export function collectBlocks(host: HTMLElement, stride: number): readonly PageBlock[] {
   if (stride <= 0) return [];
   const origin = columnOriginOf(host);
-  return Array.from(host.querySelectorAll<HTMLElement>(':scope > .page-body > *'))
+  return Array.from(host.querySelectorAll<HTMLElement>(':scope > .page-body > *, :scope > .book-page--flow > .page-body > *'))
     .flatMap(element => blockOf(element, origin, stride));
 }
 

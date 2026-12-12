@@ -32,6 +32,7 @@ export class CoverMotionState {
   }
 
   public open(): void {
+    if (this.position() === 'open') return;
     this.position.set('open');
     if (this.prefersReducedMotion()) return;
     this.beginTurn();

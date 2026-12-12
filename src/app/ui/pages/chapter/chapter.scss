@@ -1,0 +1,30 @@
+.book-page--segmented {
+  display: flex;
+  padding: 0;
+  column-count: auto;
+  column-width: auto;
+}
+
+.book-page--flow {
+  flex: 0 0 100%;
+  width: 100%;
+  overflow: visible;
+  transform: none;
+
+  @media (min-width: 768px) {
+    flex: 0 0 50%;
+    width: 50%;
+    column-count: auto;
+    column-width: calc(var(--book-width-desktop) / 2);
+  }
+}
+
+.page-cover .img-feature {
+  flex: 0 0 100%;
+  margin: 0;
+  height: 100%;
+
+  @media (min-width: 768px) {
+    flex: 0 0 50%;
+  }
+}

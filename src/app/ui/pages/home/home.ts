@@ -73,21 +73,16 @@ export class Home {
       const sections = this.sections();
       if (sections.length > 0 && this.stateService.isBrowser) {
         this.nav.resetBlankPage();
+        this.positionInitialPage();
+        const rafId = requestAnimationFrame(() => this.positionInitialPage());
         const timerId = setTimeout(() => {
-          if (!this.nav.hasFragment) {
-            if (this.nav.isTurningBack() && !this.stateService.isDesktop()) {
-              const host = this.nav.hostEl;
-              const totalCols = host.clientWidth > 0 ? Math.max(1, this.nav.columnsIn(host.scrollWidth)) : 1;
-              scrollToLastPage(host, totalCols, false);
-            } else {
-              this.nav.scrollToStart();
-            }
-          } else {
-            this.nav.triggerScroll();
-          }
+          this.positionInitialPage();
           this.nav.measurePage();
         }, 100);
-        onCleanup(() => clearTimeout(timerId));
+        onCleanup(() => {
+          cancelAnimationFrame(rafId);
+          clearTimeout(timerId);
+        });
       }
     });
 
@@ -121,6 +116,21 @@ export class Home {
   private revealRequestedIndex(): void {
     this.bookService.dismissIndexReveal();
     this.nav.revealSection(INDEX_SECTION_ID);
+  }
+
+  private positionInitialPage(): void {
+    if (this.nav.hasFragment) {
+      this.nav.triggerScroll();
+      return;
+    }
+    if (this.nav.isTurningBack()) {
+      const host = this.nav.hostEl;
+      const totalCols = host.clientWidth > 0 ? Math.max(1, this.nav.columnsIn(host.scrollWidth)) : 1;
+      scrollToLastPage(host, totalCols, this.stateService.isDesktop());
+      this.nav.updateCurrentPage();
+      return;
+    }
+    this.nav.scrollToStart();
   }
 
   protected onPageMeasured(totalCols: number): void {

@@ -114,6 +114,7 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
     this.turningBack = this.readTurningBack();
     const slug = this.currentSlug;
     this.bookService.setActiveChapter(slug);
+    if (this.turningBack) this.frontCover.keepOpenWhenEntering(slug);
     const total = this.bookService.getChapterPages(slug);
     const lastPage = lastSpreadPageOf(total, this.stateService.isDesktop());
     this.bookService.setCurrentPage(this.turningBack ? lastPage : 1);
