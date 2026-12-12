@@ -497,12 +497,13 @@ test.describe('Book navigation and WebKit layout', () => {
           const hostRect = main.getBoundingClientRect();
           const coverRect = frontCover.getBoundingClientRect();
           const coverOpacity = parseFloat(getComputedStyle(frontCover).opacity);
+          const coverVisibility = getComputedStyle(frontCover).visibility;
           const inViewport =
             coverRect.width > 0 &&
             coverRect.height > 0 &&
             coverRect.right > hostRect.left + 2 &&
             coverRect.left < hostRect.right - 2;
-          if (inViewport && coverOpacity > 0) {
+          if (inViewport && coverOpacity > 0 && coverVisibility !== 'hidden') {
             samples.push({ kind: 'book-cover-page--front', t: Math.round(performance.now() - start) });
           }
         }
@@ -526,7 +527,8 @@ test.describe('Book navigation and WebKit layout', () => {
 
     await page.locator('.page-prev').click();
     await settleUrl(page, /\/pt(\/mock-indice)?(#page-\d+)?$/);
-    await expectElementInViewport(page, '#menu.index-section');
+    await expect(page.locator('#menu.index-section')).toBeVisible();
+    await expect(page.locator('website-frontoffice-layout')).not.toHaveClass(/frontoffice-layout--cover/);
 
     const flashSamples = await page.evaluate(() => {
       const target = window as unknown as {

@@ -25,6 +25,9 @@ const URLS: CmsUrl[] = MOCK_I18N_URLS.map((record) => ({
   expand: { page_id: PAGES.find((page) => page.id === record.page_id) ?? PAGES[0] }
 }));
 
+const PRODUCT_ROUTE_DATA = { title: 'tshirtsqfalam', lang: 'fr', location: 'V' } as const;
+const NOT_FOUND_ROUTE_DATA = { title: 'Page non trouvée', lang: 'fr', noindex: true } as const;
+
 function routesFor(component: Type<unknown>): Routes {
   const homes = ALL_SUPPORTED_LANGUAGE_CODES.map((lang) => ({
     path: lang,
@@ -37,7 +40,9 @@ function routesFor(component: Type<unknown>): Routes {
     }
   }));
   const preface = { path: 'en/preface', component, data: { title: 'Preface', lang: 'en', location: 'preface' } };
-  return [...homes, preface];
+  const product = { path: 'fr/tshirtsqfalam', component, data: PRODUCT_ROUTE_DATA };
+  const missing = { path: 'fr/introuvable', component, data: NOT_FOUND_ROUTE_DATA };
+  return [...homes, preface, product, missing];
 }
 
 export const SHARE_PAGE_FIXTURES = {
@@ -45,7 +50,7 @@ export const SHARE_PAGE_FIXTURES = {
   routesFor,
   headTags: [
     'link[rel="canonical"], link[rel="alternate"], meta[name="description"]',
-    'meta[property^="og:"], meta[name^="twitter:"], script[type="application/ld+json"]'
+    'meta[property^="og:"], meta[name^="twitter:"], meta[name="robots"], script[type="application/ld+json"]'
   ].join(', '),
   sharedPages: [
     {
@@ -63,6 +68,14 @@ export const SHARE_PAGE_FIXTURES = {
       locale: 'en_US'
     }
   ],
+  productPage: {
+    path: '/fr/tshirtsqfalam',
+    image: '/images/share-tshirtsqfalam.jpg',
+    alt: "Sweat bleu personnalisé dans l'application tshirtsqfalam",
+    otherLanguageUrl: '/en'
+  },
+  unmappedPage: { path: '/en/preface', image: '/images/share-en.jpg', alt: 'ibid. Fake en home — Fake role' },
+  notFoundPage: { path: '/fr/introuvable', documentTitle: 'ibid. | Page non trouvée' },
   person: {
     '@type': 'Person',
     name: 'Alexandre Santos',

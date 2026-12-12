@@ -1,6 +1,6 @@
-import type { EstimateOptions } from '../../domain/models/book-layout.model';
+import type { BookMeasurerPort, EstimateContext } from '../../domain/ports/book-measurer.port';
+import type { BrowserEnvironmentPort } from '../../domain/ports/browser-environment.port';
 import { BookService } from './book.service';
-import { buildPaginationViewportKey } from '../../infrastructure/services/book-layout-measure';
 import { readStoredPageCounts, writeStoredPageCounts } from '../../infrastructure/services/page-count-storage';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { PageType } from '../../domain/models/page-type.enum';
@@ -14,10 +14,11 @@ import type { ChapterPageCountsState } from './chapter-page-counts.state';
 export type BookPaginationDeps = {
   readonly bookService: BookService; readonly routingService: RoutingService;
   readonly contentRepo: ContentReadRepository; readonly counts: ChapterPageCountsState;
-  readonly isDesktop: boolean;
+  readonly isDesktop: boolean; readonly measurer: BookMeasurerPort;
+  readonly environment: BrowserEnvironmentPort;
 };
 
-export type ChapterEstimator = (host: HTMLElement, page: CmsRouteData, options: EstimateOptions) => number | Promise<number>;
+export type ChapterEstimator = (host: HTMLElement, page: CmsRouteData, options: EstimateContext) => number | Promise<number>;
 
 const BACKGROUND_REQUEST: ContentRequestOptions = { priority: 'low' };
 
@@ -30,7 +31,7 @@ function buildChapterViewportKey(host: HTMLElement, deps: BookPaginationDeps, sl
     const page = deps.routingService.getPage(slug);
     return `${slug}:${page.pageId}:${page.title.length}:${page.content.length}`;
   }).join('|');
-  return buildPaginationViewportKey(host, { isDesktop: deps.isDesktop, signature });
+  return deps.measurer.buildPaginationViewportKey(host, { isDesktop: deps.isDesktop, signature });
 }
 
 type ChapterPageEntry = { readonly slug: string; readonly page: CmsRouteData };
@@ -43,7 +44,7 @@ async function loadChapterPage(slug: string, deps: BookPaginationDeps): Promise<
 }
 
 async function loadChapterPages(slugs: readonly string[], deps: BookPaginationDeps): Promise<readonly ChapterPageEntry[]> {
-  await afterPageLoadIdle();
+  await afterPageLoadIdle(deps.environment);
   const loaded = await Promise.all(
     slugs.map(slug => loadChapterPage(slug, deps).then(entry => [entry], () => []))
   );
@@ -51,9 +52,9 @@ async function loadChapterPages(slugs: readonly string[], deps: BookPaginationDe
 }
 
 function scheduleFontResync(host: HTMLElement, deps: BookPaginationDeps, context: { readonly epoch: number; readonly estimate: ChapterEstimator }): void {
-  if (!document.fonts || document.fonts.status === 'loaded') return;
-  void document.fonts.ready.then(() => {
-    if (context.epoch === deps.counts.syncEpoch && host.isConnected && document.fonts.status === 'loaded') {
+  if (deps.environment.fontsLoaded()) return;
+  void deps.environment.whenFontsLoaded().then(() => {
+    if (context.epoch === deps.counts.syncEpoch && host.isConnected && deps.environment.fontsLoaded()) {
       void syncAllChapterPageCounts(host, deps, context.estimate);
     }
   });
@@ -89,14 +90,14 @@ async function runChapterSync(
 ): Promise<void> {
   const { slugs, epoch } = context;
   const pages = await loadChapterPages(slugs, deps);
-  const fontsReady = document.fonts?.ready ?? Promise.resolve();
+  const fontsReady = deps.environment.whenFontsLoaded();
   await Promise.race([fontsReady, new Promise(resolve => setTimeout(resolve, 250))]);
   if (epoch !== deps.counts.syncEpoch) return;
   scheduleFontResync(host, deps, { epoch, estimate });
   const key = buildChapterViewportKey(host, deps, slugs);
   const nextCache = new Map<string, number>();
   const estimated = new Map<string, number>();
-  const options: EstimateOptions = { isDesktop: deps.isDesktop };
+  const options: EstimateContext = { isDesktop: deps.isDesktop, measurer: deps.measurer };
   for (const { slug, page } of pages) {
     const measured = deps.counts.domMeasuredKeys.has(`${key}\0${slug}`);
     const count = measured ? deps.bookService.getChapterPages(slug) : await estimate(host, page, options);
@@ -104,7 +105,7 @@ async function runChapterSync(
     nextCache.set(slug, count);
     if (!measured) estimated.set(slug, count);
   }
-  if (document.fonts && document.fonts.status !== 'loaded') return;
+  if (!deps.environment.fontsLoaded()) return;
   estimated.forEach((count, slug) => deps.bookService.setPageCount(slug, count));
   deps.counts.countsByViewportKey.set(key, nextCache);
   writeStoredPageCounts(key, nextCache);

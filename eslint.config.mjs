@@ -28,7 +28,7 @@ const SIBLING_FACADE_IMPORTS = {
 };
 
 const TECHNICAL_SERVICE_IMPORTS = {
-  regex: '/infrastructure/(?!services/(book-layout-measure|text-lines)$)',
+  regex: '/infrastructure/',
   message: 'Screens reach technical services and the content source only through application facades.'
 };
 
@@ -47,6 +47,15 @@ const BOOK_STATE_HOLDERS = '/^(bookService|bookFacade|book)$/';
 const BOOK_STATE_WRITE_MESSAGE =
   'Screens read the book state and change it only by asking its owner (a BookService or BookFacade method).';
 
+const SCREEN_BROWSER_MESSAGE = 'Screens read the browser only through BROWSER_ENVIRONMENT.';
+
+const SCREEN_BROWSER_GLOBALS = ['window', 'matchMedia'].map(name => ({ name, message: SCREEN_BROWSER_MESSAGE }));
+
+const SCREEN_BROWSER_SYNTAX = {
+  selector: "MemberExpression[object.name='document'][property.name='fonts']",
+  message: SCREEN_BROWSER_MESSAGE
+};
+
 const BOOK_STATE_WRITES = [
   {
     selector: `CallExpression[callee.property.name=/^(set|update)$/][callee.object.object.property.name=${BOOK_STATE_HOLDERS}]`,
@@ -57,6 +66,25 @@ const BOOK_STATE_WRITES = [
     message: BOOK_STATE_WRITE_MESSAGE
   }
 ];
+
+const STATE_FACADE_IMPORTS = {
+  group: ['**/facades/**', '**/*.facade'],
+  message: 'Application state never imports a facade.'
+};
+
+const APPLICATION_GLOBALS = [
+  'window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'matchMedia', 'requestIdleCallback'
+];
+
+const APPLICATION_GLOBALS_RULE = {
+  'no-restricted-globals': [
+    'error',
+    ...APPLICATION_GLOBALS.map(name => ({
+      name,
+      message: 'Application code reads the browser only through BROWSER_ENVIRONMENT or a port.'
+    }))
+  ]
+};
 
 const restrictImports = (...patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
 
@@ -102,11 +130,22 @@ export default [
     rules: restrictImports(SCREEN_IMPORTS, SIBLING_FACADE_IMPORTS)
   },
   {
+    files: ['src/app/application/state/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: restrictImports(SCREEN_IMPORTS, STATE_FACADE_IMPORTS)
+  },
+  {
+    files: ['src/app/application/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: APPLICATION_GLOBALS_RULE
+  },
+  {
     files: ['src/app/ui/**/*.ts'],
     ignores: ['**/*.spec.ts'],
     rules: {
       ...restrictImports(TECHNICAL_SERVICE_IMPORTS, CONTENT_SOURCE_IMPORTS),
-      'no-restricted-syntax': ['error', ...BOOK_STATE_WRITES]
+      'no-restricted-globals': ['error', ...SCREEN_BROWSER_GLOBALS],
+      'no-restricted-syntax': ['error', ...BOOK_STATE_WRITES, SCREEN_BROWSER_SYNTAX]
     }
   },
   {

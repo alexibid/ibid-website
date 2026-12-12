@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, PendingTasks, TransferState, computed, inject } from '@angular/core';
+import { DestroyRef, Injectable, PendingTasks, TransferState, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CONTENT_READ_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
 import { ANTI_SPAM_TOKEN_PORT, CONTACT_ENDPOINT } from '../../infrastructure/tokens/contact.tokens';
@@ -6,24 +6,23 @@ import { FETCH } from '../../infrastructure/http/fetch.token';
 import { fetchOk } from '../../infrastructure/http/fetch-ok';
 import { RequestTimeoutError } from '../../infrastructure/http/http-request.errors';
 import { BookService } from '../state/book.service';
+import { BROWSER_ENVIRONMENT } from '../tokens/browser.tokens';
+import { sortExitSections } from '../../domain/utils/exit-sections.utils';
 import { classifyContactHttpError } from '../../infrastructure/services/contact-http-error.mapper';
 import { I18nService } from '../../infrastructure/services/i18n.service';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { ContactStore } from '../state/contact.store';
 import { readTransferredSections, writeTransferredSections } from '../state/page-sections.transfer';
-import { type ChapterEstimator, StateService } from '../state/state.service';
+import { type ChapterEstimator, syncAllChapterPageCounts } from '../state/chapter-page-counts';
+import { ViewportState } from '../state/viewport.state';
 import { PaginationDepsBuilder } from '../state/pagination-deps.builder';
 import { PageType } from '../../domain/models/page-type.enum';
 import type {
-  ContactFieldErrorCode, ContactFieldName,
-  ContactSubmissionErrorCode, ContactSubmissionPayload
+  ContactFieldName, ContactSubmissionErrorCode, ContactSubmissionPayload
 } from '../../domain/models/contact.model';
-import { CONTACT_FIELD_ERROR_KEYS, CONTACT_I18N } from '../../domain/constants/contact-i18n';
-import {
-  CONTACT_FIELD_ORDER,
-  normalizeMultiline,
-  normalizeSingleLine
-} from '../../domain/validators/contact-form.validator';
+import { CONTACT_I18N } from '../../domain/constants/contact-i18n';
+import { contactErrorKeysOf } from '../../domain/utils/contact-error-keys.utils';
+import { normalizeMultiline, normalizeSingleLine } from '../../domain/validators/contact-form.validator';
 
 const CONTACT_SUBMIT_TIMEOUT_MS = 15_000;
 
@@ -48,15 +47,17 @@ export class ContactFacade {
   private readonly endpoint = inject(CONTACT_ENDPOINT);
   private readonly antiSpam = inject(ANTI_SPAM_TOKEN_PORT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
+  private readonly onlineState = signal(this.environment.isOnline());
+  public readonly isOnline = this.onlineState.asReadonly();
   private readonly bookService = inject(BookService);
   private readonly i18n = inject(I18nService);
   private readonly routingService = inject(RoutingService);
-  private readonly stateService = inject(StateService);
+  private readonly viewport = inject(ViewportState);
   private readonly paginationDeps = inject(PaginationDepsBuilder);
   private readonly transferState = inject(TransferState);
   private readonly pendingTasks = inject(PendingTasks);
 
-  public readonly isBrowser = this.stateService.isBrowser;
   public readonly sections = computed(() => this.store.sections());
   public readonly isLoading = computed(() => this.store.isLoading());
   public readonly name = this.store.values.name;
@@ -76,33 +77,23 @@ export class ContactFacade {
   public readonly firstInvalidField = this.store.firstInvalidField;
   public readonly currentLang = this.i18n.currentLangCode.asReadonly();
   public readonly ui = this.i18n.ui;
-  public readonly isDesktop = this.stateService.isDesktop.asReadonly();
+  public readonly isDesktop = this.viewport.isDesktop.asReadonly();
   public readonly dynamicRouteOrder = this.bookService.dynamicRouteOrder;
 
-  public readonly errors = computed<ContactFormErrors>(() => {
-    const visible = this.visibleErrors();
-    const mapped: Partial<Record<ContactFieldName, string>> = {};
-
-    for (const field of CONTACT_FIELD_ORDER) {
-      const code = visible[field];
-      if (code !== undefined) {
-        const fieldKeys: Readonly<Partial<Record<ContactFieldErrorCode, string>>> =
-          CONTACT_FIELD_ERROR_KEYS[field];
-        const key = fieldKeys[code];
-        if (key !== undefined) {
-          mapped[field] = key;
-        }
-      }
-    }
-
-    return mapped;
-  });
+  public readonly errors = computed<ContactFormErrors>(() => contactErrorKeysOf(this.visibleErrors()));
 
   private activeSubmission: ActiveContactSubmission | undefined;
 
   constructor() {
     this.i18n.registerNamespace('contacts', CONTACT_I18N);
-    this.destroyRef.onDestroy(() => this.cancelPendingSubmission());
+    const stopListening = this.environment.subscribeOnlineChange(() => this.syncOnlineState());
+    this.destroyRef.onDestroy(() => { stopListening(); this.cancelPendingSubmission(); });
+  }
+
+  private syncOnlineState(): void {
+    const online = this.environment.isOnline();
+    this.onlineState.set(online);
+    if (online && this.store.submissionErrorCode() === 'offline') this.store.resetSubmission();
   }
 
   public initAntiSpam(): void {
@@ -140,7 +131,8 @@ export class ContactFacade {
       return Promise.resolve(true);
     }
 
-    if (this.isBrowser && !this.isOnline()) {
+    this.onlineState.set(this.environment.isOnline());
+    if (!this.onlineState()) {
       this.store.markFailed('offline');
       return Promise.resolve(false);
     }
@@ -176,16 +168,11 @@ export class ContactFacade {
     this.store.setLoading(true);
     try {
       const records = await this.repo.loadSections(PageType.Exit, lang);
-      const structuralOrder = ['contact-form', 'about', 'back-cover'];
-      const sorted = [...records].sort((a, b) => {
-        const locA = a.metadata?.location;
-        const locB = b.metadata?.location;
-        const orderA = locA && structuralOrder.indexOf(locA) !== -1 ? structuralOrder.indexOf(locA) : 99;
-        const orderB = locB && structuralOrder.indexOf(locB) !== -1 ? structuralOrder.indexOf(locB) : 99;
-        return orderA - orderB;
-      });
+      const sorted = sortExitSections(records);
       this.store.setSections(sorted);
-      if (!this.isBrowser) writeTransferredSections(this.transferState, PageType.Exit, { lang, sections: sorted });
+      this.environment.runOnServer(
+        () => writeTransferredSections(this.transferState, PageType.Exit, { lang, sections: sorted })
+      );
     } finally {
       this.store.setLoading(false);
       done();
@@ -201,15 +188,11 @@ export class ContactFacade {
   }
 
   public syncBookPagination(host: HTMLElement, estimate: ChapterEstimator): Promise<void> {
-    return this.stateService.syncAllChapterPageCounts(
+    return syncAllChapterPageCounts(
       host,
       this.paginationDeps.build(),
       estimate
     );
-  }
-
-  private isOnline(): boolean {
-    return !this.isBrowser || typeof navigator === 'undefined' || navigator.onLine !== false;
   }
 
   private buildSubmissionPayload(recaptchaToken: string): ContactSubmissionPayload {
@@ -278,7 +261,7 @@ export class ContactFacade {
     void this.postSubmission(payload, controller.signal)
       .then(
         () => this.completeSubmission(submission),
-        (error: unknown) => this.failSubmission(submission, classifyContactHttpError(error, this.isOnline()))
+        (error: unknown) => this.failSubmission(submission, classifyContactHttpError(error, this.environment.isOnline()))
       )
       .finally(settle);
   }

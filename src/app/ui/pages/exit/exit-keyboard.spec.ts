@@ -2,7 +2,7 @@ import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ContactFacade } from '../../../application/facades/contact.facade';
-import { StateService } from '../../../application/state/state.service';
+import { NavigationState } from '../../../application/state/navigation.state';
 import { PageType } from '../../../domain/models/page-type.enum';
 import { BookService } from '../../../application/state/book.service';
 import { ANTI_SPAM_TOKEN_PORT } from '../../../infrastructure/tokens/contact.tokens';
@@ -65,7 +65,7 @@ describe('Exit keyboard navigation guard', () => {
   let fixture: ComponentFixture<Exit>;
   let facade: ContactFacade;
   let bookService: BookService;
-  let stateService: StateService;
+  let navigation: NavigationState;
   let httpMock: FetchStub;
 
   beforeEach(async () => {
@@ -83,7 +83,7 @@ describe('Exit keyboard navigation guard', () => {
 
     facade = TestBed.inject(ContactFacade);
     bookService = TestBed.inject(BookService);
-    stateService = TestBed.inject(StateService);
+    navigation = TestBed.inject(NavigationState);
     fixture = TestBed.createComponent(Exit);
     Object.defineProperty(requireHost(fixture), 'scrollTo', { value: vi.fn(), configurable: true });
     fixture.componentRef.setInput('lang', CONTACT_FORM_FIXTURES.exitLang);
@@ -108,10 +108,10 @@ describe('Exit keyboard navigation guard', () => {
     const scrollBySpy = configureScrollableHost(root, midScrollLeft);
     bookService.setActivePageType(PageType.Exit);
     bookService.setCurrentPage(1);
-    stateService.prevLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[2].slug);
-    stateService.nextLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[3].slug);
+    navigation.prevLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[2].slug);
+    navigation.nextLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[3].slug);
     const triggerFlipSpy = vi.spyOn(bookService, 'triggerFlip');
-    const navigateSpy = vi.spyOn(stateService, 'navigateWithFlip');
+    const navigateSpy = vi.spyOn(navigation, 'navigateWithFlip');
 
     const fieldCases: readonly [HTMLInputElement | HTMLTextAreaElement, string][] = [
       [queryInput(root, '#name'), CONTACT_JOURNEY_FIXTURES.keyboard.name],
@@ -150,9 +150,9 @@ describe('Exit keyboard navigation guard', () => {
     const midScrollLeft = CONTACT_FORM_FIXTURES.viewportWidth;
     const scrollBySpy = configureScrollableHost(root, midScrollLeft);
     bookService.setActivePageType(PageType.Exit);
-    stateService.nextLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[3].slug);
+    navigation.nextLink.set('/' + BOOK_NAVIGATION_FIXTURES.routes[3].slug);
     const triggerFlipSpy = vi.spyOn(bookService, 'triggerFlip');
-    const navigateSpy = vi.spyOn(stateService, 'navigateWithFlip');
+    const navigateSpy = vi.spyOn(navigation, 'navigateWithFlip');
     const nameInput = queryInput(root, '#name');
 
     nameInput.focus();

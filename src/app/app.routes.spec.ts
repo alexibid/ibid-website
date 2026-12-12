@@ -11,7 +11,7 @@ import { routes } from './app.routes';
 import { RoutingService } from './infrastructure/services/routing.service';
 import { PageType } from './domain/models/page-type.enum';
 import { ContactFacade } from './application/facades/contact.facade';
-import { StateService } from './application/state/state.service';
+import { NavigationState } from './application/state/navigation.state';
 import { I18nService } from './infrastructure/services/i18n.service';
 import { MetaService } from './infrastructure/services/meta.service';
 import { CONTENT_READ_REPOSITORY } from './infrastructure/tokens/content-repository.token';
@@ -92,7 +92,7 @@ describe('production routes', () => {
 describe('published book', () => {
   async function openBook(): Promise<RouterTestingHarness> {
     const harness = await RouterTestingHarness.create();
-    TestBed.inject(StateService);
+    TestBed.inject(NavigationState);
     TestBed.inject(MetaService).init();
     return harness;
   }
@@ -148,6 +148,17 @@ describe('published book', () => {
 
     expect(router.url).toBe(PUBLISHED_BOOK.unknownUrl);
     expect(matchedPaths(router)).toContain('**');
+  });
+
+  it('should show the not-found page alone, in the language of the address, without the book frame or page arrows', async () => {
+    const harness = await openBook();
+
+    const root = await visit(harness, PUBLISHED_BOOK.unknownUrl);
+
+    expect(root.querySelector('website-not-found')).not.toBeNull();
+    PUBLISHED_BOOK.bookFrameTags.forEach((tag) => expect(root.querySelector(tag), tag).toBeNull());
+    expect(headingsOf(root)).toHaveLength(1);
+    expect(document.title).toBe(PUBLISHED_BOOK.unknownTitle);
   });
 
   it('should resolve every remaining prerendered route to a valid page and route unpublished draft URLs to the not-found page (SEO10)', async () => {

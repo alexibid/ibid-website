@@ -81,10 +81,11 @@ export class MetaService {
         this.titleService.setTitle(toDocumentTitle(data));
         this.applyDescription(metadataText(data, 'seoDescription'));
         this.cleanupSeoTags();
-        this.generateMetaTags(stringField(data, 'location'));
+        this.applyIndexing(data);
         this.shareTags.apply({
           lang: currentLang,
           path: this.router.url.split(/[?#]/)[0],
+          location: stringField(data, 'location'),
           title: toDocumentTitle(data),
           description: metadataText(data, 'seoDescription'),
           isPage: Boolean(stringField(data, 'location'))
@@ -98,6 +99,15 @@ export class MetaService {
     } else {
       this.metaTags.removeTag('name="description"');
     }
+  }
+
+  private applyIndexing(data: Data): void {
+    if (data['noindex'] === true) {
+      this.metaTags.updateTag({ name: 'robots', content: 'noindex' });
+      return;
+    }
+    this.metaTags.removeTag('name="robots"');
+    this.generateMetaTags(stringField(data, 'location'));
   }
 
   private cleanupSeoTags(): void {

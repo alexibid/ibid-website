@@ -1,10 +1,5 @@
-import { PAGE_IDLE_TIMEOUT_MS, afterPageLoadIdle } from './page-idle';
-
-type IdleCallbackStub = (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
-
-function stubReadyState(state: DocumentReadyState): void {
-  vi.spyOn(document, 'readyState', 'get').mockReturnValue(state);
-}
+import { createBrowserEnvironmentFake } from '../../../mocks/browser-fakes.mock';
+import { afterPageLoadIdle } from './page-idle';
 
 function trackSettled(promise: Promise<void>): () => boolean {
   let settled = false;
@@ -13,42 +8,27 @@ function trackSettled(promise: Promise<void>): () => boolean {
 }
 
 describe('afterPageLoadIdle', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
+  it('should stay pending until the browser reports the page idle and then resolve once', async () => {
+    const environment = createBrowserEnvironmentFake({ idle: 'manual' });
 
-  it('should wait for the window load event and then for an idle callback with a timeout', async () => {
-    stubReadyState('loading');
-    const queued: IdleRequestCallback[] = [];
-    const requestIdle = vi.fn<IdleCallbackStub>((callback) => queued.push(callback));
-    vi.stubGlobal('requestIdleCallback', requestIdle);
-
-    const idle = afterPageLoadIdle();
+    const idle = afterPageLoadIdle(environment);
     const isSettled = trackSettled(idle);
     await Promise.resolve();
-    expect(requestIdle).not.toHaveBeenCalled();
-
-    window.dispatchEvent(new Event('load'));
-    await Promise.resolve();
-    expect(requestIdle).toHaveBeenCalledWith(expect.any(Function), { timeout: PAGE_IDLE_TIMEOUT_MS });
     expect(isSettled()).toBe(false);
+    expect(environment.whenPageIdle).toHaveBeenCalledTimes(1);
 
-    queued.forEach((callback) => callback({ didTimeout: false, timeRemaining: () => 50 }));
+    environment.becomeIdle();
+
     await expect(idle).resolves.toBeUndefined();
   });
 
-  it('should fall back to a macrotask when requestIdleCallback is unavailable', async () => {
-    vi.useFakeTimers();
-    stubReadyState('complete');
-    vi.stubGlobal('requestIdleCallback', undefined);
+  it('should never resolve on a page that never becomes idle, such as the server render', async () => {
+    const environment = createBrowserEnvironmentFake({ idle: 'manual', platform: 'server' });
 
-    const isSettled = trackSettled(afterPageLoadIdle());
+    const isSettled = trackSettled(afterPageLoadIdle(environment));
     await Promise.resolve();
-    expect(isSettled()).toBe(false);
+    await Promise.resolve();
 
-    await vi.advanceTimersByTimeAsync(0);
-    expect(isSettled()).toBe(true);
+    expect(isSettled()).toBe(false);
   });
 });

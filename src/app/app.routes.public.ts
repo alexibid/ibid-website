@@ -4,6 +4,7 @@ import { FrontofficeLayout } from './ui/layouts/frontoffice-layout/frontoffice-l
 import { I18nService } from './infrastructure/services/i18n.service';
 import { canMatchCmsPage } from './infrastructure/guards/cms-page.guard';
 import { CMS_ROUTE_DATA_RESOLVERS } from './infrastructure/resolvers/cms-route-data.resolver';
+import { NOT_FOUND_ROUTE_DATA } from './infrastructure/resolvers/not-found-route-data.resolver';
 import { pageStylesheetResolver } from './infrastructure/resolvers/page-stylesheet.resolver';
 import { PageType } from './domain/models/page-type.enum';
 
@@ -38,12 +39,13 @@ export const PUBLIC_ROUTES: Routes = [
       { path: '', pathMatch: 'full', redirectTo: () => inject(I18nService).currentLangCode() },
       ...cmsPageRoutes(PageType.Home, HOME_PAGE),
       ...cmsPageRoutes(PageType.Chapter, CHAPTER_PAGE),
-      ...cmsPageRoutes(PageType.Exit, EXIT_PAGE),
-      {
-        path: '**',
-        loadComponent: () =>
-          import('./ui/components/not-found/not-found').then((page) => page.NotFound)
-      }
+      ...cmsPageRoutes(PageType.Exit, EXIT_PAGE)
     ]
+  },
+  {
+    path: '**',
+    loadComponent: () => import('./ui/components/not-found/not-found').then((page) => page.NotFound),
+    resolve: NOT_FOUND_ROUTE_DATA,
+    data: { noindex: true }
   }
 ];

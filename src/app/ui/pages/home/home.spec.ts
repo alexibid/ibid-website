@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { BookService } from '../../../application/state/book.service';
 import { BookFacade } from '../../../application/facades/book.facade';
-import { StateService } from '../../../application/state/state.service';
+import { ViewportState } from '../../../application/state/viewport.state';
 import { BOOK_NAVIGATION_FIXTURES } from '../../../../mocks/book-navigation.mock';
 import { I18nService } from '../../../infrastructure/services/i18n.service';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
@@ -98,15 +98,15 @@ describe('Home', () => {
 
   it('should count the book pages again once when the layout switches between phone and desktop', async () => {
     const bookService = TestBed.inject(BookService);
-    const stateService = TestBed.inject(StateService);
+    const viewport = TestBed.inject(ViewportState);
     const sync = vi.spyOn(TestBed.inject(BookFacade), 'syncBookPagination').mockResolvedValue();
     bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
-    stateService.isDesktop.set(true);
+    viewport.isDesktop.set(true);
     fixture.detectChanges();
     await fixture.whenStable();
     sync.mockClear();
 
-    stateService.isDesktop.set(false);
+    viewport.isDesktop.set(false);
     fixture.detectChanges();
     await fixture.whenStable();
 

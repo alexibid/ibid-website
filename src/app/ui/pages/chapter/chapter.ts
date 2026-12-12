@@ -2,13 +2,15 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewEncapsulati
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BookFacade } from '../../../application/facades/book.facade';
-import { StateService } from '../../../application/state/state.service';
+import { ViewportState } from '../../../application/state/viewport.state';
+import { BROWSER_ENVIRONMENT } from '../../../application/tokens/browser.tokens';
 import type { CmsPageMetadata, CmsRouteData } from '../../../domain/models/cms.interface';
 import { PageType } from '../../../domain/models/page-type.enum';
 import { evenedColumns } from '../../../domain/utils/page-balance.utils';
 import { isRecord, toPageType } from '../../../domain/models/static-routes.model';
 import { BookService } from '../../../application/state/book.service';
 import type { EstimateOptions } from '../../../domain/models/book-layout.model';
+import type { EstimateContext } from '../../../domain/ports/book-measurer.port';
 import { countColumnPages } from '../../../domain/utils/column-count.utils';
 import { SiteFacade } from '../../../application/facades/site.facade';
 import { BookNavigationDirective, BookPageWindowDirective } from '../../directives/book-directives';
@@ -75,7 +77,7 @@ async function measureChapterWithDom(host: HTMLElement, page: CmsRouteData, opti
   }
 }
 
-export async function estimateChapterPageCount(host: HTMLElement, page: CmsRouteData, options: EstimateOptions): Promise<number> {
+export async function estimateChapterPageCount(host: HTMLElement, page: CmsRouteData, options: EstimateContext): Promise<number> {
   const measuredColumns = await measureChapterWithDom(host, page, options);
   if (measuredColumns > 0) return measuredColumns;
   const { blocks, columnHeight } = buildFallbackBlocks(host, page, options);
@@ -109,8 +111,9 @@ export class Chapter implements OnInit {
   private readonly nav = inject(BookNavigationDirective);
   private readonly bookService = inject(BookService);
   private readonly bookFacade = inject(BookFacade);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
   private readonly route = inject(ActivatedRoute);
-  public readonly stateService = inject(StateService);
+  public readonly viewport = inject(ViewportState);
   protected readonly ui = inject(SiteFacade).ui;
 
   private readonly routePageData = signal<CmsRouteData | null>(null, { equal: sameRouteData });
@@ -161,34 +164,38 @@ export class Chapter implements OnInit {
     });
     effect(() => {
       const order = this.bookService.dynamicRouteOrder();
-      this.stateService.isDesktop();
-      if (order.length > 0 && this.stateService.isBrowser) {
-        void this.bookFacade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
+      this.viewport.isDesktop();
+      if (order.length > 0) {
+        this.environment.runInBrowser(() => {
+          void this.bookFacade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
+        });
       }
     });
 
     effect((onCleanup) => {
       const data = this.pageData();
-      if (!data || !data.content || !this.stateService.isBrowser) return;
-      untracked(() => {
-        this.nav.resetBlankPage();
-        this.landsOnLastPage = this.nav.isTurningBack();
-      });
-      const controller = new AbortController();
-      const rafId = requestAnimationFrame(() => {
-        if (controller.signal.aborted) return;
-        if (!this.address.isPending()) this.scrollToStartOrLastPage();
-        this.observeContentAssets(controller);
-      });
-      const timerId = setTimeout(() => {
-        if (this.landsOnLastPage) this.scrollToLastPage();
-        this.nav.measurePage();
-      }, 100);
-      onCleanup(() => {
-        controller.abort();
-        this.pendingAssets = 0;
-        cancelAnimationFrame(rafId);
-        clearTimeout(timerId);
+      if (!data || !data.content) return;
+      this.environment.runInBrowser(() => {
+        untracked(() => {
+          this.nav.resetBlankPage();
+          this.landsOnLastPage = this.nav.isTurningBack();
+        });
+        const controller = new AbortController();
+        const rafId = requestAnimationFrame(() => {
+          if (controller.signal.aborted) return;
+          if (!this.address.isPending()) this.scrollToStartOrLastPage();
+          this.observeContentAssets(controller);
+        });
+        const timerId = setTimeout(() => {
+          if (this.landsOnLastPage) this.scrollToLastPage();
+          this.nav.measurePage();
+        }, 100);
+        onCleanup(() => {
+          controller.abort();
+          this.pendingAssets = 0;
+          cancelAnimationFrame(rafId);
+          clearTimeout(timerId);
+        });
       });
     });
   }
@@ -243,9 +250,9 @@ export class Chapter implements OnInit {
       image.addEventListener('load', handleAssetSettled, { once: true, signal: controller.signal });
       image.addEventListener('error', handleAssetSettled, { once: true, signal: controller.signal });
     });
-    if (document.fonts && document.fonts.status !== 'loaded') {
+    if (!this.environment.fontsLoaded()) {
       this.pendingAssets++;
-      void document.fonts.ready.then(() => { if (!controller.signal.aborted) handleAssetSettled(); });
+      void this.environment.whenFontsLoaded().then(() => { if (!controller.signal.aborted) handleAssetSettled(); });
     }
   }
 
@@ -257,7 +264,7 @@ export class Chapter implements OnInit {
   private scrollToLastPage(): void {
     const host = this.nav.hostEl;
     const totalCols = host.clientWidth > 0 ? Math.max(1, this.nav.columnsIn(host.scrollWidth)) : 1;
-    scrollHostToLastPage(host, totalCols, this.stateService.isDesktop());
+    scrollHostToLastPage(host, totalCols, this.viewport.isDesktop());
     this.nav.updateCurrentPage();
   }
 }

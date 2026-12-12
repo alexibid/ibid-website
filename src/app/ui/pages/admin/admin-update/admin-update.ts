@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, PendingTasks, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { BROWSER_ENVIRONMENT } from '../../../../application/tokens/browser.tokens';
 import { AdminFacade } from '../../../../application/facades/admin.facade';
 import { CmsPage, CmsPagePayload, CmsUrl } from '../../../../domain/models/cms.interface';
 import { AdminForm } from '../admin-form/admin-form';
@@ -130,6 +131,7 @@ export default class AdminUpdate implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly pendingTasks = inject(PendingTasks);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
 
   public readonly adminForm = viewChild<AdminForm>('adminForm');
 
@@ -173,7 +175,7 @@ export default class AdminUpdate implements OnInit {
         const urlRecord = urls.find((u: CmsUrl) => u.page_id === id);
         if (urlRecord) {
           const fullUrl = '/' + urlRecord.lang + (urlRecord.url ? '/' + urlRecord.url : '');
-          window.open(fullUrl, '_blank');
+          this.environment.openInNewTab(fullUrl);
         }
         this.shouldViewAfterSave = false;
       }

@@ -61,7 +61,7 @@ export const BASE_URLS = [
   { id: 'url-3', url: '', lang: 'en', pageId: 'home-en-1' },
   { id: 'url-4', url: 'capitulo-1', lang: 'pt', pageId: 'chapter-pt-1' },
   { id: 'url-5', url: 'capitulo-1-es', lang: 'es', pageId: 'chapter-es-1' },
-  { id: 'url-6', url: 'coordonnees', lang: 'fr', pageId: 'exit-fr-1' }
+  { id: 'url-6', url: 'contact', lang: 'fr', pageId: 'exit-fr-1' }
 ];
 
 export const BASE_MEDIA = [

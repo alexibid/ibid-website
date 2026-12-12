@@ -1,8 +1,10 @@
-import { Component, DestroyRef, computed, effect, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BookFacade } from '../../../application/facades/book.facade';
 import { SiteFacade } from '../../../application/facades/site.facade';
-import { StateService } from '../../../application/state/state.service';
+import { ViewportState } from '../../../application/state/viewport.state';
+import { NavigationState } from '../../../application/state/navigation.state';
+import { BROWSER_ENVIRONMENT } from '../../../application/tokens/browser.tokens';
 import { CoverAutoOpenState } from '../../../application/state/cover-auto-open.state';
 import { BookService } from '../../../application/state/book.service';
 import { estimateChapterPageCount } from '../chapter/chapter';
@@ -39,12 +41,15 @@ export class Home {
   public readonly book = inject(BookFacade);
   private readonly site = inject(SiteFacade);
   protected readonly ui = this.site.ui;
-  public readonly stateService = inject(StateService);
+  public readonly viewport = inject(ViewportState);
+  public readonly navigation = inject(NavigationState);
   private readonly coverAutoOpen = inject(CoverAutoOpenState);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
 
   public readonly sections = this.book.sections;
   protected readonly needsBlankPage = this.nav.needsBlankPage.asReadonly();
+  protected readonly isPositioningBack = signal<boolean>(this.nav.isTurningBack());
   protected readonly isIndexPage = computed(() => this.location() === INDEX_LOCATION);
   protected readonly coverUrl = computed(() => `/${this.site.currentLang()}`);
 
@@ -63,25 +68,33 @@ export class Home {
     effect(() => {
       const order = this.bookService.dynamicRouteOrder();
       const sections = this.sections();
-      this.stateService.isDesktop();
-      if (order.length > 0 && sections.length > 0 && this.stateService.isBrowser) {
-        void this.book.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
+      this.viewport.isDesktop();
+      if (order.length > 0 && sections.length > 0) {
+        this.environment.runInBrowser(() => {
+          void this.book.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
+        });
       }
     });
 
     effect((onCleanup) => {
       const sections = this.sections();
-      if (sections.length > 0 && this.stateService.isBrowser) {
-        this.nav.resetBlankPage();
-        this.positionInitialPage();
-        const rafId = requestAnimationFrame(() => this.positionInitialPage());
-        const timerId = setTimeout(() => {
+      if (sections.length > 0) {
+        this.environment.runInBrowser(() => {
+          this.nav.resetBlankPage();
           this.positionInitialPage();
-          this.nav.measurePage();
-        }, 100);
-        onCleanup(() => {
-          cancelAnimationFrame(rafId);
-          clearTimeout(timerId);
+          const rafId = requestAnimationFrame(() => {
+            this.positionInitialPage();
+            this.isPositioningBack.set(false);
+          });
+          const timerId = setTimeout(() => {
+            this.positionInitialPage();
+            this.isPositioningBack.set(false);
+            this.nav.measurePage();
+          }, 100);
+          onCleanup(() => {
+            cancelAnimationFrame(rafId);
+            clearTimeout(timerId);
+          });
         });
       }
     });
@@ -92,18 +105,20 @@ export class Home {
 
   private scheduleIndexReveal(): void {
     effect((onCleanup) => {
-      if (this.sections().length === 0 || !this.stateService.isBrowser) return;
-      if (this.isIndexPage() && this.bookService.indexRevealRequested()) {
-        const requestedId = setTimeout(() => this.revealRequestedIndex());
-        onCleanup(() => clearTimeout(requestedId));
-        return;
-      }
-      if (!this.coverAutoOpen.isPending()) return;
-      const stopListening = this.coverAutoOpen.listenForUserInput();
-      const timerId = setTimeout(() => this.openCoverToIndex(), COVER_TO_INDEX_DELAY_MS);
-      onCleanup(() => {
-        clearTimeout(timerId);
-        stopListening();
+      if (this.sections().length === 0) return;
+      this.environment.runInBrowser(() => {
+        if (this.isIndexPage() && this.bookService.indexRevealRequested()) {
+          const requestedId = setTimeout(() => this.revealRequestedIndex());
+          onCleanup(() => clearTimeout(requestedId));
+          return;
+        }
+        if (!this.coverAutoOpen.isPending()) return;
+        const stopListening = this.coverAutoOpen.listenForUserInput();
+        const timerId = setTimeout(() => this.openCoverToIndex(), COVER_TO_INDEX_DELAY_MS);
+        onCleanup(() => {
+          clearTimeout(timerId);
+          stopListening();
+        });
       });
     });
   }
@@ -126,7 +141,7 @@ export class Home {
     if (this.nav.isTurningBack()) {
       const host = this.nav.hostEl;
       const totalCols = host.clientWidth > 0 ? Math.max(1, this.nav.columnsIn(host.scrollWidth)) : 1;
-      scrollToLastPage(host, totalCols, this.stateService.isDesktop());
+      scrollToLastPage(host, totalCols, this.viewport.isDesktop());
       this.nav.updateCurrentPage();
       return;
     }

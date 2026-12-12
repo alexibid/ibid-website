@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { BookService } from '../../application/state/book.service';
-import { StateService } from '../../application/state/state.service';
+import { NavigationState } from '../../application/state/navigation.state';
+import { ViewportState } from '../../application/state/viewport.state';
 import { CoverMotionState } from '../../application/state/cover-motion.state';
 import { PageType } from '../../domain/models/page-type.enum';
 
@@ -15,13 +16,14 @@ export interface BookFrontCoverHost {
 
 export class BookFrontCover {
   private readonly bookService = inject(BookService);
-  private readonly stateService = inject(StateService);
+  private readonly navigation = inject(NavigationState);
+  private readonly viewport = inject(ViewportState);
   private readonly coverMotion = inject(CoverMotionState);
 
   constructor(private readonly host: BookFrontCoverHost) {}
 
   public isTurn(direction: number): boolean {
-    if (!this.stateService.isCoverStage()) return false;
+    if (!this.navigation.isCoverStage()) return false;
     const isOpen = this.coverMotion.isOpen();
     if (direction === 1) return !isOpen;
     return direction === -1 && isOpen && this.isOnFirstPageAfterCover();
@@ -35,7 +37,7 @@ export class BookFrontCover {
   }
 
   public settleAfterLanding(): void {
-    if (!this.stateService.isCoverStage()) return;
+    if (!this.navigation.isCoverStage()) return;
     this.host.scrollToStart();
     this.coverMotion.endTurn();
   }
@@ -47,7 +49,7 @@ export class BookFrontCover {
   }
 
   public align(): void {
-    if (!this.stateService.isCoverStage()) return;
+    if (!this.navigation.isCoverStage()) return;
     const isOnCoverSpread = this.host.element.scrollLeft < COVER_EDGE_TOLERANCE_PX;
     if (this.coverMotion.isOpen() && isOnCoverSpread) return this.scrollPastCover();
     if (!isOnCoverSpread) this.coverMotion.open();
@@ -65,7 +67,7 @@ export class BookFrontCover {
 
   private scrollPastCover(): void {
     const { clientWidth, scrollWidth } = this.host.element;
-    const left = this.stateService.isDesktop() ? Math.max(clientWidth, scrollWidth - clientWidth) : clientWidth;
+    const left = this.viewport.isDesktop() ? Math.max(clientWidth, scrollWidth - clientWidth) : clientWidth;
     this.host.element.scrollTo({ left, behavior: 'instant' });
   }
 }

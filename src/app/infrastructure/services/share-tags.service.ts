@@ -8,6 +8,7 @@ import { buildShareTags, buildStructuredData, type ShareTag } from '../../domain
 export interface SharedPage {
   readonly lang: string;
   readonly path: string;
+  readonly location: string;
   readonly title: string;
   readonly description: string;
   readonly isPage: boolean;

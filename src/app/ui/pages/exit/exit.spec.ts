@@ -2,7 +2,7 @@ import { PLATFORM_ID, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ContactFacade } from '../../../application/facades/contact.facade';
-import { StateService } from '../../../application/state/state.service';
+import { NavigationState } from '../../../application/state/navigation.state';
 import { CONTACT_I18N } from '../../../domain/constants/contact-i18n';
 import { SUPPORTED_LANGUAGE_CODES } from '../../../domain/constants/languages';
 import { PageType } from '../../../domain/models/page-type.enum';
@@ -246,7 +246,7 @@ describe('Exit', () => {
 
   it('should isolate editing in #name, #email, and #message from book navigation when pressing Space, Arrow keys, Backspace, or Enter', () => {
     const root = requireHost(fixture);
-    const [bookService, stateService] = [TestBed.inject(BookService), TestBed.inject(StateService)];
+    const [bookService, navigation] = [TestBed.inject(BookService), TestBed.inject(NavigationState)];
     const bookNav = fixture.debugElement.injector.get(BookNavigationDirective);
     const [midScrollLeft, endScrollLeft] = [CONTACT_FORM_FIXTURES.viewportWidth, CONTACT_FORM_FIXTURES.scrollWidth - CONTACT_FORM_FIXTURES.viewportWidth];
     let scrollLeftValue = midScrollLeft;
@@ -259,9 +259,9 @@ describe('Exit', () => {
     });
     bookService.setActivePageType(PageType.Exit);
     bookService.setCurrentPage(1);
-    stateService.prevLink.set('/' + STATIC_HTML_FIXTURES.urls[1].url);
-    stateService.nextLink.set('/' + STATIC_HTML_FIXTURES.urls[3].url);
-    const [handleNavSpy, triggerFlipSpy, navigateSpy] = [vi.spyOn(bookNav, 'handleNavigation'), vi.spyOn(bookService, 'triggerFlip'), vi.spyOn(stateService, 'navigateWithFlip')];
+    navigation.prevLink.set('/' + STATIC_HTML_FIXTURES.urls[1].url);
+    navigation.nextLink.set('/' + STATIC_HTML_FIXTURES.urls[3].url);
+    const [handleNavSpy, triggerFlipSpy, navigateSpy] = [vi.spyOn(bookNav, 'handleNavigation'), vi.spyOn(bookService, 'triggerFlip'), vi.spyOn(navigation, 'navigateWithFlip')];
     const fieldCases: readonly [HTMLInputElement | HTMLTextAreaElement, string][] = [
       [queryInput(root, '#name'), CONTACT_FORM_FIXTURES.editedName], [queryInput(root, '#email'), CONTACT_FORM_FIXTURES.editedEmail], [queryTextArea(root, '#message'), CONTACT_FORM_FIXTURES.editedMessage]
     ];

@@ -7,8 +7,10 @@ import { ApiUnreachableError } from '../../../../infrastructure/repositories/api
 import {
   ADMIN_ERROR_FIXTURES,
   ADMIN_PAGE_FIXTURES,
+  ADMIN_URL_FIXTURES,
   createMockAdminRepository
 } from '../../../../../mocks/admin.mock';
+import { createBrowserEnvironmentFake, provideBrowserFakes } from '../../../../../mocks/browser-fakes.mock';
 
 describe('AdminUpdate', () => {
   let fixture: ComponentFixture<AdminUpdate>;
@@ -104,5 +106,54 @@ describe('AdminUpdate', () => {
       const alertBox = root.querySelector('[role="alert"], .error-message');
       expect(alertBox?.textContent).toContain(ADMIN_ERROR_FIXTURES.unreachableMessage);
     }
+  });
+});
+
+describe('AdminUpdate viewing the page after saving', () => {
+  async function startUpdate(pageId: string, hasUrl: boolean) {
+    const repository = createMockAdminRepository();
+    if (!hasUrl) repository.getUrls.mockResolvedValue(ADMIN_URL_FIXTURES.emptyUrls);
+    const environment = createBrowserEnvironmentFake();
+    await TestBed.configureTestingModule({
+      imports: [AdminUpdate],
+      providers: [
+        provideRouter([]),
+        provideQuillConfig({}),
+        ...provideBrowserFakes(environment),
+        { provide: ADMIN_CONTENT_REPOSITORY, useValue: repository },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: pageId }) } } }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(AdminUpdate);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { environment, repository, component: fixture.componentInstance };
+  }
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('should open the saved page in a new tab at its language and address, or at the language home', async () => {
+    const page = await startUpdate(ADMIN_PAGE_FIXTURES.primaryPage.id, true);
+    page.component.saveAndView();
+    await vi.waitFor(() => expect(page.environment.openInNewTab).toHaveBeenCalledWith('/pt/prefacio'));
+    TestBed.resetTestingModule();
+
+    const home = await startUpdate(ADMIN_PAGE_FIXTURES.secondaryPage.id, true);
+    home.component.saveAndView();
+
+    await vi.waitFor(() => expect(home.environment.openInNewTab).toHaveBeenCalledWith('/en'));
+  });
+
+  it('should not open a tab when no address belongs to the saved page', async () => {
+    const page = await startUpdate(ADMIN_PAGE_FIXTURES.primaryPage.id, false);
+
+    page.component.saveAndView();
+    await vi.waitFor(() => expect(page.repository.updatePage).toHaveBeenCalled());
+    await vi.waitFor(() => expect(page.repository.getUrls).toHaveBeenCalled());
+
+    expect(page.environment.openInNewTab).not.toHaveBeenCalled();
   });
 });

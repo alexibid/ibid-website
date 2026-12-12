@@ -1,17 +1,17 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { type PageWindowInput, pageAheadOf, pageWindowOf } from '../../domain/utils/page-window.utils';
 import { BookService } from './book.service';
-import { StateService } from './state.service';
+import { ViewportState } from './viewport.state';
 
 @Injectable({ providedIn: 'root' })
 export class PageWindowState {
   private readonly bookService = inject(BookService);
-  private readonly stateService = inject(StateService);
+  private readonly viewport = inject(ViewportState);
 
   private readonly windowInput = computed<PageWindowInput>(() => ({
     current: this.bookService.currentChapterPage(),
     total: this.bookService.getChapterPages(this.bookService.activeChapterSlug()),
-    isDesktop: this.stateService.isDesktop(),
+    isDesktop: this.viewport.isDesktop(),
     direction: this.bookService.flipDirection()
   }));
 

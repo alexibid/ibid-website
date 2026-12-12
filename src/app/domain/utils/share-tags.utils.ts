@@ -1,3 +1,5 @@
+import { SHARED_IMAGES, isSharedImageLocation } from '../constants/share-images';
+import { isSupportedLanguage } from '../constants/languages';
 import { SITE_AUTHOR, SITE_NAME, SITE_ORIGIN } from '../constants/site';
 
 export interface ShareTag {
@@ -9,6 +11,7 @@ export interface ShareTag {
 export interface ShareFields {
   readonly lang: string;
   readonly path: string;
+  readonly location: string;
   readonly title: string;
   readonly description: string;
   readonly homeTitle: string;
@@ -32,9 +35,24 @@ function twitter(key: string, content: string): ShareTag {
   return { attribute: 'name', key: `twitter:${key}`, content };
 }
 
+interface ShareImage {
+  readonly url: string;
+  readonly alt: string;
+}
+
+function resolveShareImage(fields: ShareFields): ShareImage {
+  if (isSharedImageLocation(fields.location) && isSupportedLanguage(fields.lang)) {
+    const shared = SHARED_IMAGES[fields.location];
+    return { url: `${SITE_ORIGIN}/images/${shared.file}`, alt: shared.alt[fields.lang] };
+  }
+  return {
+    url: `${SITE_ORIGIN}/images/share-${fields.lang}.jpg`,
+    alt: `${SITE_NAME} ${fields.homeTitle}`
+  };
+}
+
 export function buildShareTags(fields: ShareFields): readonly ShareTag[] {
-  const image = `${SITE_ORIGIN}/images/share-${fields.lang}.jpg`;
-  const imageAlt = `${SITE_NAME} ${fields.homeTitle}`;
+  const image = resolveShareImage(fields);
   const alternates = [...new Set(fields.languages)].filter((lang) => lang !== fields.lang);
   return [
     openGraph('type', 'website'),
@@ -44,16 +62,16 @@ export function buildShareTags(fields: ShareFields): readonly ShareTag[] {
     openGraph('url', `${SITE_ORIGIN}${fields.path}`),
     openGraph('locale', LOCALES[fields.lang] ?? ''),
     ...alternates.map((lang) => openGraph('locale:alternate', LOCALES[lang] ?? '')),
-    openGraph('image', image),
+    openGraph('image', image.url),
     openGraph('image:type', 'image/jpeg'),
     openGraph('image:width', '1200'),
     openGraph('image:height', '630'),
-    openGraph('image:alt', imageAlt),
+    openGraph('image:alt', image.alt),
     twitter('card', 'summary_large_image'),
     twitter('title', fields.title),
     twitter('description', fields.description),
-    twitter('image', image),
-    twitter('image:alt', imageAlt)
+    twitter('image', image.url),
+    twitter('image:alt', image.alt)
   ];
 }
 

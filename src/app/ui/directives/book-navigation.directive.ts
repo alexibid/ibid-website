@@ -1,18 +1,18 @@
-import {
-  AfterViewInit, DestroyRef, Directive, ElementRef, OnDestroy, OnInit, inject, output, signal
-} from '@angular/core';
+import { AfterViewInit, DestroyRef, Directive, ElementRef, OnDestroy, OnInit, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { BookService } from '../../application/state/book.service';
-import { readFeatureSides, readViewportWidth } from '../../infrastructure/services/book-layout-measure';
+import { BOOK_MEASURER, BROWSER_ENVIRONMENT } from '../../application/tokens/browser.tokens';
 import { turnCoverDelayMs, turnTimingOf } from '../../domain/utils/page-turn-timing.utils';
-import { StateService } from '../../application/state/state.service';
+import { NavigationState } from '../../application/state/navigation.state';
+import { ViewportState } from '../../application/state/viewport.state';
 import { CoverMotionState } from '../../application/state/cover-motion.state';
-import { fromEvent, merge } from 'rxjs';
+import { merge } from 'rxjs';
+import { viewportResizes } from './viewport-resizes';
 import { SiteFacade } from '../../application/facades/site.facade';
 import { debounceTime, filter } from 'rxjs/operators';
 import { focusScrollTargetOf, keyDirectionOf, ownsPageKeys, ownsPointerGesture, snapFocusScrollTo } from './book-navigation-target';
-import { columnsWithoutBlank, lastSpreadPageOf, needsBlankPage } from '../../domain/utils/page-balance.utils';
+import { isBlankPageOutOfBalance, lastSpreadPageOf } from '../../domain/utils/page-balance.utils';
 import { anchorOf, isFragmentOnlyNavigation } from './book-page-fragment';
 import { alignScrollToSinglePage, alignScrollToSpread, scrollToAnchor } from './book-page-scroll';
 import { BookFrontCover } from './book-front-cover';
@@ -33,9 +33,12 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly bookService = inject(BookService);
-  private readonly stateService = inject(StateService);
+  private readonly navigation = inject(NavigationState);
+  private readonly viewport = inject(ViewportState);
   private readonly coverMotion = inject(CoverMotionState);
   private readonly site = inject(SiteFacade);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
+  private readonly measurer = inject(BOOK_MEASURER);
   private readonly coverHost = {
     element: this.hostEl,
     updateCurrentPage: () => this.updateCurrentPage(),
@@ -49,7 +52,6 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   public readonly needsBlankPage = signal<boolean>(false);
 
   private readonly destroyRef = inject(DestroyRef);
-  private readonly isBrowser = this.stateService.isBrowser;
 
   private isScrolling = false;
   private turningBack = false;
@@ -63,16 +65,16 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
 
   get hostEl(): HTMLElement { return this.elRef.nativeElement; }
   get hasFragment(): boolean { return this.anchorTarget.length > 0; }
-  get currentSlug(): string { return this.stateService.resolveSlugFromUrl(this.router.url); }
+  get currentSlug(): string { return this.navigation.resolveSlugFromUrl(this.router.url); }
 
   get nextSlug(): string | null {
-    const link = this.stateService.nextLink();
-    return link === null ? null : this.stateService.resolveSlugFromUrl(link);
+    const link = this.navigation.nextLink();
+    return link === null ? null : this.navigation.resolveSlugFromUrl(link);
   }
 
   get prevSlug(): string | null {
-    const link = this.stateService.prevLink();
-    return link === null ? null : this.stateService.resolveSlugFromUrl(link);
+    const link = this.navigation.prevLink();
+    return link === null ? null : this.navigation.resolveSlugFromUrl(link);
   }
 
   public ngOnInit(): void {
@@ -87,11 +89,12 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngAfterViewInit(): void {
-    if (!this.isBrowser) return;
-    this.bookService.setActiveChapter(this.currentSlug);
-    merge(fromEvent(window, 'resize'), this.site.textResized)
-      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.measurePage());
+    this.environment.runInBrowser(() => {
+      this.bookService.setActiveChapter(this.currentSlug);
+      merge(viewportResizes(this.environment), this.site.textResized)
+        .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.measurePage());
+    });
   }
 
   ngOnDestroy(): void {
@@ -104,7 +107,7 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
     clearTimeout(this.remeasureTimer);
     clearTimeout(this.pageSwapTimer);
     this.backCover.cancel();
-    this.stateService.cancelScheduledNavigation();
+    this.navigation.cancelScheduledNavigation();
   }
 
   private onNavigationEnd(): void {
@@ -116,28 +119,29 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
     this.bookService.setActiveChapter(slug);
     if (this.turningBack) this.frontCover.keepOpenWhenEntering(slug);
     const total = this.bookService.getChapterPages(slug);
-    const lastPage = lastSpreadPageOf(total, this.stateService.isDesktop());
+    const lastPage = lastSpreadPageOf(total, this.viewport.isDesktop());
     this.bookService.setCurrentPage(this.turningBack ? lastPage : 1);
   }
 
   public isTurningBack(): boolean { return this.turningBack || this.readTurningBack(); }
 
   private readTurningBack(): boolean {
-    if (typeof this.router.lastSuccessfulNavigation !== 'function') return false;
-    const navigation = this.router.lastSuccessfulNavigation();
+    const current = typeof this.router.currentNavigation === 'function' ? this.router.currentNavigation() : null;
+    const last = typeof this.router.lastSuccessfulNavigation === 'function' ? this.router.lastSuccessfulNavigation() : null;
+    const navigation = current ?? last;
     return navigation?.trigger !== 'popstate' && navigation?.extras.state?.['turnDirection'] === -1;
   }
 
   onFocusIn(event: FocusEvent): void {
-    if (!this.isBrowser || this.stateService.isTransitioning()) return;
-    const targetScroll = focusScrollTargetOf(this.hostEl, event.target, this.stateService.isDesktop());
+    if (this.navigation.isTransitioning()) return;
+    const targetScroll = focusScrollTargetOf(this.hostEl, event.target, this.viewport.isDesktop());
     if (targetScroll === null) return;
-    if (this.stateService.isCoverStage() && !this.coverMotion.isOpen() && targetScroll > 0) this.coverMotion.open();
+    if (this.navigation.isCoverStage() && !this.coverMotion.isOpen() && targetScroll > 0) this.coverMotion.open();
     snapFocusScrollTo(this.hostEl, targetScroll, () => this.updateCurrentPage());
   }
 
   onKeyDown(event: KeyboardEvent): void {
-    if (!this.isBrowser || this.isScrolling || this.stateService.isTransitioning()) return;
+    if (this.isScrolling || this.navigation.isTransitioning()) return;
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
     if (ownsPageKeys(event)) return;
     const direction = keyDirectionOf(event.key);
@@ -147,19 +151,19 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   }
 
   onWheel(event: WheelEvent): void {
-    if (!this.isBrowser || this.isScrolling || this.stateService.isTransitioning()) return;
+    if (this.isScrolling || this.navigation.isTransitioning()) return;
     if (ownsPointerGesture(event.target)) return;
     if (Math.abs(event.deltaY) > 30) this.handleNavigation(event.deltaY > 0 ? 1 : -1);
   }
 
   onTouchStart(event: TouchEvent): void {
-    if (!this.isBrowser || event.touches.length === 0) return;
+    if (event.touches.length === 0) return;
     this.lastTouchX = event.touches[0].clientX;
     this.lastTouchY = event.touches[0].clientY;
   }
 
   onTouchMove(event: TouchEvent): void {
-    if (!this.isBrowser || this.isScrolling || this.stateService.isTransitioning()) return;
+    if (this.isScrolling || this.navigation.isTransitioning()) return;
     if (event.touches.length === 0 || ownsPointerGesture(event.target)) return;
     const { clientX, clientY } = event.touches[0];
     const deltaX = this.lastTouchX - clientX;
@@ -172,9 +176,9 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
 
   public handleNavigation(direction: number): void {
     const hostElement = this.hostEl;
-    if (!hostElement || this.isScrolling || this.stateService.isTransitioning()) return;
+    if (!hostElement || this.isScrolling || this.navigation.isTransitioning()) return;
     if (this.coverMotion.isTurning()) return;
-    if (!this.stateService.isDesktop() && this.bookService.isFlipping()) return;
+    if (!this.viewport.isDesktop() && this.bookService.isFlipping()) return;
 
     if (this.frontCover.isTurn(direction)) return this.frontCover.turn(direction);
     if (this.backCover.isTurn(direction)) return this.backCover.turn(direction);
@@ -200,11 +204,11 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   }
 
   private swapPageWhenCovered(direction: number): void {
-    const isDesktop = this.stateService.isDesktop();
+    const isDesktop = this.viewport.isDesktop();
     const coverDelay = turnCoverDelayMs(direction);
     const settleDelay = isDesktop
       ? 500
-      : Math.max(50, turnTimingOf(direction, readViewportWidth()).endMs - coverDelay);
+      : Math.max(50, turnTimingOf(direction, this.environment.viewportWidth()).endMs - coverDelay);
     const swap = (): void => {
       this.hostEl.scrollBy({ left: direction * this.hostEl.clientWidth, behavior: 'instant' });
       this.updateCurrentPage();
@@ -216,7 +220,7 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
 
   private scheduleRouteTransition(targetSlug: string, direction: number): void {
     this.clearTimers();
-    this.stateService.navigateWithFlip('/' + targetSlug, direction, { state: { turnDirection: direction } });
+    this.navigation.navigateWithFlip('/' + targetSlug, direction, { state: { turnDirection: direction } });
   }
 
   public lockUntilScrollSettles(delayMs = 500): void {
@@ -229,20 +233,20 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   }
 
   public revealSectionFromCover(sectionId: string): void {
-    const isIdle = !this.isScrolling && !this.stateService.isTransitioning();
+    const isIdle = !this.isScrolling && !this.navigation.isTransitioning();
     const isOnFrontCover = !this.coverMotion.isOpen() && this.hostEl.scrollLeft < 10;
-    if (!this.isBrowser || !isIdle || !isOnFrontCover) return;
+    if (!isIdle || !isOnFrontCover) return;
     this.revealSection(sectionId);
   }
 
   public revealSection(sectionId: string): void {
-    if (this.stateService.isCoverStage()) this.coverMotion.open();
+    if (this.navigation.isCoverStage()) this.coverMotion.open();
     this.anchorTarget = sectionId;
     this.triggerScroll();
   }
 
   public triggerScroll(): void {
-    if (!this.isBrowser || !this.anchorTarget) return;
+    if (!this.anchorTarget) return;
     clearTimeout(this.anchorScrollTimer);
     this.anchorScrollTimer = setTimeout(() => {
       if (scrollToAnchor(this.hostEl, this.anchorTarget)) this.updateCurrentPage();
@@ -250,9 +254,9 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   }
 
   public measurePage(): void {
-    if (!this.isBrowser || this.hostEl.clientWidth <= 0) return;
+    if (this.hostEl.clientWidth <= 0) return;
     const totalCols = Math.max(1, this.columnsIn(this.hostEl.scrollWidth));
-    if (this.isBlankPageOutOfBalance(totalCols)) return this.toggleBlankPage();
+    if (isBlankPageOutOfBalance(totalCols, this.needsBlankPage(), this.viewport.isDesktop())) return this.toggleBlankPage();
     this.frontCover.align();
     this.pageMeasured.emit(totalCols);
     this.alignScroll(totalCols);
@@ -260,16 +264,11 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   }
 
   private alignScroll(totalCols: number): void {
-    if (this.stateService.isDesktop()) alignScrollToSpread(this.hostEl, totalCols);
+    if (this.viewport.isDesktop()) alignScrollToSpread(this.hostEl, totalCols);
     else alignScrollToSinglePage(this.hostEl, totalCols);
   }
 
   public resetBlankPage(): void { this.needsBlankPage.set(false); }
-
-  private isBlankPageOutOfBalance(totalCols: number): boolean {
-    const columns = columnsWithoutBlank(totalCols, this.needsBlankPage());
-    return this.stateService.isDesktop() && needsBlankPage(columns, true) !== this.needsBlankPage();
-  }
 
   private toggleBlankPage(): void {
     this.needsBlankPage.update(needsBlank => !needsBlank);
@@ -278,22 +277,22 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
   }
 
   public columnsIn(width: number): number {
-    const columnWidth = this.stateService.isDesktop()
+    const columnWidth = this.viewport.isDesktop()
       ? this.hostEl.clientWidth / 2
       : this.hostEl.clientWidth;
     return Math.round(width / columnWidth);
   }
 
   public updateCurrentPage(): void {
-    this.bookService.setFeatureSides(readFeatureSides(this.hostEl));
-    if (!this.isBrowser || this.hostEl.clientWidth <= 0) return;
+    this.environment.runInBrowser(() => this.bookService.setFeatureSides(this.measurer.readFeatureSides(this.hostEl)));
+    if (this.hostEl.clientWidth <= 0) return;
     const scrollLeft = this.hostEl.scrollLeft;
     const current = scrollLeft < 10 ? 1 : this.columnsIn(scrollLeft) + 1;
     this.bookService.setCurrentPage(current);
   }
 
   public scrollToStart(): void {
-    if (!this.isBrowser || typeof this.hostEl.scrollTo !== 'function') return;
+    if (typeof this.hostEl.scrollTo !== 'function') return;
     this.hostEl.scrollTo({ left: 0, behavior: 'instant' });
     this.updateCurrentPage();
   }

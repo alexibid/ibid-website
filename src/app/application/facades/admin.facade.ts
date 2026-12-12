@@ -1,4 +1,5 @@
 import { Injectable, Injector, computed, inject, signal } from '@angular/core';
+import { AdminLanguageState } from '../state/admin-language.state';
 import { ADMIN_CONTENT_REPOSITORY } from '../../infrastructure/tokens/admin-content-repository.token';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { SUPPORTED_LANGUAGES } from '../../infrastructure/services/i18n.service';
@@ -13,9 +14,12 @@ import { locationToInt } from '../../domain/utils/location.utils';
 export class AdminFacade {
   private readonly repo = inject(ADMIN_CONTENT_REPOSITORY);
   private readonly injector = inject(Injector);
+  private readonly adminLanguage = inject(AdminLanguageState);
 
   public readonly supportedLanguages: readonly string[] = inject(SUPPORTED_LANGUAGES);
 
+  public readonly adminLang = this.adminLanguage.adminLang.asReadonly();
+  public readonly adminAction = this.adminLanguage.adminAction.asReadonly();
   public readonly lang = signal<string>('');
   public readonly isLoading = signal<boolean>(true);
   public readonly error = signal<string | null>(null);

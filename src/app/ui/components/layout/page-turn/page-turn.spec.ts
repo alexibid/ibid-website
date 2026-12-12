@@ -60,4 +60,21 @@ describe('PageTurn', () => {
     expect(host.classList.contains('page-turn--from-cover')).toBe(false);
     expect(host.classList.contains('page-turn--to-cover')).toBe(false);
   });
+
+  it('should not animate a leaf back when the turn ends, and keep the 3D faces from showing their back', () => {
+    const host = hostElementOf(fixture);
+    const rightLeaf = host.querySelector('.right-leaf');
+    const face = host.querySelector('.face');
+    if (!(rightLeaf instanceof HTMLElement) || !(face instanceof HTMLElement)) throw new Error('Leaf not rendered');
+
+    expect(getComputedStyle(rightLeaf).transitionDuration).toBe('0s');
+    expect(getComputedStyle(face).backfaceVisibility).toBe('hidden');
+    expect(getComputedStyle(host).transformStyle).not.toBe('preserve-3d');
+
+    bookService.triggerFlip(1);
+    fixture.detectChanges();
+
+    expect(rightLeaf.classList.contains('is-active')).toBe(true);
+    expect(getComputedStyle(rightLeaf).transitionDuration).not.toBe('0s');
+  });
 });

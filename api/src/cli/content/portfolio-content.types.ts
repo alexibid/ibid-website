@@ -26,7 +26,7 @@ export const EXIT_SLUGS_BY_LANG: Readonly<Record<SupportedLang, string>> = {
   pt: 'contactos',
   en: 'contacts',
   es: 'contacto',
-  fr: 'coordonnees',
+  fr: 'contact',
   de: 'kontakt',
 };
 

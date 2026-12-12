@@ -14,18 +14,54 @@ interface HostingHeaderRule {
   readonly headers: readonly HostingHeaderEntry[];
 }
 
+interface HostingRewrite {
+  readonly source: string;
+  readonly destination?: string;
+  readonly function?: unknown;
+}
+
+interface HostingRedirect {
+  readonly source: string;
+  readonly destination: string;
+  readonly type: number;
+}
+
 interface HostingSite {
   readonly target: string;
+  readonly public: string;
   readonly headers?: readonly HostingHeaderRule[];
+  readonly rewrites?: readonly HostingRewrite[];
+  readonly redirects?: readonly HostingRedirect[];
+}
+
+interface WebsiteHosting {
+  readonly public: string;
+  readonly rewrites: readonly HostingRewrite[];
+  readonly redirects: readonly HostingRedirect[];
 }
 
 const createdDirectories: string[] = [];
 
-function hostingRules(): readonly HostingHeaderRule[] {
+function websiteSite(): HostingSite {
   const config: { readonly hosting: readonly HostingSite[] } = JSON.parse(
     readFileSync('firebase.json', 'utf8')
   );
-  return config.hosting.find((candidate) => candidate.target === 'ibid-website')?.headers ?? [];
+  const site = config.hosting.find((candidate) => candidate.target === 'ibid-website');
+  if (site === undefined) throw new Error('firebase.json has no ibid-website hosting entry');
+  return site;
+}
+
+function hostingRules(): readonly HostingHeaderRule[] {
+  return websiteSite().headers ?? [];
+}
+
+function site(): WebsiteHosting {
+  const { public: folder, rewrites, redirects } = websiteSite();
+  return { public: folder, rewrites: rewrites ?? [], redirects: redirects ?? [] };
+}
+
+function rewritesToPage(): readonly HostingRewrite[] {
+  return site().rewrites.filter((rewrite) => rewrite.destination !== undefined);
 }
 
 function headersFor(url: string, key: string): readonly string[] {
@@ -69,6 +105,8 @@ export const HOSTING_BUILD = {
   list: listFiles,
   urlOf,
   headersFor,
+  site,
+  rewritesToPage,
   remove: async (): Promise<void> => {
     await Promise.all(
       createdDirectories.splice(0).map((path) => rm(path, { recursive: true, force: true }))

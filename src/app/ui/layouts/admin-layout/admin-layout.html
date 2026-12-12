@@ -13,17 +13,17 @@
         <a routerLink="/admin" class="admin-breadcrumbs__item admin-breadcrumbs__item--home">
           <span class="admin-breadcrumbs__icon">🏠</span>
         </a>
-        @if (globalState.adminLang()) {
+        @if (admin.adminLang()) {
           <span class="admin-breadcrumbs__separator">></span>
-          <a [routerLink]="['/admin', globalState.adminLang()]"
+          <a [routerLink]="['/admin', admin.adminLang()]"
             class="admin-breadcrumbs__item admin-breadcrumbs__item--lang">
-            {{ globalState.adminLang() | uppercase }}
+            {{ admin.adminLang() | uppercase }}
           </a>
         }
-        @if (globalState.adminAction()) {
+        @if (admin.adminAction()) {
           <span class="admin-breadcrumbs__separator">></span>
           <span class="admin-breadcrumbs__item admin-breadcrumbs__item--action">
-            {{ globalState.adminAction() | titlecase }}
+            {{ admin.adminAction() | titlecase }}
           </span>
         }
       </nav>

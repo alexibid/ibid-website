@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BookService } from '../state/book.service';
+import { ViewportState } from '../state/viewport.state';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { CONTENT_READ_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
 import { BookFacade } from './book.facade';
@@ -35,7 +36,7 @@ describe('ContactFacade pagination', () => {
     bookService.setRouteOrder([...routes]);
     contactFacade = TestBed.inject(ContactFacade);
     bookFacade = TestBed.inject(BookFacade);
-    bookFacade.stateService.isDesktop.set(true);
+    TestBed.inject(ViewportState).isDesktop.set(true);
   });
 
   afterEach(() => {

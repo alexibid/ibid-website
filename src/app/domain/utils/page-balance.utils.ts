@@ -10,6 +10,10 @@ export function columnsWithoutBlank(columns: number, hasBlankPage: boolean): num
   return hasBlankPage ? columns - 1 : columns;
 }
 
+export function isBlankPageOutOfBalance(totalCols: number, hasBlankPage: boolean, isDesktop: boolean): boolean {
+  return isDesktop && needsBlankPage(columnsWithoutBlank(totalCols, hasBlankPage), true) !== hasBlankPage;
+}
+
 export function lastSpreadPageOf(total: number, isDesktop: boolean): number {
   return Math.max(1, isDesktop && total % 2 === 0 ? total - 1 : total);
 }

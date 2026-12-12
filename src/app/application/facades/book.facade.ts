@@ -2,7 +2,8 @@ import { Injectable, PLATFORM_ID, PendingTasks, TransferState, inject, signal } 
 import { isPlatformServer } from '@angular/common';
 import { CONTENT_READ_REPOSITORY } from '../../infrastructure/tokens/content-repository.token';
 import { BookService } from '../state/book.service';
-import { type ChapterEstimator, StateService } from '../state/state.service';
+import { type ChapterEstimator, recordMeasuredChapterPage, syncAllChapterPageCounts } from '../state/chapter-page-counts';
+import { NavigationState } from '../state/navigation.state';
 import { PaginationDepsBuilder } from '../state/pagination-deps.builder';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 import { PageNumbersService } from '../state/page-numbers.service';
@@ -23,7 +24,7 @@ export class BookFacade {
   private readonly transferState = inject(TransferState);
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
   private readonly paginationDeps = inject(PaginationDepsBuilder);
-  public readonly stateService = inject(StateService);
+  public readonly navigation = inject(NavigationState);
 
   private readonly sectionsState = signal<readonly CmsPage[]>([]);
   private readonly currentChapterState = signal<CmsPage | null>(null);
@@ -118,20 +119,20 @@ export class BookFacade {
   }
 
   public syncBookPagination(host: HTMLElement, estimate: ChapterEstimator): Promise<void> {
-    return this.stateService.syncAllChapterPageCounts(host, this.paginationDeps.build(), estimate);
+    return syncAllChapterPageCounts(host, this.paginationDeps.build(), estimate);
   }
 
   public recordMeasuredChapterPage(
     host: HTMLElement, entry: { readonly slug: string; readonly totalCols: number }
   ): void {
-    this.stateService.recordMeasuredChapterPage(host, this.paginationDeps.build(), entry);
+    recordMeasuredChapterPage(host, this.paginationDeps.build(), entry);
   }
 
   private showHomeSections(sections: readonly CmsPage[]): void {
     this.sectionsState.set([...sections]);
     const frontCover = sections.find((s) => s.metadata?.location === 'front-cover');
     if (frontCover) {
-      this.stateService.coverData.set(frontCover);
+      this.navigation.coverData.set(frontCover);
     }
   }
 }

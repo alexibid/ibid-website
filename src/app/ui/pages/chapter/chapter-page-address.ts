@@ -1,7 +1,8 @@
 import { DestroyRef, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { StateService } from '../../../application/state/state.service';
+import { ViewportState } from '../../../application/state/viewport.state';
+import { BROWSER_ENVIRONMENT } from '../../../application/tokens/browser.tokens';
 import { PageType } from '../../../domain/models/page-type.enum';
 import {
   isPageFragment, nearestPageOf, pageFragmentOf, requestedPageOf
@@ -14,8 +15,9 @@ export class ChapterPageAddress {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly bookService = inject(BookService);
-  private readonly stateService = inject(StateService);
+  private readonly viewport = inject(ViewportState);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
 
   private pending = 0;
   private landedPage = 1;
@@ -25,16 +27,17 @@ export class ChapterPageAddress {
   constructor(private readonly nav: BookNavigationDirective) {}
 
   public start(): void {
-    if (!this.stateService.isBrowser) return;
-    this.route.fragment
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(fragment => this.onFragment(fragment ?? ''));
-    effect(() => {
-      const page = this.bookService.currentChapterPage();
-      untracked(() => this.writeAddress(page));
-    });
-    effect(() => {
-      if (this.bookService.isFlipping()) untracked(() => { this.pending = 0; });
+    this.environment.runInBrowser(() => {
+      this.route.fragment
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(fragment => this.onFragment(fragment ?? ''));
+      effect(() => {
+        const page = this.bookService.currentChapterPage();
+        untracked(() => this.writeAddress(page));
+      });
+      effect(() => {
+        if (this.bookService.isFlipping()) untracked(() => { this.pending = 0; });
+      });
     });
   }
 
@@ -43,7 +46,7 @@ export class ChapterPageAddress {
   }
 
   public land(totalPages: number): void {
-    const bounds = { total: totalPages, isDesktop: this.stateService.isDesktop() };
+    const bounds = { total: totalPages, isDesktop: this.viewport.isDesktop() };
     this.landedPage = nearestPageOf(this.pending, bounds);
     const hostEl = this.nav.hostEl;
     const columnWidth = hostEl.clientWidth / (bounds.isDesktop ? 2 : 1);

@@ -2,7 +2,7 @@ import { computed, signal, type WritableSignal } from '@angular/core';
 import { deepComputed } from '@ngrx/signals';
 import { vi, type Mock } from 'vitest';
 import type { ContactFacade, ContactFormErrors } from '../app/application/facades/contact.facade';
-import type { ChapterEstimator } from '../app/application/state/state.service';
+import type { ChapterEstimator } from '../app/application/state/chapter-page-counts';
 import {
   CONTACT_FIELD_ERROR_KEYS, CONTACT_I18N, CONTACT_SUBMISSION_ERROR_KEYS
 } from '../app/domain/constants/contact-i18n';
@@ -44,7 +44,6 @@ export interface MockContactFacade extends ContactFacadePublicApi {
   readonly setLoading: (value: boolean) => void;
   readonly setDesktop: (value: boolean) => void;
   readonly setDynamicRouteOrder: (order: readonly string[]) => void;
-  readonly setBrowser: (value: boolean) => void;
 }
 
 interface PendingMockSubmission {
@@ -88,7 +87,6 @@ function findFirstOverrideInvalidField(errors: ContactFormErrors): ContactFieldN
 
 export function createMockContactFacade(i18n: I18nService): MockContactFacade {
   i18n.registerNamespace('contacts', CONTACT_I18N);
-  let browserFlag = true;
   let sectionsOverridden = false;
   let submitHandler: MockContactSubmitHandler | null = null;
   let pendingSubmission: PendingMockSubmission | undefined;
@@ -211,7 +209,7 @@ export function createMockContactFacade(i18n: I18nService): MockContactFacade {
   });
 
   return {
-    get isBrowser(): boolean { return browserFlag; },
+    isOnline: signal(true).asReadonly(),
     sections: sectionsSignal.asReadonly(),
     isLoading: isLoadingSignal.asReadonly(),
     name: fieldSignals.name.asReadonly(),
@@ -279,7 +277,6 @@ export function createMockContactFacade(i18n: I18nService): MockContactFacade {
     },
     setLoading: (value) => { isLoadingSignal.set(value); },
     setDesktop: (value) => { isDesktopSignal.set(value); },
-    setDynamicRouteOrder: (order) => { dynamicRouteOrderSignal.set([...order]); },
-    setBrowser: (value) => { browserFlag = value; }
+    setDynamicRouteOrder: (order) => { dynamicRouteOrderSignal.set([...order]); }
   };
 }

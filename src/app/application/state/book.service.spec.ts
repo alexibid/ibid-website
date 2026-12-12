@@ -3,6 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { BOOK_NAVIGATION_FIXTURES } from '../../../mocks/book-navigation.mock';
 import { BookService } from './book.service';
 import { provideEmptyContentRepository } from '../../../mocks/content-repository.mock';
+import {
+  TURN_TIMING_ROWS,
+  createBrowserEnvironmentFake,
+  provideBrowserFakes
+} from '../../../mocks/browser-fakes.mock';
 
 describe('BookService', () => {
   let bookService: BookService;
@@ -65,5 +70,20 @@ describe('BookService', () => {
     exposed.forEach(state => expect(state).not.toHaveProperty('set'));
     expect(bookService.navigationRequest).not.toHaveProperty('next');
     expect(requests).toEqual([-1, 1]);
+  });
+
+  it.each(TURN_TIMING_ROWS)('should end a page turn on $label after the turn time of its width', ({ width, turnMs }) => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideEmptyContentRepository(), ...provideBrowserFakes(createBrowserEnvironmentFake({ viewportWidth: width }))]
+    });
+    const service = TestBed.inject(BookService);
+
+    service.triggerFlip(1);
+    vi.advanceTimersByTime(turnMs - 1);
+    expect(service.isFlipping()).toBe(true);
+    vi.advanceTimersByTime(1);
+
+    expect(service.isFlipping()).toBe(false);
   });
 });

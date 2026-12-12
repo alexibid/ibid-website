@@ -191,7 +191,8 @@
       "location": "X",
       "hiddenFromNav": true,
       "metadata": {
-        "location": "X"
+        "location": "X",
+        "seoDescription": "Descrição fictícia da política de privacidade de teste."
       }
     },
     {
@@ -202,7 +203,8 @@
       "location": "X",
       "hiddenFromNav": true,
       "metadata": {
-        "location": "X"
+        "location": "X",
+        "seoDescription": "Placeholder description of the test privacy policy."
       }
     }
   ],

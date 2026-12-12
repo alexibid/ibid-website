@@ -1,37 +1,28 @@
-import { Injectable, OnDestroy, computed, effect, inject, signal, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Injectable, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { Router, ActivatedRoute, NavigationEnd, type NavigationExtras } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { BookService } from './book.service';
+import { AdminLanguageState } from './admin-language.state';
+import { ViewportState } from './viewport.state';
+import { slugFromUrl } from '../../domain/utils/url-slug.utils';
 import { turnCoverDelayMs } from '../../domain/utils/page-turn-timing.utils';
 import { I18nService } from '../../infrastructure/services/i18n.service';
 import { PageType } from '../../domain/models/page-type.enum';
 import { CmsPage } from '../../domain/models/cms.interface';
 import { isPageType } from '../../domain/models/static-routes.model';
-import {
-  type BookPaginationDeps, type ChapterEstimator, recordMeasuredChapterPage, syncAllChapterPageCounts
-} from './chapter-page-counts';
-
-export {
-  recordMeasuredChapterPage, syncAllChapterPageCounts, type BookPaginationDeps, type ChapterEstimator
-} from './chapter-page-counts';
 
 @Injectable({
   providedIn: 'root'
 })
-export class StateService implements OnDestroy {
+export class NavigationState implements OnDestroy {
   private readonly bookService = inject(BookService);
   private readonly i18n = inject(I18nService);
   private readonly router = inject(Router, { optional: true });
   private readonly activatedRoute = inject(ActivatedRoute, { optional: true });
-  private readonly platformId = inject(PLATFORM_ID);
+  private readonly viewport = inject(ViewportState);
+  private readonly adminLanguage = inject(AdminLanguageState);
   private navigationTimer: ReturnType<typeof setTimeout> | undefined;
 
-  public readonly isBrowser = isPlatformBrowser(this.platformId);
-  public readonly isAdmin = signal<boolean>(false);
-  public readonly adminLang = signal<string | null>(null);
-  public readonly adminAction = signal<string | null>(null);
-  public readonly isDesktop = signal<boolean>(true);
   public readonly isTransitioning = signal<boolean>(false);
 
   public readonly prevLink = signal<string | null>(null);
@@ -41,7 +32,7 @@ export class StateService implements OnDestroy {
   public readonly backCoverData = signal<CmsPage | null>(null);
 
   public readonly isDesktopCoverStage = computed(
-    () => this.isDesktop() && this.bookService.activePageType() === PageType.Home
+    () => this.viewport.isDesktop() && this.bookService.activePageType() === PageType.Home
   );
 
   public readonly isCoverStage = computed(
@@ -56,7 +47,7 @@ export class StateService implements OnDestroy {
     if (type === PageType.Home && page === 1) return true;
     if (type === PageType.Exit) {
       const total = this.bookService.getChapterPages(slug);
-      return this.isDesktop() ? page >= total - 1 : page === total;
+      return this.viewport.isDesktop() ? page >= total - 1 : page === total;
     }
     return false;
   });
@@ -92,8 +83,8 @@ export class StateService implements OnDestroy {
     const spreadNumber = Math.ceil(absoluteColumnIndex / 2);
     return {
       page: absoluteColumnIndex, rightPage: spreadNumber * 2, leftPage: spreadNumber * 2 - 1,
-      pageInChapter, slug, lang: this.i18n.currentLangCode(), type, isAdmin: this.isAdmin(),
-      adminLang: this.adminLang(), adminAction: this.adminAction(),
+      pageInChapter, slug, lang: this.i18n.currentLangCode(), type, isAdmin: this.adminLanguage.isAdmin(),
+      adminLang: this.adminLanguage.adminLang(), adminAction: this.adminLanguage.adminAction(),
       isOnCover: this.isOnCover(), isGoingToCover: this.approachingCover()
     };
   });
@@ -108,13 +99,6 @@ export class StateService implements OnDestroy {
         this.i18n.currentLangCode()
       );
     });
-
-    if (this.isBrowser) {
-      this.isDesktop.set(window.innerWidth >= 768);
-      window.addEventListener('resize', () => {
-        this.isDesktop.set(window.innerWidth >= 768);
-      });
-    }
   }
 
   ngOnDestroy(): void {
@@ -128,7 +112,7 @@ export class StateService implements OnDestroy {
   }
 
   public resolveSlugFromUrl(rawUrl: string): string {
-    return rawUrl.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '');
+    return slugFromUrl(rawUrl);
   }
 
   public cancelScheduledNavigation(): void {
@@ -145,15 +129,7 @@ export class StateService implements OnDestroy {
       this.navigationTimer = undefined;
       const navPromise = extras ? this.router?.navigate([targetUrl], extras) : this.router?.navigate([targetUrl]);
       void Promise.resolve(navPromise).catch(() => false).finally(() => this.isTransitioning.set(false));
-    }, this.isDesktop() ? 450 : turnCoverDelayMs(direction));
-  }
-
-  public syncAllChapterPageCounts(host: HTMLElement, deps: BookPaginationDeps, estimate: ChapterEstimator): Promise<void> {
-    return syncAllChapterPageCounts(host, deps, estimate);
-  }
-
-  public recordMeasuredChapterPage(host: HTMLElement, deps: BookPaginationDeps, entry: { readonly slug: string; readonly totalCols: number }): void {
-    recordMeasuredChapterPage(host, deps, entry);
+    }, this.viewport.isDesktop() ? 450 : turnCoverDelayMs(direction));
   }
 
   private updateNavigationLinks(routes: readonly string[], slug: string, langRoute: string): void {
@@ -177,21 +153,7 @@ export class StateService implements OnDestroy {
         const slug = this.resolveSlugFromUrl(event.urlAfterRedirects);
         const url = slug ? '/' + slug : '/';
 
-        this.isAdmin.set(url.startsWith('/admin'));
-
-        const adminLangMatch = url.match(/\/admin\/([a-z]{2})(?:\/|$)/);
-        if (adminLangMatch) {
-          this.adminLang.set(adminLangMatch[1]);
-          if (this.isBrowser) localStorage.setItem('lastAdminLang', adminLangMatch[1]);
-        } else if (url === '/admin') {
-          this.adminLang.set(null);
-        } else if (url.startsWith('/admin/') && this.isBrowser) {
-          const saved = localStorage.getItem('lastAdminLang');
-          if (saved) this.adminLang.set(saved);
-        }
-
-        const actionMatch = url.match(/\/admin\/(create|update|read|delete)/);
-        this.adminAction.set(actionMatch ? actionMatch[1] : null);
+        this.adminLanguage.apply(url);
         this.bookService.setActiveChapter(slug);
 
         let route = this.activatedRoute ?? this.router?.routerState?.root ?? null;
@@ -200,7 +162,7 @@ export class StateService implements OnDestroy {
         if (isPageType(routeType)) this.bookService.setActivePageType(routeType);
 
         const routeLang: unknown = route?.snapshot.data['lang'];
-        if (!url.startsWith('/admin') && typeof routeLang === 'string' && routeLang !== this.i18n.currentLangCode()) {
+        if (!this.adminLanguage.isAdmin() && typeof routeLang === 'string' && routeLang !== this.i18n.currentLangCode()) {
           this.i18n.setLanguage(routeLang);
         }
 

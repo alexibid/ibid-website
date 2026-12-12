@@ -109,6 +109,8 @@ export const PUBLISHED_BOOK = {
   exitUrl: '/es/contacto',
   exitSlug: 'es/contacto',
   unknownUrl: '/es/pagina-que-no-existe',
+  unknownTitle: 'ibid. | Página no encontrada',
+  bookFrameTags: ['website-header', 'website-footer', 'website-page-turn'],
   coverTitle: BOOK_COVER.title,
   indexTitle: BOOK_INDEX.title,
   chapterTitle: BOOK_CHAPTER.title,

@@ -196,6 +196,17 @@ describe('BookNavigationDirective', () => {
     expect(bookService.currentChapterPage()).toBe(1);
   });
 
+  it('should open the first page, not the last one, when the browser back or forward button restores a turn-back entry', () => {
+    createDirective('/chapter-one', 0);
+    bookService.setPageCount('chapter-one', 3);
+    harness.router.lastSuccessfulNavigation.set(BOOK_NAVIGATION_SCENARIOS.browserBackState);
+
+    harness.router.events.next(new NavigationEnd(1, '/preface', '/chapter-one'));
+
+    expect(directive.isTurningBack()).toBe(false);
+    expect(bookService.currentChapterPage()).toBe(1);
+  });
+
   it.each<RouterOutcome>(['resolve', 'reject', 'pending'])(
     'should ignore rapid clicks in a chapter and during a page turn, then release the lock after navigation %s',
     async outcome => {

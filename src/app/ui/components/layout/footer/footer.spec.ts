@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CoverMotionState } from '../../../../application/state/cover-motion.state';
-import { StateService } from '../../../../application/state/state.service';
+import { NavigationState } from '../../../../application/state/navigation.state';
+import { ViewportState } from '../../../../application/state/viewport.state';
 import { PageType } from '../../../../domain/models/page-type.enum';
 import { BookService } from '../../../../application/state/book.service';
 import {
@@ -45,7 +46,8 @@ const { prefaceSlug, prefaceUrl, chapterOneUrl } = BOOK_NAVIGATION_FIXTURES;
 describe('Footer', () => {
   let fixture: ComponentFixture<Footer>;
   let bookService: BookService;
-  let stateService: StateService;
+  let viewport: ViewportState;
+  let navigation: NavigationState;
   let coverMotion: CoverMotionState;
   let router: ReturnType<typeof createRouterMock>;
 
@@ -59,7 +61,8 @@ describe('Footer', () => {
       providers: [{ provide: Router, useValue: router }, provideEmptyContentRepository()]
     }).compileComponents();
     bookService = TestBed.inject(BookService);
-    stateService = TestBed.inject(StateService);
+    viewport = TestBed.inject(ViewportState);
+    navigation = TestBed.inject(NavigationState);
     coverMotion = TestBed.inject(CoverMotionState);
     bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
     const pageTurn = TestBed.runInInjectionContext(() => new PageTurn());
@@ -80,7 +83,7 @@ describe('Footer', () => {
     bookService.setActivePageType(PageType.Chapter);
     bookService.setActiveChapter(prefaceSlug);
 
-    stateService.isDesktop.set(false);
+    viewport.isDesktop.set(false);
     bookService.setCurrentPage(1);
     fixture.detectChanges();
     expect(queryFooterEl(fixture, '.page-left')?.textContent?.trim()).toBe('1');
@@ -91,7 +94,7 @@ describe('Footer', () => {
     expect(queryFooterEl(fixture, '.page-left')?.textContent?.trim()).toBe('2');
     expect(queryFooterEl(fixture, '.page-right')?.textContent?.trim()).toBe('2');
 
-    stateService.isDesktop.set(true);
+    viewport.isDesktop.set(true);
     bookService.setCurrentPage(1);
     fixture.detectChanges();
     expect(queryFooterEl(fixture, '.page-left')?.textContent?.trim()).toBe('1');
@@ -116,7 +119,7 @@ describe('Footer', () => {
   it('should enable next and disable prev on closed desktop cover, and enable both when cover is open', () => {
     const requests: number[] = [];
     bookService.navigationRequest.subscribe(direction => requests.push(direction));
-    stateService.isDesktop.set(true);
+    viewport.isDesktop.set(true);
     bookService.setActivePageType(PageType.Home);
     bookService.setActiveChapter('');
     bookService.setPageCount('', 2);
@@ -146,7 +149,7 @@ describe('Footer', () => {
   it('should enable prev and next mid-chapter and at chapter boundaries, and disable next on exit last page or spread', () => {
     const requests: number[] = [];
     bookService.navigationRequest.subscribe(direction => requests.push(direction));
-    stateService.isDesktop.set(false);
+    viewport.isDesktop.set(false);
     bookService.setActivePageType(PageType.Chapter);
     bookService.setActiveChapter(prefaceSlug);
     bookService.setPageCount(prefaceSlug, 4);
@@ -178,7 +181,7 @@ describe('Footer', () => {
     expect(prevButton.disabled).toBe(false);
     expect(nextButton.disabled).toBe(true);
 
-    stateService.isDesktop.set(true);
+    viewport.isDesktop.set(true);
     bookService.setPageCount('exit', 4);
     bookService.setCurrentPage(1);
     fixture.detectChanges();
@@ -192,7 +195,7 @@ describe('Footer', () => {
   it('should ignore rapid chapter clicks while flipping and block page turns while chapter navigation timer is active', async () => {
     const requests: number[] = [];
     bookService.navigationRequest.subscribe(direction => requests.push(direction));
-    stateService.isDesktop.set(false);
+    viewport.isDesktop.set(false);
     bookService.setActivePageType(PageType.Chapter);
     bookService.setActiveChapter(prefaceSlug);
     bookService.setPageCount(prefaceSlug, 4);
@@ -206,7 +209,7 @@ describe('Footer', () => {
     chapterNext.click();
     expect(bookService.isFlipping()).toBe(true);
     expect(bookService.flipDirection()).toBe(1);
-    expect(stateService.isTransitioning()).toBe(true);
+    expect(navigation.isTransitioning()).toBe(true);
 
     chapterPrev.click();
     chapterNext.click();
@@ -218,7 +221,7 @@ describe('Footer', () => {
     await vi.advanceTimersByTimeAsync(BOOK_NAVIGATION_FIXTURES.navigationDelayMs);
     expect(router.navigate).toHaveBeenCalledTimes(1);
     expect(router.navigate).toHaveBeenCalledWith([chapterOneUrl], { state: { turnDirection: 1 } });
-    expect(stateService.isTransitioning()).toBe(false);
+    expect(navigation.isTransitioning()).toBe(false);
 
     await vi.advanceTimersByTimeAsync(BOOK_NAVIGATION_FIXTURES.navigationDelayMs);
     expect(bookService.isFlipping()).toBe(false);

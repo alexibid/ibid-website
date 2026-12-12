@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { StateService } from '../../../../application/state/state.service';
+import { NavigationState } from '../../../../application/state/navigation.state';
+import { ViewportState } from '../../../../application/state/viewport.state';
 import { PageType } from '../../../../domain/models/page-type.enum';
 import { BookService } from '../../../../application/state/book.service';
 import {
@@ -34,7 +35,8 @@ const { prefaceSlug, prefaceUrl, chapterOneUrl } = BOOK_NAVIGATION_FIXTURES;
 describe('Footer navigation failure', () => {
   let fixture: ComponentFixture<Footer>;
   let bookService: BookService;
-  let stateService: StateService;
+  let navigation: NavigationState;
+  let viewport: ViewportState;
   let router: ReturnType<typeof createRouterMock>;
 
   beforeEach(async () => {
@@ -47,7 +49,8 @@ describe('Footer navigation failure', () => {
       providers: [{ provide: Router, useValue: router }, provideEmptyContentRepository()]
     }).compileComponents();
     bookService = TestBed.inject(BookService);
-    stateService = TestBed.inject(StateService);
+    navigation = TestBed.inject(NavigationState);
+    viewport = TestBed.inject(ViewportState);
     bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
     const pageTurn = TestBed.runInInjectionContext(() => new PageTurn());
     fixture = TestBed.createComponent(Footer);
@@ -75,7 +78,7 @@ describe('Footer navigation failure', () => {
       const requests: number[] = [];
       const sub = bookService.navigationRequest.subscribe((direction) => requests.push(direction));
 
-      stateService.isDesktop.set(false);
+      viewport.isDesktop.set(false);
       bookService.setActivePageType(PageType.Chapter);
       bookService.setActiveChapter(prefaceSlug);
       bookService.setPageCount(prefaceSlug, 4);
@@ -90,7 +93,7 @@ describe('Footer navigation failure', () => {
       expect(router.navigate).toHaveBeenCalledWith([chapterOneUrl], { state: { turnDirection: 1 } });
       expect(consoleErrorSpy).not.toHaveBeenCalled();
       expect(unhandledRejections).toEqual([]);
-      expect(stateService.isTransitioning()).toBe(false);
+      expect(navigation.isTransitioning()).toBe(false);
       expect(bookService.isFlipping()).toBe(false);
       expect(queryFooterEl(fixture, '.page-left')?.textContent?.trim()).toBe('2');
       expect(queryFooterEl(fixture, '.page-right')?.textContent?.trim()).toBe('2');

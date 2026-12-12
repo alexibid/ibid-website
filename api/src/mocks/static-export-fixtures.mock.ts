@@ -79,7 +79,7 @@ export const STATIC_EXPORT_FIXTURES = {
     '/',
     '/en',
     '/es/capitulo-1-es',
-    '/fr/coordonnees',
+    '/fr/contact',
     '/pt',
     '/pt/capitulo-1',
     '/pt/indice'

@@ -38,7 +38,7 @@
 /fr
 /fr/autres-projets
 /fr/competences-et-outils
-/fr/coordonnees
+/fr/contact
 /fr/oh-save-me
 /fr/papikapi
 /fr/parcours-architecture

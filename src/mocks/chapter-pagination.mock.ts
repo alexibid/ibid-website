@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import type { CmsPage, CmsRouteOrderEntry } from '../app/domain/models/cms.interface';
 import { PageType } from '../app/domain/models/page-type.enum';
-import type { BookPaginationDeps } from '../app/application/state/state.service';
+import type { BookPaginationDeps } from '../app/application/state/chapter-page-counts';
+import { BOOK_MEASURER, BROWSER_ENVIRONMENT } from '../app/application/tokens/browser.tokens';
 import { BookService } from '../app/application/state/book.service';
 import { ChapterPageCountsState } from '../app/application/state/chapter-page-counts.state';
 import { RoutingService } from '../app/infrastructure/services/routing.service';
@@ -110,7 +111,9 @@ export function createBookPaginationDeps(isDesktop: boolean, chapterHtml: string
     routingService: injector.get(RoutingService),
     contentRepo: createChapterPaginationContentRepoMock(chapterHtml),
     counts: new ChapterPageCountsState(),
-    isDesktop
+    isDesktop,
+    measurer: injector.get(BOOK_MEASURER),
+    environment: injector.get(BROWSER_ENVIRONMENT)
   };
 }
 

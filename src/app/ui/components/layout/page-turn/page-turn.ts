@@ -1,6 +1,7 @@
 import {Component, inject, signal, effect, computed, ChangeDetectionStrategy } from '@angular/core';
 import { BookService } from '../../../../application/state/book.service';
-import { StateService } from '../../../../application/state/state.service';
+import { ViewportState } from '../../../../application/state/viewport.state';
+import { NavigationState } from '../../../../application/state/navigation.state';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -8,28 +9,29 @@ import { StateService } from '../../../../application/state/state.service';
   templateUrl: './page-turn.html',
   host: {
     class: 'page-turn',
-    '[class.page-turn--to-cover]': 'stateService.approachingCover()',
-    '[class.page-turn--from-cover]': 'stateService.isOnCover()'
+    '[class.page-turn--to-cover]': 'navigation.approachingCover()',
+    '[class.page-turn--from-cover]': 'navigation.isOnCover()'
   }
 })
 export class PageTurn {
   public bookService = inject(BookService);
-  public stateService = inject(StateService);
+  public viewport = inject(ViewportState);
+  public navigation = inject(NavigationState);
   public flippedNext = signal(false);
   public flippedPrev = signal(false);
 
-  public state = computed(() => this.stateService.currentState());
+  public state = computed(() => this.navigation.currentState());
 
   public leftPageNum = computed(() => {
     const s = this.state();
     if (s.page <= 0) return 0;
-    return this.stateService.isDesktop() ? s.leftPage : s.page;
+    return this.viewport.isDesktop() ? s.leftPage : s.page;
   });
 
   public rightPageNum = computed(() => {
     const s = this.state();
     if (s.page <= 0) return 0;
-    return this.stateService.isDesktop() ? s.rightPage : s.page;
+    return this.viewport.isDesktop() ? s.rightPage : s.page;
   });
 
   constructor() {

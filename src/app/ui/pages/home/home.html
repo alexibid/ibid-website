@@ -1,7 +1,7 @@
 @if (sections().length > 0) {
 <div class="page-body">
-  @if (stateService.coverData(); as cover) {
-  <website-cover id="cover" class="book-cover-page book-cover-page--front" [attr.aria-hidden]="isIndexPage() ? 'true' : null" [data]="cover" [isHeading]="!isIndexPage()"></website-cover>
+  @if (navigation.coverData(); as cover) {
+  <website-cover id="cover" class="book-cover-page book-cover-page--front" [style.visibility]="isPositioningBack() ? 'hidden' : null" [attr.aria-hidden]="isIndexPage() ? 'true' : null" [data]="cover" [isHeading]="!isIndexPage()"></website-cover>
   <div class="page-break-spacer"></div>
   }
 

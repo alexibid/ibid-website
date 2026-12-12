@@ -36,6 +36,25 @@ describe('layer boundaries check', () => {
     await expectRule(LAYER_PROBES.screenAllowed, LAYER_PROBES.importRule, false);
   });
 
+  it('should fail when application state imports a facade', async () => {
+    await expectRule(LAYER_PROBES.stateViolations, LAYER_PROBES.importRule, true);
+    await expectRule(LAYER_PROBES.stateAllowed, LAYER_PROBES.importRule, false);
+  });
+
+  it('should fail when application code reads the browser globals instead of the port', async () => {
+    await expectRule(LAYER_PROBES.applicationBrowserReads, LAYER_PROBES.globalsRule, true);
+    await expectRule(LAYER_PROBES.applicationBrowserAllowed, LAYER_PROBES.globalsRule, false);
+  });
+
+  it('should fail when a screen reads window, matchMedia or document.fonts directly', async () => {
+    const globalProbes = LAYER_PROBES.screenBrowserReads.slice(0, 2);
+    const fontsProbe = LAYER_PROBES.screenBrowserReads.slice(2);
+
+    await expectRule(globalProbes, LAYER_PROBES.globalsRule, true);
+    await expectRule(fontsProbe, LAYER_PROBES.syntaxRule, true);
+    await expectRule(LAYER_PROBES.screenBrowserAllowed, LAYER_PROBES.globalsRule, false);
+  });
+
   it('should fail when one entry point of the application layer imports another', async () => {
     await expectRule(LAYER_PROBES.facadeViolations, LAYER_PROBES.importRule, true);
     await expectRule(LAYER_PROBES.facadeAllowed, LAYER_PROBES.importRule, false);
@@ -63,6 +82,7 @@ describe('layer boundaries check', () => {
 
     expect(await errorsOfCurrentCode(linter)).toEqual([]);
     LAYER_PROBES.removedConfigNames.forEach((name) => expect(config).not.toContain(name));
+    expect(config).not.toContain(LAYER_PROBES.exceptionListName);
   }, 60000);
 
   it('should keep every screen, screen helper and translation helper away from technical services', async () => {

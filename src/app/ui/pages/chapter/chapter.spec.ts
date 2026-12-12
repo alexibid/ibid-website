@@ -7,6 +7,10 @@ import {
   STATIC_HTML_FIXTURES,
   type ContentReadRepositoryMock
 } from '../../../../mocks/static-html.mock';
+import { createBrowserEnvironmentFake, provideBrowserFakes } from '../../../../mocks/browser-fakes.mock';
+import { BookNavigationDirective } from '../../directives/book-directives';
+import { BookService } from '../../../application/state/book.service';
+import { BOOK_NAVIGATION_FIXTURES } from '../../../../mocks/book-navigation.mock';
 import { Chapter } from './chapter';
 
 function setChapterInputs(
@@ -102,5 +106,76 @@ describe('Chapter', () => {
     if (host instanceof HTMLElement) {
       expect(host.querySelector('.loading-state')).toBeNull();
     }
+  });
+});
+
+describe('Chapter waiting for the fonts', () => {
+  const MEASURABLE_WIDTH = '300px';
+
+  function renderChapter(fontsLoaded: boolean, platform: 'browser' | 'server' = 'browser') {
+    const environment = createBrowserEnvironmentFake({ fontsLoaded, platform });
+    TestBed.configureTestingModule({
+      imports: [Chapter],
+      providers: [
+        provideRouter([]),
+        { provide: CONTENT_READ_REPOSITORY, useValue: createMockContentReadRepository() },
+        ...provideBrowserFakes(environment)
+      ]
+    });
+    const fixture = TestBed.createComponent(Chapter);
+    setChapterInputs(fixture, STATIC_HTML_FIXTURES.inlineChapterInput);
+    fixture.nativeElement.style.display = 'block';
+    fixture.nativeElement.style.width = MEASURABLE_WIDTH;
+    const measurements: number[] = [];
+    fixture.debugElement.injector.get(BookNavigationDirective).pageMeasured.subscribe(
+      (columns) => measurements.push(columns)
+    );
+    fixture.detectChanges();
+    return { environment, fixture, measurements };
+  }
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('should measure the page again once the fonts have loaded', async () => {
+    const { environment, measurements } = renderChapter(false);
+    await vi.waitFor(() => expect(measurements).toHaveLength(1));
+
+    environment.finishFonts();
+
+    await vi.waitFor(() => expect(measurements).toHaveLength(2));
+  });
+
+  it('should not measure again after the chapter is gone when the fonts load later', async () => {
+    const { environment, fixture, measurements } = renderChapter(false);
+    await vi.waitFor(() => expect(environment.whenFontsLoaded).toHaveBeenCalled());
+
+    fixture.destroy();
+    environment.finishFonts();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(measurements).toEqual([]);
+  });
+
+  it('should measure the page once and not wait for fonts that are already loaded', async () => {
+    const { environment, measurements } = renderChapter(true);
+    await vi.waitFor(() => expect(measurements).toHaveLength(1));
+
+    expect(environment.whenFontsLoaded).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { platform: 'server', isCounting: false },
+    { platform: 'browser', isCounting: true }
+  ] as const)('should count the book pages only in the browser: $platform', ({ platform, isCounting }) => {
+    const { fixture } = renderChapter(true, platform);
+    const sync = vi.spyOn(TestBed.inject(BookFacade), 'syncBookPagination').mockResolvedValue();
+
+    TestBed.inject(BookService).setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
+    fixture.detectChanges();
+
+    expect(sync.mock.calls.length > 0).toBe(isCounting);
   });
 });

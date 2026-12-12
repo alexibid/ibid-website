@@ -11,6 +11,7 @@ const APP_ROOT = resolve('apps/ibid-website');
 const UI_ROOT = join(APP_ROOT, 'src/app/ui');
 const IMPORT_RULE = 'no-restricted-imports';
 const SYNTAX_RULE = 'no-restricted-syntax';
+const GLOBALS_RULE = 'no-restricted-globals';
 
 const importOf = (path: string): string => `import { probe } from '${path}';\nexport const used = probe;\n`;
 
@@ -23,6 +24,7 @@ const screenInComponent = (body: string): string =>
 export const LAYER_PROBES = {
   importRule: IMPORT_RULE,
   syntaxRule: SYNTAX_RULE,
+  globalsRule: GLOBALS_RULE,
   domainViolations: probesOf('src/app/domain/models/probe.ts', [
     '@angular/core',
     'rxjs',
@@ -42,6 +44,8 @@ export const LAYER_PROBES = {
   screenViolations: [
     ...probesOf('src/app/ui/pages/home/probe.ts', [
       '../../../infrastructure/services/i18n.service',
+      '../../../infrastructure/services/book-layout-measure',
+      '../../../infrastructure/services/text-lines',
       '../../../infrastructure/tokens/content-repository.token',
       '../../../infrastructure/repositories/static-html-content.repository',
       '../../../../content/content.snapshot.json'
@@ -53,11 +57,37 @@ export const LAYER_PROBES = {
     ])
   ],
   screenAllowed: probesOf('src/app/ui/pages/home/probe.ts', [
-    '../../../infrastructure/services/book-layout-measure',
+    '../../../application/tokens/browser.tokens',
     '../../../application/facades/book.facade'
   ]),
+  stateViolations: probesOf('src/app/application/state/probe.ts', [
+    '../facades/book.facade',
+    '../facades/contact.facade'
+  ]),
+  stateAllowed: probesOf('src/app/application/state/probe.ts', ['./navigation.state', '../tokens/browser.tokens']),
+  applicationBrowserReads: [
+    { file: 'src/app/application/state/probe.ts', source: screenInComponent('window.innerWidth;') },
+    { file: 'src/app/application/state/probe.ts', source: screenInComponent("localStorage.getItem('k');") },
+    { file: 'src/app/application/facades/probe.ts', source: screenInComponent('navigator.onLine;') },
+    { file: 'src/app/application/state/probe.ts', source: screenInComponent('requestIdleCallback(() => undefined);') }
+  ],
+  screenBrowserReads: [
+    { file: 'src/app/ui/directives/probe.ts', source: screenInComponent('window.innerWidth;') },
+    { file: 'src/app/ui/directives/probe.ts', source: screenInComponent("matchMedia('(min-width: 768px)');") },
+    { file: 'src/app/ui/pages/chapter/probe.ts', source: screenInComponent('document.fonts.ready;') }
+  ],
+  screenBrowserAllowed: [
+    { file: 'src/app/ui/directives/probe.ts', source: screenInComponent('this.browser.viewportWidth();') },
+    { file: 'src/app/ui/directives/probe.ts', source: screenInComponent("document.createElement('div');") },
+    { file: 'src/app/ui/directives/probe.spec.ts', source: screenInComponent('window.innerWidth;') }
+  ],
+  applicationBrowserAllowed: [
+    { file: 'src/app/infrastructure/services/probe.ts', source: screenInComponent('window.innerWidth;') },
+    { file: 'src/app/application/state/probe.spec.ts', source: screenInComponent('window.innerWidth;') }
+  ],
+  exceptionListName: 'GLOBALS_STILL_USED',
   facadeViolations: probesOf('src/app/application/facades/admin.facade.ts', ['./book.facade', '../../ui/pages/home/home']),
-  facadeAllowed: probesOf('src/app/application/facades/admin.facade.ts', ['../state/state.service']),
+  facadeAllowed: probesOf('src/app/application/facades/admin.facade.ts', ['../state/navigation.state']),
   stateWrites: [
     { file: 'src/app/ui/pages/home/probe.ts', source: screenInComponent('this.bookService.isFlipping.set(true);') },
     { file: 'src/app/ui/pages/home/probe.ts', source: screenInComponent('this.bookService.currentChapterPage.update((page) => page + 1);') },

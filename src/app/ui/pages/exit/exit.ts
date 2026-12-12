@@ -16,6 +16,7 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
 import { PicturePreviewsDirective } from '../../directives/picture-previews.directive';
 import { ContactFacade } from '../../../application/facades/contact.facade';
+import { BROWSER_ENVIRONMENT } from '../../../application/tokens/browser.tokens';
 import type { ContactFieldName } from '../../../domain/models/contact.model';
 import { estimateChapterPageCount } from '../chapter/chapter';
 
@@ -37,6 +38,7 @@ export class Exit implements OnInit {
   public readonly lang = input<string>();
   public readonly facade = inject(ContactFacade);
   private readonly nav = inject(BookNavigationDirective);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly nameField = viewChild<ElementRef<HTMLInputElement>>('nameField');
@@ -76,24 +78,28 @@ export class Exit implements OnInit {
       const order = this.facade.dynamicRouteOrder();
       const sections = this.facade.sections();
       this.facade.isDesktop();
-      if (order.length > 0 && sections.length > 0 && this.facade.isBrowser) {
-        void this.facade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
+      if (order.length > 0 && sections.length > 0) {
+        this.environment.runInBrowser(() => {
+          void this.facade.syncBookPagination(this.nav.hostEl, estimateChapterPageCount);
+        });
       }
     });
 
     effect((onCleanup) => {
       const sections = this.facade.sections();
-      if (sections.length > 0 && this.facade.isBrowser) {
-        this.nav.resetBlankPage();
-        const timerId = setTimeout(() => {
-          if (!this.nav.hasFragment) {
-            this.nav.scrollToStart();
-          } else {
-            this.nav.triggerScroll();
-          }
-          this.nav.measurePage();
-        }, 100);
-        onCleanup(() => clearTimeout(timerId));
+      if (sections.length > 0) {
+        this.environment.runInBrowser(() => {
+          this.nav.resetBlankPage();
+          const timerId = setTimeout(() => {
+            if (!this.nav.hasFragment) {
+              this.nav.scrollToStart();
+            } else {
+              this.nav.triggerScroll();
+            }
+            this.nav.measurePage();
+          }, 100);
+          onCleanup(() => clearTimeout(timerId));
+        });
       }
     });
 
@@ -105,9 +111,11 @@ export class Exit implements OnInit {
       this.lang();
       this.facade.currentLang();
       this.facade.isDesktop();
-      if (sections.length > 0 && this.facade.isBrowser) {
-        const rafId = requestAnimationFrame(() => this.nav.measurePage());
-        onCleanup(() => cancelAnimationFrame(rafId));
+      if (sections.length > 0) {
+        this.environment.runInBrowser(() => {
+          const rafId = requestAnimationFrame(() => this.nav.measurePage());
+          onCleanup(() => cancelAnimationFrame(rafId));
+        });
       }
     });
 
@@ -119,7 +127,7 @@ export class Exit implements OnInit {
         lastFocusedBanner = undefined;
         return;
       }
-      if (submitStatus === 'success' && this.facade.isBrowser && banner !== lastFocusedBanner) {
+      if (submitStatus === 'success' && banner !== lastFocusedBanner) {
         lastFocusedBanner = banner;
         this.focusElement(banner);
       }
@@ -188,7 +196,7 @@ export class Exit implements OnInit {
   }
 
   private focusElement(element: HTMLElement | undefined): void {
-    if (!element || !this.facade.isBrowser) {
+    if (!element) {
       return;
     }
     const hostEl = this.nav.hostEl;

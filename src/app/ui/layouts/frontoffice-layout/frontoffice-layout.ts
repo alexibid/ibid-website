@@ -6,7 +6,7 @@ import { PageTurn } from '../../components/layout/page-turn/page-turn';
 import { CoverMotion } from '../../components/layout/cover-motion/cover-motion';
 import { GlobalAlertComponent } from '../../components/ui/global-alert/global-alert';
 import { CookieNotice } from '../../components/ui/cookie-notice/cookie-notice';
-import { StateService } from '../../../application/state/state.service';
+import { NavigationState } from '../../../application/state/navigation.state';
 import { CoverMotionState } from '../../../application/state/cover-motion.state';
 import { BookService } from '../../../application/state/book.service';
 import { SiteFacade } from '../../../application/facades/site.facade';
@@ -19,12 +19,12 @@ import { PageType } from '../../../domain/models/page-type.enum';
   templateUrl: './frontoffice-layout.html',
   host: {
     class: 'frontoffice-layout',
-    '[class.frontoffice-layout--cover]': 'globalState.isOnCover()',
+    '[class.frontoffice-layout--cover]': 'navigation.isOnCover()',
     '[class.frontoffice-layout--cover-closed]': 'isCoverClosed()'
   }
 })
 export class FrontofficeLayout {
-  public globalState = inject(StateService);
+  public navigation = inject(NavigationState);
   private readonly coverMotion = inject(CoverMotionState);
   protected readonly bookService = inject(BookService);
   private readonly site = inject(SiteFacade);
@@ -34,7 +34,7 @@ export class FrontofficeLayout {
   );
 
   private readonly nextPageType = computed(() => {
-    const nextLink = this.globalState.nextLink();
+    const nextLink = this.navigation.nextLink();
     return this.bookService.routesMetadata().find((route) => `/${route.slug}` === nextLink)?.type;
   });
 

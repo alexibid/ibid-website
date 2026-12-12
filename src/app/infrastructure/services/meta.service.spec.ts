@@ -200,4 +200,34 @@ describe('MetaService on published pages', () => {
     await router.navigateByUrl('/en/preface');
     expect(blocks()).toEqual([expect.objectContaining(fixtures.person)]);
   });
+
+  it('should give a product page its own share image and a recorded alt text in the language of the page', async () => {
+    const { productPage, unmappedPage } = fixtures;
+
+    await router.navigateByUrl(productPage.path);
+    expect(contentsOf(doc, 'meta[property="og:image"]')).toEqual([`${SITE_ORIGIN}${productPage.image}`]);
+    expect(contentsOf(doc, 'meta[name="twitter:image"]')).toEqual([`${SITE_ORIGIN}${productPage.image}`]);
+    expect(contentsOf(doc, 'meta[property="og:image:alt"]')).toEqual([productPage.alt]);
+    expect(contentsOf(doc, 'meta[name="twitter:image:alt"]')).toEqual([productPage.alt]);
+
+    await router.navigateByUrl(unmappedPage.path);
+    expect(contentsOf(doc, 'meta[property="og:image"]')).toEqual([`${SITE_ORIGIN}${unmappedPage.image}`]);
+    expect(contentsOf(doc, 'meta[property="og:image:alt"]')).toEqual([unmappedPage.alt]);
+  });
+
+  it('should keep the not-found page out of the index and give it no address, then restore both on the next page', async () => {
+    const { notFoundPage, unmappedPage } = fixtures;
+
+    await router.navigateByUrl(notFoundPage.path);
+
+    expect(doc.title).toBe(notFoundPage.documentTitle);
+    expect(contentsOf(doc, 'meta[name="robots"]')).toEqual(['noindex']);
+    expect(hrefsOf(doc, 'link[rel="canonical"], link[rel="alternate"]')).toEqual([]);
+    expect(contentsOf(doc, 'meta[property="og:title"], script[type="application/ld+json"]')).toEqual([]);
+
+    await router.navigateByUrl(unmappedPage.path);
+
+    expect(contentsOf(doc, 'meta[name="robots"]')).toEqual([]);
+    expect(hrefsOf(doc, 'link[rel="canonical"]')).toEqual([`${SITE_ORIGIN}${unmappedPage.path}`]);
+  });
 });

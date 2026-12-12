@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, RouterLink, Routes } from '@angular/router';
 import { provideBookRouter } from '../../../../app.config';
 import { GlobalErrorHandler } from '../../../../infrastructure/handlers/global-error.handler';
-import { StateService } from '../../../../application/state/state.service';
+import { NavigationState } from '../../../../application/state/navigation.state';
+import { ViewportState } from '../../../../application/state/viewport.state';
 import { PageType } from '../../../../domain/models/page-type.enum';
 import { BookService } from '../../../../application/state/book.service';
 import {
@@ -58,7 +59,8 @@ const BOOK_ROUTER_TEST_ROUTES: Routes = [
 describe('Footer with provideBookRouter', () => {
   let fixture: ComponentFixture<Footer>;
   let bookService: BookService;
-  let stateService: StateService;
+  let navigation: NavigationState;
+  let viewport: ViewportState;
   let router: Router;
   let errorHandler: ErrorHandler;
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
@@ -83,8 +85,9 @@ describe('Footer with provideBookRouter', () => {
     handleErrorSpy = vi.spyOn(errorHandler, 'handleError');
 
     bookService = TestBed.inject(BookService);
-    stateService = TestBed.inject(StateService);
-    stateService.isDesktop.set(false);
+    navigation = TestBed.inject(NavigationState);
+    viewport = TestBed.inject(ViewportState);
+    viewport.isDesktop.set(false);
     bookService.setRouteOrder([...BOOK_NAVIGATION_FIXTURES.routes]);
     bookService.setPageCount(prefaceSlug, 4);
     await router.navigateByUrl(prefaceUrl);
@@ -118,7 +121,7 @@ describe('Footer with provideBookRouter', () => {
 
     expect(consoleErrorSpy).not.toHaveBeenCalled();
     expect(handleErrorSpy).not.toHaveBeenCalled();
-    expect(stateService.isTransitioning()).toBe(false);
+    expect(navigation.isTransitioning()).toBe(false);
     expect(bookService.isFlipping()).toBe(false);
     expect(router.url).toBe(prefaceUrl);
     expect(bookService.activeChapterSlug()).toBe(prefaceSlug);
@@ -152,7 +155,7 @@ describe('Footer with provideBookRouter', () => {
     expect(directResult).toBe(false);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
     expect(handleErrorSpy).not.toHaveBeenCalled();
-    expect(stateService.isTransitioning()).toBe(false);
+    expect(navigation.isTransitioning()).toBe(false);
     expect(bookService.isFlipping()).toBe(false);
     expect(router.url).toBe(prefaceUrl);
     expect(bookService.activeChapterSlug()).toBe(prefaceSlug);

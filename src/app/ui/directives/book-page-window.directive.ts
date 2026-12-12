@@ -1,12 +1,14 @@
 import { DestroyRef, Directive, effect, inject, untracked } from '@angular/core';
 import { outputToObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { debounceTime, fromEvent, merge } from 'rxjs';
+import { debounceTime, merge } from 'rxjs';
+import { BROWSER_ENVIRONMENT } from '../../application/tokens/browser.tokens';
+import { viewportResizes } from './viewport-resizes';
 import { PageAheadState } from '../../application/state/page-ahead.state';
 import { PageWindowState } from '../../application/state/page-window.state';
 import { isPageFragment, requestedPageOf } from '../../domain/utils/page-address.utils';
 import { BookService } from '../../application/state/book.service';
-import { StateService } from '../../application/state/state.service';
+import { ViewportState } from '../../application/state/viewport.state';
 import { SiteFacade } from '../../application/facades/site.facade';
 import { BookNavigationDirective } from './book-navigation.directive';
 import { aheadPictureUrls } from './book-page-ahead';
@@ -22,10 +24,11 @@ export class BookPageWindowDirective {
   private readonly nav = inject(BookNavigationDirective);
   private readonly router = inject(Router);
   private readonly bookService = inject(BookService);
-  private readonly stateService = inject(StateService);
+  private readonly viewport = inject(ViewportState);
   private readonly pageWindow = inject(PageWindowState);
   private readonly pageAhead = inject(PageAheadState);
   private readonly site = inject(SiteFacade);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
 
   private blocks: readonly PageBlock[] = [];
   private armed = false;
@@ -33,26 +36,27 @@ export class BookPageWindowDirective {
   private arming: AbortController | undefined;
 
   constructor() {
-    if (!this.stateService.isBrowser) return;
-    outputToObservable(this.nav.pageMeasured)
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.onMeasured());
-    merge(fromEvent(window, 'resize'), this.site.textResized)
-      .pipe(debounceTime(REMEASURE_DEBOUNCE_MS), takeUntilDestroyed())
-      .subscribe(() => this.beginRemeasure());
-    effect(() => {
-      this.bookService.activeChapterSlug();
-      untracked(() => this.disarm());
-    });
-    effect(() => {
-      this.pageWindow.pages();
-      this.pageWindow.ahead();
-      this.bookService.isFlipping();
-      untracked(() => this.reconcile());
-    });
-    inject(DestroyRef).onDestroy(() => {
-      this.cancelArming();
-      this.pageAhead.cancel();
+    this.environment.runInBrowser(() => {
+      outputToObservable(this.nav.pageMeasured)
+        .pipe(takeUntilDestroyed())
+        .subscribe(() => this.onMeasured());
+      merge(viewportResizes(this.environment), this.site.textResized)
+        .pipe(debounceTime(REMEASURE_DEBOUNCE_MS), takeUntilDestroyed())
+        .subscribe(() => this.beginRemeasure());
+      effect(() => {
+        this.bookService.activeChapterSlug();
+        untracked(() => this.disarm());
+      });
+      effect(() => {
+        this.pageWindow.pages();
+        this.pageWindow.ahead();
+        this.bookService.isFlipping();
+        untracked(() => this.reconcile());
+      });
+      inject(DestroyRef).onDestroy(() => {
+        this.cancelArming();
+        this.pageAhead.cancel();
+      });
     });
   }
 
@@ -94,7 +98,7 @@ export class BookPageWindowDirective {
 
   private arm(): void {
     const host = this.nav.hostEl;
-    this.blocks = collectBlocks(host, columnStrideOf(host, this.stateService.isDesktop()));
+    this.blocks = collectBlocks(host, columnStrideOf(host, this.viewport.isDesktop()));
     this.armed = true;
     this.reconcile();
   }
@@ -115,7 +119,7 @@ export class BookPageWindowDirective {
     this.pageAhead.request(aheadPictureUrls(
       this.blocks,
       (first, last) => this.pageWindow.containsAhead(first, last),
-      { widthPx: window.innerWidth, pixelRatio: window.devicePixelRatio || 1 }
+      { widthPx: this.environment.viewportWidth(), pixelRatio: this.environment.devicePixelRatio() }
     ));
   }
 
@@ -139,9 +143,9 @@ export class BookPageWindowDirective {
     this.anchor = undefined;
     if (anchor === undefined || !anchor.isConnected || this.isAddressPending()) return;
     const host = this.nav.hostEl;
-    const stride = columnStrideOf(host, this.stateService.isDesktop());
+    const stride = columnStrideOf(host, this.viewport.isDesktop());
     const page = firstPageOf(host, anchor, stride);
-    const spreadStart = this.stateService.isDesktop() && page % 2 === 0 ? page - 1 : page;
+    const spreadStart = this.viewport.isDesktop() && page % 2 === 0 ? page - 1 : page;
     host.scrollTo({ left: (spreadStart - 1) * stride, behavior: 'instant' });
     this.nav.updateCurrentPage();
   }

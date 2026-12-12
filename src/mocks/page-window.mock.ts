@@ -84,6 +84,14 @@ export const PAGE_BALANCE_ROWS = [
   { label: 'an empty desktop chapter', columns: 0, isDesktop: true, needsBlank: false, evened: 0, lastSpread: 1 }
 ] as const;
 
+export const BLANK_PAGE_BALANCE_ROWS = [
+  { label: 'an odd desktop chapter without a blank page', totalCols: 5, hasBlankPage: false, isDesktop: true, outOfBalance: true },
+  { label: 'an odd desktop chapter that already has its blank page', totalCols: 6, hasBlankPage: true, isDesktop: true, outOfBalance: false },
+  { label: 'an even desktop chapter that still has a blank page', totalCols: 5, hasBlankPage: true, isDesktop: true, outOfBalance: true },
+  { label: 'an even desktop chapter without a blank page', totalCols: 6, hasBlankPage: false, isDesktop: true, outOfBalance: false },
+  { label: 'an odd phone chapter', totalCols: 5, hasBlankPage: false, isDesktop: false, outOfBalance: false }
+] as const;
+
 export const PICTURE_SOURCE_ROWS = [
   {
     label: 'width descriptors on a wide screen',

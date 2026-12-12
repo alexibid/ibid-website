@@ -1,5 +1,5 @@
 <footer class="book-footer">
-  @if (globalState.currentState().page > 0) {
+  @if (navigation.currentState().page > 0) {
   <div class="pagination-footer">
     <span class="page-num page-left" [class.page-num--on-image]="bookService.featureSides().left" [style.visibility]="pageTurn().leftPageNum() > 0 ? 'visible' : 'hidden'">
       {{ pageTurn().leftPageNum() }}
@@ -13,7 +13,7 @@
 
   <div class="footer-content">
     <div class="nav-group left">
-      <button (click)="navigateChapter(globalState.prevLink(), -1)" [disabled]="!globalState.prevLink()"
+      <button (click)="navigateChapter(navigation.prevLink(), -1)" [disabled]="!navigation.prevLink()"
         class="nav-btn chapter-prev" title="Previous Chapter">«</button>
       <button (click)="navigatePage(-1)" [disabled]="!canGoPrev()" class="nav-btn page-prev"
         title="Previous Page">‹</button>
@@ -37,7 +37,7 @@
 
     <div class="nav-group right">
       <button (click)="navigatePage(1)" [disabled]="!canGoNext()" class="nav-btn page-next" title="Next Page">›</button>
-      <button (click)="navigateChapter(globalState.nextLink(), 1)" [disabled]="!globalState.nextLink()"
+      <button (click)="navigateChapter(navigation.nextLink(), 1)" [disabled]="!navigation.nextLink()"
         class="nav-btn chapter-next" title="Next Chapter">»</button>
     </div>
   </div>

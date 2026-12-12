@@ -6,7 +6,7 @@ import {
   type BookOutline, chapterIndexOf, chapterNumeralOf, startingPageOf, totalPagesOf
 } from '../../domain/utils/book-outline.utils';
 import { turnCoverDelayMs, turnTimingOf } from '../../domain/utils/page-turn-timing.utils';
-import { readViewportWidth } from '../../infrastructure/services/book-layout-measure';
+import { BROWSER_ENVIRONMENT } from '../tokens/browser.tokens';
 import { RoutingService } from '../../infrastructure/services/routing.service';
 
 @Injectable({
@@ -14,6 +14,7 @@ import { RoutingService } from '../../infrastructure/services/routing.service';
 })
 export class BookService {
   private readonly routingService = inject(RoutingService);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
   private readonly chapterPageCounts = new Map<string, number>();
   private readonly numberedPageCounts = new Map<string, number>();
   private readonly routeTypes = new Map<string, PageType>();
@@ -63,7 +64,7 @@ export class BookService {
     clearTimeout(this.coverTimer);
     this.isContentCoveredState.set(false);
     this.coverTimer = setTimeout(() => this.isContentCoveredState.set(true), turnCoverDelayMs(direction));
-    const { endMs, revealMs } = turnTimingOf(direction, readViewportWidth());
+    const { endMs, revealMs } = turnTimingOf(direction, this.environment.viewportWidth());
     clearTimeout(this.revealTimer);
     this.revealTimer = setTimeout(() => this.isContentCoveredState.set(false), revealMs);
     this.flipTimer = setTimeout(() => {

@@ -1,7 +1,8 @@
 import {Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { UpperCasePipe, TitleCasePipe } from '@angular/common';
 import { RouterOutlet, RouterLink } from '@angular/router';
-import { StateService } from '../../../application/state/state.service';
+import { AdminFacade } from '../../../application/facades/admin.facade';
+import { NavigationState } from '../../../application/state/navigation.state';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -11,5 +12,9 @@ import { StateService } from '../../../application/state/state.service';
   styleUrl: './admin-layout.scss'
 })
 export class AdminLayout {
-  public globalState = inject(StateService);
+  public readonly admin = inject(AdminFacade);
+
+  constructor() {
+    inject(NavigationState);
+  }
 }

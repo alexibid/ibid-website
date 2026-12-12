@@ -1,6 +1,6 @@
 <div class="leaf left-leaf" 
      [class.is-active]="bookService.isFlipping() && bookService.flipDirection() === -1"
-     [class.show-mobile]="!stateService.isDesktop() && !stateService.isOnCover()"
+     [class.show-mobile]="!viewport.isDesktop() && !navigation.isOnCover()"
      [class.do-flip]="bookService.isFlipping() && flippedPrev()">
   <div class="face front"></div>
   <div class="face back"></div>

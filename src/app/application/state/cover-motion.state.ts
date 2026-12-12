@@ -1,8 +1,8 @@
-import { Injectable, PLATFORM_ID, Signal, computed, effect, inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Injectable, Signal, computed, effect, inject, signal } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { BookService } from './book.service';
-import { StateService } from './state.service';
+import { ViewportState } from './viewport.state';
+import { BROWSER_ENVIRONMENT } from '../tokens/browser.tokens';
 import { PageType } from '../../domain/models/page-type.enum';
 
 export type CoverPosition = 'closed' | 'open';
@@ -14,8 +14,8 @@ const FALLBACK_MARGIN_MS = 100;
 @Injectable({ providedIn: 'root' })
 export class CoverMotionState {
   private readonly bookService = inject(BookService);
-  private readonly stateService = inject(StateService);
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly viewport = inject(ViewportState);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
   private readonly position = signal<CoverPosition>('closed');
   private readonly backPosition = signal<BackCoverPosition>('open');
   private readonly turning = signal<boolean>(false);
@@ -64,7 +64,7 @@ export class CoverMotionState {
   }
 
   private beginTurn(): void {
-    if (this.stateService.isDesktop()) return;
+    if (this.viewport.isDesktop()) return;
     this.turning.set(true);
     clearTimeout(this.turnTimer);
     this.turnTimer = setTimeout(() => this.finishMissedTurn(), this.fallbackDelayMs());
@@ -81,23 +81,11 @@ export class CoverMotionState {
   }
 
   private fallbackDelayMs(): number {
-    return this.readTurnDurationMs() + FALLBACK_MARGIN_MS;
-  }
-
-  private readTurnDurationMs(): number {
-    if (!this.isBrowser) return FALLBACK_TURN_MS;
-    const raw = getComputedStyle(this.turnDurationHost()).getPropertyValue('--cover-turn-duration');
-    const seconds = parseFloat(raw);
-    if (Number.isNaN(seconds)) return FALLBACK_TURN_MS;
-    return raw.trim().endsWith('ms') ? seconds : seconds * 1000;
-  }
-
-  private turnDurationHost(): Element {
-    return document.querySelector('.frontoffice-layout') ?? document.documentElement;
+    return this.environment.readTurnDurationMs(FALLBACK_TURN_MS) + FALLBACK_MARGIN_MS;
   }
 
   private prefersReducedMotion(): boolean {
-    return this.isBrowser && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return this.environment.prefersReducedMotion();
   }
 
   private resetAwayFromHome(): void {

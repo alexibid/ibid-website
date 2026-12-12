@@ -28,7 +28,7 @@ const EXIT_SLUGS: Record<LangCode, string> = {
   pt: 'contactos',
   en: 'contacts',
   es: 'contacto',
-  fr: 'coordonnees',
+  fr: 'contact',
   de: 'kontakt',
 };
 

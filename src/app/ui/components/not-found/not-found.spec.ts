@@ -87,4 +87,18 @@ describe('NotFound', () => {
     expect(texts.back.length).toBeGreaterThan(0);
     expect(texts.href).toBe(`/${i18n.currentLangCode()}`);
   });
+
+  it('should show one heading and a link back to the language home that looks and sizes like a button', () => {
+    i18n.setLanguage('fr');
+    fixture.detectChanges();
+    const root: unknown = fixture.nativeElement;
+    if (!(root instanceof HTMLElement)) throw new Error('Not-found root is not an HTMLElement');
+    const link = root.querySelector('a');
+
+    expect(root.querySelectorAll('h1')).toHaveLength(1);
+    expect(link?.getAttribute('href')).toBe('/fr');
+    expect(link?.classList.contains('not-found__action')).toBe(true);
+    expect(link ? getComputedStyle(link).minHeight : '0px').not.toBe('0px');
+    expect(getComputedStyle(root.querySelector('.not-found') ?? root).paddingTop).not.toBe('0px');
+  });
 });

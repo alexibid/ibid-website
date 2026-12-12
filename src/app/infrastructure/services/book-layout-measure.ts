@@ -47,7 +47,3 @@ export function readFeatureSides(host: HTMLElement): FeatureSides {
   const middle = (page?.width ?? 0) / 2;
   return { left: offsets.some((offset) => offset < middle - 1), right: offsets.some((offset) => offset >= middle - 1) };
 }
-
-export function readViewportWidth(): number {
-  return typeof window === 'undefined' ? Number.POSITIVE_INFINITY : window.innerWidth;
-}

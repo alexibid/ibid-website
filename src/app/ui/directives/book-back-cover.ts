@@ -1,7 +1,8 @@
 import { inject } from '@angular/core';
 import { BookService } from '../../application/state/book.service';
 import { turnCoverDelayMs } from '../../domain/utils/page-turn-timing.utils';
-import { StateService } from '../../application/state/state.service';
+import { BROWSER_ENVIRONMENT } from '../../application/tokens/browser.tokens';
+import { ViewportState } from '../../application/state/viewport.state';
 import { CoverMotionState } from '../../application/state/cover-motion.state';
 import { PageType } from '../../domain/models/page-type.enum';
 import { BookFrontCoverHost } from './book-front-cover';
@@ -10,8 +11,9 @@ const BACK_COVER_EDGE_TOLERANCE_PX = 10;
 
 export class BookBackCover {
   private readonly bookService = inject(BookService);
-  private readonly stateService = inject(StateService);
+  private readonly viewport = inject(ViewportState);
   private readonly coverMotion = inject(CoverMotionState);
+  private readonly environment = inject(BROWSER_ENVIRONMENT);
   private swapTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly host: BookFrontCoverHost) {}
@@ -50,8 +52,7 @@ export class BookBackCover {
   }
 
   private isOnPhoneExitPage(): boolean {
-    return this.stateService.isBrowser
-      && !this.stateService.isDesktop()
+    return !this.viewport.isDesktop()
       && this.bookService.activePageType() === PageType.Exit;
   }
 
@@ -66,6 +67,6 @@ export class BookBackCover {
   }
 
   private prefersReducedMotion(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return this.environment.prefersReducedMotion();
   }
 }

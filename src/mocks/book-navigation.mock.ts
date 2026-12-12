@@ -63,6 +63,7 @@ export type RouterOutcome = 'resolve' | 'reject' | 'pending';
 
 export interface NavigationStateMock {
   readonly extras: { readonly state?: Readonly<Record<string, unknown>> };
+  readonly trigger?: 'imperative' | 'popstate';
 }
 
 export function createRouterMock(url: string, outcome: RouterOutcome) {
@@ -104,7 +105,6 @@ export function createStateServiceMock(isDesktop: boolean, router?: ReturnType<t
     }, BOOK_NAVIGATION_FIXTURES.navigationDelayMs);
   });
   return {
-    isBrowser: true,
     isDesktop: signal(isDesktop),
     isTransitioning,
     isDesktopCoverStage: signal(false),
@@ -136,6 +136,10 @@ export type BookNavigationHarness = ReturnType<typeof createBookNavigationHarnes
 
 export const TURN_FORWARD_NAVIGATION_STATE: NavigationStateMock = { extras: { state: { turnDirection: 1 } } };
 export const TURN_BACK_NAVIGATION_STATE: NavigationStateMock = { extras: { state: { turnDirection: -1 } } };
+export const BROWSER_BACK_NAVIGATION_STATE: NavigationStateMock = {
+  extras: { state: { turnDirection: -1 } },
+  trigger: 'popstate'
+};
 
 export const BOOK_NAVIGATION_SCENARIOS = {
   forwardBoundaryRows: [
@@ -170,10 +174,11 @@ export const BOOK_NAVIGATION_SCENARIOS = {
     overflowingScrollHeight: 400, fittingScrollHeight: 100, typedText: 'Typed message'
   },
   turnForwardState: TURN_FORWARD_NAVIGATION_STATE,
-  turnBackState: TURN_BACK_NAVIGATION_STATE
+  turnBackState: TURN_BACK_NAVIGATION_STATE,
+  browserBackState: BROWSER_BACK_NAVIGATION_STATE
 } as const;
 
-export const STATE_SERVICE_FIXTURES = {
+export const NAVIGATION_STATE_FIXTURES = {
   enRoutes: [
     { slug: 'en', title: 'Cover', type: PageType.Home },
     { slug: 'en/preface', title: 'Preface', type: PageType.Chapter },
