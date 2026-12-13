@@ -1,3 +1,15 @@
+## 0.1.3 (2026-12-13)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** fix e2e journeys and listen on ipv4 in the e2e server (2898507)
+- **ibid-website:** fix contact form width and webkit e2e navigation (31189cf)
+- **ibid-website:** split book state, decouple browser ports and fix routing and hosting (4ba5a4f)
+- **ibid-website:** fix safari webkit page-turn, margins, full-bleed cover, privacy link and e2e (ee52a91)
+- **ibid-website:** fix safari webkit page-turn, margins, header layers and privacy link (aefa565)
+- **workspace:** move test output, override css-what and bump setup-node (2f2def9)
+- **workspace:** add fr contact redirect, fix csr critical css and bump submodules (0754781)
+
 ## 0.1.1 (2026-12-11)
 
 ### 🐛 Bug Fixes
