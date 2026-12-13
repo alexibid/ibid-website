@@ -1,15 +1,15 @@
 import type { FetchFunction } from './fetch.token';
 import { HttpStatusError, NETWORK_FAILURE_STATUS } from './http-request.errors';
 
-function failureOf(url: string, signal: AbortSignal | null | undefined): unknown {
-  return signal?.aborted ? signal.reason : new HttpStatusError(NETWORK_FAILURE_STATUS, url);
+function failureOf(url: string, signal: AbortSignal | null | undefined, cause: unknown): unknown {
+  return signal?.aborted ? signal.reason : new HttpStatusError(NETWORK_FAILURE_STATUS, url, { cause });
 }
 
 async function send(fetchFn: FetchFunction, url: string, init: RequestInit): Promise<Response> {
   try {
     return await fetchFn(url, init);
-  } catch {
-    throw failureOf(url, init.signal);
+  } catch (error: unknown) {
+    throw failureOf(url, init.signal, error);
   }
 }
 

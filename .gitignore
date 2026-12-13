@@ -2,7 +2,6 @@
 
 # Compiled output
 /dist
-/tmp
 /out-tsc
 /bazel-out
 *.tsbuildinfo
@@ -37,7 +36,6 @@ yarn-error.log
 /libpeerconnection.log
 testem.log
 /typings
-__screenshots__/
 
 # System files
 .DS_Store

@@ -17,7 +17,7 @@ test.describe('Public site journey', () => {
     await expect(page.locator('website-cover#cover')).toBeVisible();
 
     await page.goto(chapter.route);
-    await expect(page.locator('.page-body:visible')).toBeVisible();
+    await expect(page.locator('website-chapter article.page-body')).toBeVisible();
 
     await page.goBack();
     await expect(page.locator('website-cover#cover')).toBeVisible();
@@ -38,7 +38,7 @@ test.describe('Public site journey', () => {
     }
 
     await page.goto(missingRoute);
-    await expect(page.locator('.not-found-container')).toBeVisible();
+    await expect(page.locator('main.not-found')).toBeVisible();
     expect(sanitizationWarnings).toEqual([]);
   });
 });

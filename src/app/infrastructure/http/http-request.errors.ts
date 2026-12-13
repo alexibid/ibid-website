@@ -5,9 +5,10 @@ export class HttpStatusError extends Error {
 
   constructor(
     readonly status: number,
-    readonly url: string
+    readonly url: string,
+    options?: ErrorOptions
   ) {
-    super(`Request to ${url} failed with status ${status}`);
+    super(`Request to ${url} failed with status ${status}`, options);
   }
 }
 

@@ -89,14 +89,14 @@
           },
           {
             "glob": "**/*",
-            "input": "apps/ibid-website/tmp/content/public"
+            "input": "dist/ibid-website-content/public"
           }
         ],
         "styles": ["apps/ibid-website/src/styles.scss"],
         "server": "apps/ibid-website/src/main.server.ts",
         "outputMode": "static",
         "prerender": {
-          "routesFile": "apps/ibid-website/tmp/content/prerender-routes.txt",
+          "routesFile": "dist/ibid-website-content/prerender-routes.txt",
           "discoverRoutes": false
         },
         "allowedCommonJsDependencies": ["quill", "quill-delta"]
@@ -280,6 +280,7 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "e2e",
       "options": {
+        "host": "127.0.0.1",
         "port": 4201
       },
       "configurations": {

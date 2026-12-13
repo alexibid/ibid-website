@@ -83,13 +83,13 @@ test.describe('Admin journey', () => {
     await setupFakeCmsContext(context, state);
 
     await page.goto(ADMIN_E2E_FIXTURES.route);
-    await expect(page.locator('h1.page-title')).toHaveText(ADMIN_E2E_FIXTURES.initialTitle);
-    await expect(page.locator('.page-body')).toContainText(ADMIN_E2E_FIXTURES.initialBodyText);
-    await expect(page.locator('#local-db-figure img')).toHaveAttribute('loading', 'lazy');
-    await expect(page.locator('#local-db-figure img')).toHaveAttribute('decoding', 'async');
-    await expect(page.locator('#local-db-figure img')).toHaveAttribute('data-caption', 'Local DB');
-    await expect(page.locator('.page-body script')).toHaveCount(0);
-    await expect(page.locator('.page-body img[src="/images/pic.webp"]')).not.toHaveAttribute('onerror', /.*/);
+    await expect(page.locator('website-chapter h1.page-title')).toHaveText(ADMIN_E2E_FIXTURES.initialTitle);
+    await expect(page.locator('website-chapter article.page-body')).toContainText(ADMIN_E2E_FIXTURES.initialBodyText);
+    await expect(page.locator('website-chapter #local-db-figure img')).toHaveAttribute('loading', 'lazy');
+    await expect(page.locator('website-chapter #local-db-figure img')).toHaveAttribute('decoding', 'async');
+    await expect(page.locator('website-chapter #local-db-figure img')).toHaveAttribute('data-caption', 'Local DB');
+    await expect(page.locator('website-chapter .page-body script')).toHaveCount(0);
+    await expect(page.locator('website-chapter .page-body img[src="/images/pic.webp"]')).not.toHaveAttribute('onerror', /.*/);
 
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/admin$/);
@@ -112,8 +112,8 @@ test.describe('Admin journey', () => {
     await expect.poll(() => state.content).toContain(ADMIN_E2E_FIXTURES.updatedBodyText);
 
     await page.goto(ADMIN_E2E_FIXTURES.route);
-    await expect(page.locator('h1.page-title')).toHaveText(ADMIN_E2E_FIXTURES.updatedTitle);
-    await expect(page.locator('.page-body')).toContainText(ADMIN_E2E_FIXTURES.updatedBodyText);
+    await expect(page.locator('website-chapter h1.page-title')).toHaveText(ADMIN_E2E_FIXTURES.updatedTitle);
+    await expect(page.locator('website-chapter article.page-body')).toContainText(ADMIN_E2E_FIXTURES.updatedBodyText);
     expect(sanitizationWarnings).toEqual([]);
   });
 
