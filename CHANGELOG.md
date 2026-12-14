@@ -1,3 +1,9 @@
+## 0.9.3 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** use a free port for e2e tests (52a1ede)
+
 ## 0.1.4 (2026-12-14)
 
 ### 🐛 Bug Fixes
