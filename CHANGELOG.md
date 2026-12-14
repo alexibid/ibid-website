@@ -1,3 +1,9 @@
+## 0.1.4 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** run the e2e server on a free port (c93b086)
+
 ## 0.1.3 (2026-12-13)
 
 ### 🐛 Bug Fixes
