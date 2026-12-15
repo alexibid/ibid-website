@@ -1,18 +1,22 @@
 %contact-box {
   display: block;
   width: 100%;
-  box-sizing: border-box;
 }
 %contact-copy {
   @extend %contact-box;
   font-family: var(--font-sans);
-  line-height: var(--contact-copy-line-height);
+  line-height: var(--c-clh);
   overflow-wrap: anywhere;
 }
 %contact-interactive {
   &:focus-visible {
-    outline: var(--contact-outline-width) solid var(--contact-field-focus);
-    outline-offset: var(--contact-outline-width);
+    outline: var(--outline-width-focus) solid var(--color-focus);
+    outline-offset: var(--outline-width-focus);
+  }
+}
+%contact-reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 %contact-btn {
@@ -20,88 +24,100 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--contact-input-min-height);
-  min-height: var(--contact-input-min-height);
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
   max-width: 100%;
-  box-sizing: border-box;
-  border: var(--contact-field-border-width) solid transparent;
-  border-radius: var(--contact-field-radius);
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
-  font-size: var(--contact-font-sm);
+  font-size: calc(0.85 * var(--text-unit));
   font-weight: 600;
-  line-height: var(--contact-field-line-height);
+  line-height: var(--c-flh);
   white-space: normal;
   text-align: center;
   cursor: pointer;
 }
+%contact-banner-btn {
+  @extend %contact-btn;
+  @extend %contact-reduced-motion;
+  padding: var(--c-fp);
+  background-color: var(--surface-field-focus);
+  transition: background-color var(--transition-base);
+}
+%contact-dotted-link {
+  text-decoration: underline dotted;
+  text-decoration-color: rgba(0, 0, 0, 0.3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-color: var(--color-text);
+  }
+}
 %contact-field {
   @extend %contact-box;
   @extend %contact-interactive;
+  @extend %contact-reduced-motion;
   margin: 0;
   appearance: none;
   font-family: var(--font-body);
-  font-size: var(--contact-field-font-size);
-  line-height: var(--contact-field-line-height);
+  font-size: var(--text-unit);
+  line-height: var(--c-flh);
   color: var(--color-text);
-  background-color: var(--contact-field-bg);
-  border: var(--contact-field-border-width) solid var(--contact-field-border);
-  border-radius: var(--contact-field-radius);
-  padding: var(--contact-field-padding);
+  background-color: var(--surface-field);
+  border: var(--border-width-thin) solid var(--border-field);
+  border-radius: var(--radius-sm);
+  padding: var(--c-fp);
   overflow-wrap: anywhere;
-  transition: border-color var(--contact-transition), background-color var(--contact-transition), box-shadow var(--contact-transition);
+  transition: border-color var(--transition-base), background-color var(--transition-base), box-shadow var(--transition-base);
   &::placeholder {
-    color: var(--contact-field-placeholder);
+    color: var(--color-placeholder);
     opacity: 1;
   }
   &:hover:not(:disabled):not([aria-invalid='true']) {
-    border-color: var(--contact-field-focus);
-    background-color: var(--contact-field-bg-hover);
+    border-color: var(--color-focus);
+    background-color: var(--surface-field-hover);
   }
   &:focus {
-    border-color: var(--contact-field-focus);
-    background-color: var(--contact-field-bg-focus);
-    box-shadow: var(--contact-field-shadow-focus);
+    border-color: var(--color-focus);
+    background-color: var(--surface-field-focus);
+    box-shadow: var(--shadow-focus);
   }
   &:disabled {
-    background-color: var(--contact-field-bg-disabled);
-    border-color: var(--contact-field-border-disabled);
+    background-color: var(--surface-field-disabled);
+    border-color: var(--border-field-disabled);
     color: var(--color-grey-700);
     cursor: not-allowed;
   }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
 }
 %contact-field-invalid {
-  border-color: var(--contact-error-border);
-  background-color: var(--contact-error-field-bg);
+  border-color: var(--color-error-border);
+  background-color: var(--surface-error-field);
   &:focus {
-    background-color: var(--contact-field-bg-focus);
-    box-shadow: var(--contact-error-shadow);
+    background-color: var(--surface-field-focus);
+    box-shadow: var(--shadow-error);
   }
   &:focus-visible {
-    outline-color: var(--contact-error-border);
+    outline-color: var(--color-error-border);
   }
 }
 %contact-banner {
   @extend %contact-copy;
   display: flex;
   flex-direction: column;
-  gap: var(--contact-banner-gap);
-  margin-bottom: var(--contact-block-gap);
-  padding: var(--contact-banner-padding);
-  border: var(--contact-field-border-width) solid transparent;
-  border-inline-start-width: var(--contact-focus-clearance);
-  border-radius: var(--contact-field-radius);
-  font-size: var(--contact-banner-font-size);
+  align-items: flex-start;
+  gap: var(--c-bgap);
+  margin-bottom: var(--c-bg);
+  padding: var(--c-bp);
+  border: var(--border-width-thin) solid transparent;
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-sm);
+  font-size: var(--c-bfs);
   font-weight: 500;
   break-inside: avoid-column;
 }
 %contact-banner-title {
-  display: block;
   font-weight: 600;
 }
 %contact-banner-text {
-  display: block;
   font-weight: 400;
 }

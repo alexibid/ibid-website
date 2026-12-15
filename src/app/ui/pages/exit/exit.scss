@@ -8,13 +8,16 @@
 
 @include exit-book-pages;
 .contact-form {
-  @extend %contact-box;
   width: auto;
   position: relative;
-  max-width: var(--contact-form-max-width);
-  margin: var(--contact-form-top) var(--contact-form-inline-margin) var(--contact-block-gap);
-  padding: var(--contact-focus-clearance);
+  max-width: 30rem;
+  margin: var(--c-t) var(--c-m) var(--c-bg);
+  padding: 4px;
   break-inside: avoid-column;
+  &--banner,
+  &--error-banner {
+    @include contact-compact-shared;
+  }
   &--banner {
     @include contact-compact-tokens;
   }
@@ -27,14 +30,14 @@
   display: flex;
   flex-direction: column;
   gap: calc(0.125 * var(--text-unit));
+  margin-bottom: var(--c-gg);
+  padding-bottom: var(--c-er);
+  break-inside: avoid-column;
   @media (min-width: 768px) {
     gap: calc(0.2 * var(--text-unit));
   }
-  margin-bottom: var(--contact-group-gap);
-  padding-bottom: var(--contact-error-reserve);
-  break-inside: avoid-column;
   &--error {
-    --contact-error-reserve: var(--contact-error-reserve-active);
+    --c-er: calc(1.5 * var(--text-unit));
   }
   &__label {
     @extend %contact-copy;
@@ -47,17 +50,16 @@
 }
 .form-input {
   @extend %contact-field;
-  min-height: var(--contact-input-min-height);
+  min-height: var(--touch-target-min);
   &[aria-invalid='true'] {
     @extend %contact-field-invalid;
   }
 }
 .form-textarea {
   @extend %contact-field;
-  height: var(--contact-textarea-height);
-  min-height: var(--contact-textarea-min-height);
+  min-height: var(--c-tmh);
   max-width: 100%;
-  max-height: var(--contact-textarea-max-height);
+  max-height: calc(var(--book-page-height) - 2 * var(--book-margin) - var(--c-fr));
   overflow-y: auto;
   resize: vertical;
   &[aria-invalid='true'] {
@@ -68,45 +70,37 @@
   @extend %contact-copy;
   position: absolute;
   inset-inline: 0;
-  inset-block-start: calc(100% - var(--contact-error-reserve) + var(--contact-focus-clearance));
-  font-size: var(--contact-error-font-size);
-  line-height: var(--contact-error-line-height);
+  inset-block-start: calc(100% - var(--c-er) + 4px);
+  font-size: calc(0.75 * var(--text-unit));
+  line-height: 1.25;
   font-weight: 500;
-  color: var(--contact-error-text);
+  color: var(--color-error-text);
 }
 .form-error-global {
   @extend %contact-banner;
-  align-items: flex-start;
-  border-color: var(--contact-error-border);
-  background-color: var(--contact-error-bg);
-  color: var(--contact-error-text);
+  border-color: var(--color-error-border);
+  background-color: var(--surface-error);
+  color: var(--color-error-text);
   &__message {
     @extend %contact-banner-title;
   }
   &__retry {
-    @extend %contact-btn;
-    padding: var(--contact-field-padding);
-    border-color: var(--contact-error-border);
-    background-color: var(--contact-field-bg-focus);
-    color: var(--contact-error-text);
-    transition: background-color var(--contact-transition);
+    @extend %contact-banner-btn;
+    border-color: var(--color-error-border);
+    color: var(--color-error-text);
     &:hover {
-      background-color: var(--contact-error-bg);
+      background-color: var(--surface-error);
     }
     &:focus-visible {
-      outline-color: var(--contact-error-border);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
+      outline-color: var(--color-error-border);
     }
   }
 }
 .form-confirmation {
   @extend %contact-banner;
-  align-items: flex-start;
-  border-color: var(--contact-success-border);
-  background-color: var(--contact-success-bg);
-  color: var(--contact-success-text);
+  border-color: var(--color-success-border);
+  background-color: var(--surface-success);
+  color: var(--color-success-text);
   &__title {
     @extend %contact-banner-title;
   }
@@ -114,47 +108,34 @@
     @extend %contact-banner-text;
   }
   &__action {
-    @extend %contact-btn;
-    margin-top: var(--contact-focus-clearance);
-    padding: var(--contact-field-padding);
-    border-color: var(--contact-success-border);
-    background-color: var(--contact-field-bg-focus);
-    color: var(--contact-success-text);
-    transition: background-color var(--contact-transition);
+    @extend %contact-banner-btn;
+    margin-top: 4px;
+    border-color: var(--color-success-border);
+    color: var(--color-success-text);
     &:hover {
-      background-color: var(--contact-success-bg);
+      background-color: var(--surface-success);
     }
     &:focus-visible {
-      outline-color: var(--contact-success-border);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
+      outline-color: var(--color-success-border);
     }
   }
 }
 %contact-notice {
   @extend %contact-copy;
-  font-size: var(--contact-notice-font-size);
+  font-size: var(--c-nfs);
   color: var(--color-grey-700);
   break-inside: avoid-column;
 }
 .contact-privacy {
   @extend %contact-notice;
-  margin-top: var(--contact-privacy-top);
+  margin-top: var(--c-pt);
 }
 .contact-recaptcha {
   @extend %contact-notice;
   &__link {
     @extend %contact-interactive;
+    @extend %contact-dotted-link;
     color: inherit;
-    text-decoration: underline dotted;
-    text-decoration-color: rgba(0, 0, 0, 0.3);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-
-    &:hover {
-      text-decoration-color: var(--color-text);
-    }
   }
 }
 .contact-honeypot {
@@ -171,31 +152,29 @@
 }
 .submit-btn {
   @extend %contact-btn;
+  @extend %contact-reduced-motion;
   width: 100%;
-  padding: var(--contact-submit-padding);
+  padding: var(--c-sp);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   break-inside: avoid-column;
-  background-color: var(--contact-field-focus);
-  color: var(--contact-field-bg-focus);
-  box-shadow: var(--contact-btn-shadow);
-  transition: background-color var(--contact-transition), box-shadow var(--contact-transition);
+  background-color: var(--color-focus);
+  color: var(--surface-field-focus);
+  box-shadow: var(--shadow-btn);
+  transition: background-color var(--transition-base), box-shadow var(--transition-base);
   @media (min-width: 768px) {
     width: auto;
   }
   &:hover:not(:disabled) {
-    background-color: var(--contact-btn-bg-hover);
-    box-shadow: var(--contact-btn-shadow-hover);
+    background-color: var(--color-btn-hover);
+    box-shadow: var(--shadow-btn-hover);
   }
   &:active:not(:disabled) {
-    box-shadow: var(--contact-btn-shadow-active);
+    box-shadow: var(--shadow-btn-active);
   }
   &:disabled, &[aria-busy='true'] {
-    background-color: var(--contact-btn-bg-disabled);
+    background-color: var(--color-btn-disabled);
     box-shadow: none;
     cursor: not-allowed;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
   }
 }

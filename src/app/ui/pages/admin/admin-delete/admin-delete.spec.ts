@@ -8,6 +8,7 @@ import {
   ADMIN_PAGE_FIXTURES,
   createMockAdminRepository
 } from '../../../../../mocks/admin.mock';
+import { provideEmptyContentRepository } from '../../../../../mocks/content-repository.mock';
 
 describe('AdminDelete', () => {
   let fixture: ComponentFixture<AdminDelete>;
@@ -22,6 +23,7 @@ describe('AdminDelete', () => {
       providers: [
         provideRouter([]),
         { provide: ADMIN_CONTENT_REPOSITORY, useValue: mockRepo },
+        provideEmptyContentRepository(),
         {
           provide: ActivatedRoute,
           useValue: {

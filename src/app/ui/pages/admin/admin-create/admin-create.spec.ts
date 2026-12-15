@@ -9,6 +9,7 @@ import {
   ADMIN_PAGE_FIXTURES,
   createMockAdminRepository
 } from '../../../../../mocks/admin.mock';
+import { provideEmptyContentRepository } from '../../../../../mocks/content-repository.mock';
 
 describe('AdminCreate', () => {
   let fixture: ComponentFixture<AdminCreate>;
@@ -23,7 +24,8 @@ describe('AdminCreate', () => {
       providers: [
         provideRouter([]),
         provideQuillConfig({}),
-        { provide: ADMIN_CONTENT_REPOSITORY, useValue: mockRepo }
+        { provide: ADMIN_CONTENT_REPOSITORY, useValue: mockRepo },
+        provideEmptyContentRepository()
       ]
     }).compileComponents();
 

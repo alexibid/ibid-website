@@ -63,7 +63,9 @@ describe('AdminFacade route refresh after saving', () => {
   });
 
   it('should keep a successful save successful when the refresh fails', async () => {
-    refreshRoutes.mockRejectedValue(new Error('refresh failed'));
+    const refreshFailure = new Error('refresh failed');
+    refreshRoutes.mockRejectedValue(refreshFailure);
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const saved = await facade.updatePage(
       ADMIN_PAGE_FIXTURES.primaryPage.id,
@@ -72,5 +74,10 @@ describe('AdminFacade route refresh after saving', () => {
 
     expect(saved.id).toBe(ADMIN_PAGE_FIXTURES.primaryPage.id);
     expect(facade.error()).toBeNull();
+    expect(consoleError).toHaveBeenCalledWith(
+      'Failed to refresh routes after saving',
+      refreshFailure
+    );
+    consoleError.mockRestore();
   });
 });
