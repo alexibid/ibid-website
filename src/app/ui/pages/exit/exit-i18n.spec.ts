@@ -243,6 +243,8 @@ describe('Exit localization', () => {
       expect(queryTextArea(root, '#message').placeholder).toBe(expected['message-placeholder']);
       expect(textOf(root, '.submit-btn')).toBe(expected.submit);
       expect(textOf(root, '.contact-privacy')).toBe(expected['privacy-notice']);
+      const { before, privacy, between, terms, after } = expected['recaptcha-notice'];
+      expect(textOf(root, '.contact-recaptcha')).toBe(`${before}${privacy}${between}${terms}${after}`);
       expect(submitButton.nextElementSibling).toBe(root.querySelector('.contact-privacy'));
       expect(textOf(root, `#${CONTACT_VALIDATION_FIXTURES.errorIds.name}`)).toBe(expected.errors.name.required);
       expect(textOf(root, `#${CONTACT_VALIDATION_FIXTURES.errorIds.email}`)).toBe(expected.errors.email.tooShort);

@@ -207,8 +207,24 @@
       }
     },
     "serve": {
-      "executor": "@angular/build:dev-server",
+      "executor": "nx:run-commands",
+      "continuous": true,
       "dependsOn": ["check-api"],
+      "defaultConfiguration": "development",
+      "options": {
+        "command": "sh tools/workspace/serve-website.sh"
+      },
+      "configurations": {
+        "production": {
+          "env": { "IBID_SERVE_CONFIGURATION": "production" }
+        },
+        "development": {
+          "env": { "IBID_SERVE_CONFIGURATION": "development" }
+        }
+      }
+    },
+    "serve-dev-server": {
+      "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
         "port": 4200,

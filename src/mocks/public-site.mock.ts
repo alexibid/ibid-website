@@ -8,7 +8,10 @@ export const PUBLIC_SITE_FIXTURES = {
   },
   contactRoutes: {
     pt: '/pt/mock-contactos',
-    en: '/en/mock-contacts'
+    en: '/en/mock-contacts',
+    es: '/es/mock-contacto',
+    fr: '/fr/mock-contact',
+    de: '/de/mock-kontakt'
   },
   missingRoute: '/pt/non-existent-route-404'
 } as const;

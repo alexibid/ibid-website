@@ -10,6 +10,18 @@
   --book-height-desktop: calc(var(--book-width-desktop) * 1.53 / 2);
 
   --book-margin: 1.5rem;
+  --book-page-height: var(--book-height-mobile);
+
+  @media (min-width: 768px) {
+    --book-page-height: var(--book-height-desktop);
+  }
+
+  @media (max-width: 767.98px) {
+    --text-unit: calc(0.875rem * var(--text-scale));
+    --book-margin: 1rem;
+    --book-width-mobile: min(99vw, (100lvh - 100px) * (1 / 1.75));
+    --book-height-mobile: min(var(--book-width-mobile) * 1.75, 100dvh - 100px);
+  }
 
   --book-line-height: 1.25;
   --book-heading-gap: calc(0.5 * var(--text-unit));

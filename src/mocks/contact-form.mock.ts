@@ -296,3 +296,9 @@ export const CONTACT_HTTP_FIXTURES = {
     nonErrorValue: 'unexpected-rejection'
   }
 } as const;
+
+export const CONTACT_NOTICE_FIXTURES = {
+  initialMessageRows: 5,
+  maxPrivacyNoticeLength: 60,
+  maxRecaptchaNoticeLength: 70
+} as const;

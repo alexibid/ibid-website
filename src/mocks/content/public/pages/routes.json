@@ -206,6 +206,99 @@
         "location": "X",
         "seoDescription": "Placeholder description of the test privacy policy."
       }
+    },
+    {
+      "id": "mock-es-exit-contact-form",
+      "title": "Contacto de prueba",
+      "type": "exit",
+      "lang": "es",
+      "location": "contact-form",
+      "metadata": {
+        "location": "contact-form",
+        "seoDescription": "Descripción ficticia del contacto de prueba."
+      }
+    },
+    {
+      "id": "mock-es-exit-about",
+      "title": "Sobre la prueba",
+      "type": "exit",
+      "lang": "es",
+      "location": "about",
+      "metadata": {
+        "location": "about"
+      }
+    },
+    {
+      "id": "mock-es-exit-back-cover",
+      "title": "Contraportada de prueba",
+      "type": "exit",
+      "lang": "es",
+      "location": "back-cover",
+      "metadata": {
+        "location": "back-cover"
+      }
+    },
+    {
+      "id": "mock-fr-exit-contact-form",
+      "title": "Contact de test",
+      "type": "exit",
+      "lang": "fr",
+      "location": "contact-form",
+      "metadata": {
+        "location": "contact-form",
+        "seoDescription": "Description fictive du contact de test."
+      }
+    },
+    {
+      "id": "mock-fr-exit-about",
+      "title": "À propos du test",
+      "type": "exit",
+      "lang": "fr",
+      "location": "about",
+      "metadata": {
+        "location": "about"
+      }
+    },
+    {
+      "id": "mock-fr-exit-back-cover",
+      "title": "Quatrième de couverture de test",
+      "type": "exit",
+      "lang": "fr",
+      "location": "back-cover",
+      "metadata": {
+        "location": "back-cover"
+      }
+    },
+    {
+      "id": "mock-de-exit-contact-form",
+      "title": "Testkontakt",
+      "type": "exit",
+      "lang": "de",
+      "location": "contact-form",
+      "metadata": {
+        "location": "contact-form",
+        "seoDescription": "Fiktive Beschreibung des Testkontakts."
+      }
+    },
+    {
+      "id": "mock-de-exit-about",
+      "title": "Über den Test",
+      "type": "exit",
+      "lang": "de",
+      "location": "about",
+      "metadata": {
+        "location": "about"
+      }
+    },
+    {
+      "id": "mock-de-exit-back-cover",
+      "title": "Test-Rückseite",
+      "type": "exit",
+      "lang": "de",
+      "location": "back-cover",
+      "metadata": {
+        "location": "back-cover"
+      }
     }
   ],
   "urls": [
@@ -322,6 +415,60 @@
       "url": "privacy-policy",
       "lang": "en",
       "pageId": "mock-en-chapter-privacy"
+    },
+    {
+      "id": "mock-es-exit-contact-form-url",
+      "url": "mock-contacto",
+      "lang": "es",
+      "pageId": "mock-es-exit-contact-form"
+    },
+    {
+      "id": "mock-es-exit-about-url",
+      "url": "mock-contacto",
+      "lang": "es",
+      "pageId": "mock-es-exit-about"
+    },
+    {
+      "id": "mock-es-exit-back-cover-url",
+      "url": "mock-contacto",
+      "lang": "es",
+      "pageId": "mock-es-exit-back-cover"
+    },
+    {
+      "id": "mock-fr-exit-contact-form-url",
+      "url": "mock-contact",
+      "lang": "fr",
+      "pageId": "mock-fr-exit-contact-form"
+    },
+    {
+      "id": "mock-fr-exit-about-url",
+      "url": "mock-contact",
+      "lang": "fr",
+      "pageId": "mock-fr-exit-about"
+    },
+    {
+      "id": "mock-fr-exit-back-cover-url",
+      "url": "mock-contact",
+      "lang": "fr",
+      "pageId": "mock-fr-exit-back-cover"
+    },
+    {
+      "id": "mock-de-exit-contact-form-url",
+      "url": "mock-kontakt",
+      "lang": "de",
+      "pageId": "mock-de-exit-contact-form"
+    },
+    {
+      "id": "mock-de-exit-about-url",
+      "url": "mock-kontakt",
+      "lang": "de",
+      "pageId": "mock-de-exit-about"
+    },
+    {
+      "id": "mock-de-exit-back-cover-url",
+      "url": "mock-kontakt",
+      "lang": "de",
+      "pageId": "mock-de-exit-back-cover"
     }
   ],
   "media": []

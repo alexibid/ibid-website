@@ -1,11 +1,14 @@
 /
 /de
+/de/mock-kontakt
 /en
 /en/mock-chapter
 /en/mock-contacts
 /en/mock-index
 /es
+/es/mock-contacto
 /fr
+/fr/mock-contact
 /pt
 /pt/mock-capitulo
 /pt/mock-contactos

@@ -11,7 +11,7 @@ import { I18nService } from '../../../infrastructure/services/i18n.service';
 import { CONTENT_READ_REPOSITORY } from '../../../infrastructure/tokens/content-repository.token';
 import { BookNavigationDirective } from '../../directives/book-navigation.directive';
 import { createMockContactFacade, type MockContactFacade } from '../../../../mocks/contact-facade.mock';
-import { CONTACT_VALIDATION_FIXTURES } from '../../../../mocks/contact-form.mock';
+import { CONTACT_NOTICE_FIXTURES, CONTACT_VALIDATION_FIXTURES } from '../../../../mocks/contact-form.mock';
 import { CONTACT_FORM_FIXTURES, STATIC_HTML_FIXTURES, createMockContentReadRepository } from '../../../../mocks/static-html.mock';
 import { Exit } from './exit';
 import { FETCH } from '../../../infrastructure/http/fetch.token';
@@ -203,6 +203,11 @@ describe('Exit', () => {
       expect(textOf(root, '.submit-btn')).toBe(copy.submit);
       expect(textOf(root, '.contact-privacy')).toBe(copy['privacy-notice']);
     }
+  });
+
+  it('should render the message textarea with five rows before any banner appears', () => {
+    const root = requireHost(fixture);
+    expect(queryTextArea(root, '#message').rows).toBe(CONTACT_NOTICE_FIXTURES.initialMessageRows);
   });
 
   it('should show sending, failure with typed text kept, and confirmation states from the facade', async () => {

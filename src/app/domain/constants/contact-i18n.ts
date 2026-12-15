@@ -105,12 +105,12 @@ export const CONTACT_I18N: Record<SupportedLanguage, ContactTranslations> = {
     'success-message': 'Obrigado pelo seu contacto. Responderemos em breve.',
     'send-another': 'Enviar outra mensagem',
     retry: 'Por favor, tente novamente.',
-    'privacy-notice': 'Os seus dados são utilizados apenas para responder à sua mensagem e não são partilhados com terceiros.',
+    'privacy-notice': 'Dados só para responder, nunca partilhados.',
     'recaptcha-notice': {
-      before: 'Este site é protegido pelo reCAPTCHA e aplicam-se a ',
-      privacy: 'Política de Privacidade',
-      between: ' e os ',
-      terms: 'Termos de Utilização',
+      before: 'reCAPTCHA: ',
+      privacy: 'Privacidade',
+      between: ' e ',
+      terms: 'Termos',
       after: ' da Google.'
     },
     errors: {
@@ -146,12 +146,12 @@ export const CONTACT_I18N: Record<SupportedLanguage, ContactTranslations> = {
     'success-message': 'Thank you for reaching out. We will reply shortly.',
     'send-another': 'Send another message',
     retry: 'Please try again.',
-    'privacy-notice': 'Your details are used solely to reply to your message and are not shared with third parties.',
+    'privacy-notice': 'Your details are only used to reply, never shared.',
     'recaptcha-notice': {
-      before: 'This site is protected by reCAPTCHA and the Google ',
-      privacy: 'Privacy Policy',
+      before: 'reCAPTCHA: Google ',
+      privacy: 'Privacy',
       between: ' and ',
-      terms: 'Terms of Service',
+      terms: 'Terms',
       after: ' apply.'
     },
     errors: {
@@ -187,12 +187,12 @@ export const CONTACT_I18N: Record<SupportedLanguage, ContactTranslations> = {
     'success-message': 'Gracias por ponerse en contacto. Le responderemos pronto.',
     'send-another': 'Enviar otro mensaje',
     retry: 'Por favor, inténtelo de nuevo.',
-    'privacy-notice': 'Sus datos se utilizan únicamente para responder a su mensaje y no se comparten con terceros.',
+    'privacy-notice': 'Datos solo para responder, nunca compartidos.',
     'recaptcha-notice': {
-      before: 'Este sitio está protegido por reCAPTCHA y se aplican la ',
-      privacy: 'Política de privacidad',
-      between: ' y los ',
-      terms: 'Términos del servicio',
+      before: 'reCAPTCHA: ',
+      privacy: 'Privacidad',
+      between: ' y ',
+      terms: 'Términos',
       after: ' de Google.'
     },
     errors: {
@@ -228,13 +228,13 @@ export const CONTACT_I18N: Record<SupportedLanguage, ContactTranslations> = {
     'success-message': 'Merci pour votre message. Nous vous répondrons bientôt.',
     'send-another': 'Envoyer un autre message',
     retry: 'Veuillez réessayer.',
-    'privacy-notice': 'Vos données servent uniquement à répondre à votre message et ne sont pas partagées avec des tiers.',
+    'privacy-notice': 'Données pour répondre, jamais partagées.',
     'recaptcha-notice': {
-      before: 'Ce site est protégé par reCAPTCHA, et les ',
-      privacy: 'Règles de confidentialité',
-      between: ' et les ',
-      terms: 'Conditions d’utilisation',
-      after: ' de Google s’appliquent.'
+      before: 'reCAPTCHA : ',
+      privacy: 'Confidentialité',
+      between: ' et ',
+      terms: 'CGU',
+      after: ' Google.'
     },
     errors: {
       name: { required: 'Le nom est requis.', tooShort: `Au moins ${LIMITS.name.min} caractères.`, tooLong: `Maximum ${LIMITS.name.max} caractères.` },
@@ -269,12 +269,12 @@ export const CONTACT_I18N: Record<SupportedLanguage, ContactTranslations> = {
     'success-message': 'Vielen Dank für Ihre Nachricht. Wir melden uns in Kürze.',
     'send-another': 'Weitere Nachricht senden',
     retry: 'Bitte versuchen Sie es erneut.',
-    'privacy-notice': 'Ihre Daten werden ausschließlich zur Beantwortung Ihrer Nachricht verwendet und nicht an Dritte weitergegeben.',
+    'privacy-notice': 'Daten nur zur Antwort genutzt, nie weitergegeben.',
     'recaptcha-notice': {
-      before: 'Diese Website ist durch reCAPTCHA geschützt und es gelten die ',
-      privacy: 'Datenschutzerklärung',
+      before: 'reCAPTCHA: ',
+      privacy: 'Datenschutz',
       between: ' und ',
-      terms: 'Nutzungsbedingungen',
+      terms: 'AGB',
       after: ' von Google.'
     },
     errors: {

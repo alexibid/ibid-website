@@ -12,8 +12,9 @@
   width: auto;
   position: relative;
   max-width: var(--contact-form-max-width);
-  margin: var(--contact-form-top) var(--book-margin) var(--contact-block-gap);
+  margin: var(--contact-form-top) var(--contact-form-inline-margin) var(--contact-block-gap);
   padding: var(--contact-focus-clearance);
+  break-inside: avoid-column;
   &--banner {
     @include contact-compact-tokens;
   }
@@ -56,6 +57,7 @@
   height: var(--contact-textarea-height);
   min-height: var(--contact-textarea-min-height);
   max-width: 100%;
+  max-height: var(--contact-textarea-max-height);
   overflow-y: auto;
   resize: vertical;
   &[aria-invalid='true'] {

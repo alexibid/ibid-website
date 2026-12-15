@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { basePlaywrightConfig, E2E_SERVER_TIMEOUT } from '../../tools/playwright/playwright.base';
 import { e2ePort } from '../../tools/playwright/free-port';
+import { CONTACT_DEVICE_PROJECTS, CONTACT_DEVICES_SPEC } from './playwright.contact-devices';
 
 const E2E_PORT = e2ePort(4201);
 const BASE_URL = `http://localhost:${E2E_PORT}`;
@@ -15,25 +16,30 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
+      testIgnore: CONTACT_DEVICES_SPEC,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
     },
     {
       name: 'mobile',
+      testIgnore: CONTACT_DEVICES_SPEC,
       use: { ...devices['Pixel 5'], viewport: { width: 375, height: 844 } }
     },
     {
       name: 'desktop-safari',
+      testIgnore: CONTACT_DEVICES_SPEC,
       use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } }
     },
     {
       name: 'mobile-safari',
+      testIgnore: CONTACT_DEVICES_SPEC,
       use: {
         ...devices['iPhone 15 Pro'],
         viewport: { width: 402, height: 874 },
         isMobile: true,
         hasTouch: true
       }
-    }
+    },
+    ...CONTACT_DEVICE_PROJECTS
   ],
   use: {
     ...basePlaywrightConfig.use,

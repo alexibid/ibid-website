@@ -5,7 +5,7 @@ import {
 } from './contact-i18n';
 import { SUPPORTED_LANGUAGE_CODES } from './languages';
 import { UI_I18N } from './ui-i18n';
-import { CONTACT_I18N_FIXTURES } from '../../../mocks/contact-form.mock';
+import { CONTACT_I18N_FIXTURES, CONTACT_NOTICE_FIXTURES } from '../../../mocks/contact-form.mock';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -80,7 +80,17 @@ describe('CONTACT_I18N', () => {
       expect(CONTACT_I18N[lang].errors.name.required).toBe(sample.nameRequired);
       expect(CONTACT_I18N[lang]['recaptcha-notice'].before).toContain('reCAPTCHA');
       expect(CONTACT_I18N[lang]['privacy-notice']).not.toContain('reCAPTCHA');
-      expect(CONTACT_I18N[lang]['privacy-notice'].length).toBeLessThanOrEqual(160);
+      expect(CONTACT_I18N[lang]['privacy-notice'].length).toBeLessThanOrEqual(
+        CONTACT_NOTICE_FIXTURES.maxPrivacyNoticeLength
+      );
+    }
+  });
+
+  it('should keep the reCAPTCHA notice short enough for a single line in every language', () => {
+    for (const lang of CONTACT_I18N_FIXTURES.languages) {
+      const { before, privacy, between, terms, after } = CONTACT_I18N[lang]['recaptcha-notice'];
+      const fullNotice = `${before}${privacy}${between}${terms}${after}`;
+      expect(fullNotice.length).toBeLessThanOrEqual(CONTACT_NOTICE_FIXTURES.maxRecaptchaNoticeLength);
     }
   });
 });
