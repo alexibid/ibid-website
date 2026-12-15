@@ -1,3 +1,12 @@
+## 1.3.3 (2026-12-15)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** restore reduced-motion cascade in exit styles (65d2afd)
+- **ibid-website:** trim exit mobile css and fix admin spec providers (9da9447)
+- **ibid-website:** keep the original font sizes outside the iPhone SE (a8061ea)
+- **ibid-website:** fit the contact form on one page on every device (5b63ca4)
+
 ## 0.9.3 (2026-12-14)
 
 ### 🐛 Bug Fixes
