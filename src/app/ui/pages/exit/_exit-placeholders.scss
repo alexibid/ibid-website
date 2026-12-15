@@ -14,11 +14,6 @@
     outline-offset: var(--outline-width-focus);
   }
 }
-%contact-reduced-motion {
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
 %contact-btn {
   @extend %contact-interactive;
   display: inline-flex;
@@ -39,7 +34,6 @@
 }
 %contact-banner-btn {
   @extend %contact-btn;
-  @extend %contact-reduced-motion;
   padding: var(--c-fp);
   background-color: var(--surface-field-focus);
   transition: background-color var(--transition-base);
@@ -56,7 +50,6 @@
 %contact-field {
   @extend %contact-box;
   @extend %contact-interactive;
-  @extend %contact-reduced-motion;
   margin: 0;
   appearance: none;
   font-family: var(--font-body);

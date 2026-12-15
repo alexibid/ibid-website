@@ -152,7 +152,6 @@
 }
 .submit-btn {
   @extend %contact-btn;
-  @extend %contact-reduced-motion;
   width: 100%;
   padding: var(--c-sp);
   text-transform: uppercase;
@@ -176,5 +175,14 @@
     background-color: var(--color-btn-disabled);
     box-shadow: none;
     cursor: not-allowed;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form-input,
+  .form-textarea,
+  .form-error-global__retry,
+  .form-confirmation__action,
+  .submit-btn {
+    transition: none;
   }
 }
