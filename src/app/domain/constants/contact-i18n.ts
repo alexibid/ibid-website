@@ -269,7 +269,7 @@ export const CONTACT_I18N: Record<SupportedLanguage, ContactTranslations> = {
     'success-message': 'Vielen Dank für Ihre Nachricht. Wir melden uns in Kürze.',
     'send-another': 'Weitere Nachricht senden',
     retry: 'Bitte versuchen Sie es erneut.',
-    'privacy-notice': 'Daten nur zur Antwort genutzt, nie weitergegeben.',
+    'privacy-notice': 'Daten nur zur Antwort, nie weitergegeben.',
     'recaptcha-notice': {
       before: 'reCAPTCHA: ',
       privacy: 'Datenschutz',

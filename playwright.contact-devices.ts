@@ -1,6 +1,6 @@
 import { devices, type PlaywrightTestConfig } from '@playwright/test';
 
-export const CONTACT_DEVICES_SPEC = '**/contact-devices.spec.ts';
+export const CONTACT_DEVICES_SPEC = '**/{contact-devices,book-sizing-devices}.spec.ts';
 
 type ProjectList = NonNullable<PlaywrightTestConfig['projects']>;
 

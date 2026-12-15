@@ -282,6 +282,7 @@
           "app/app.layer-boundaries.spec.ts",
           "app/app.public-build.spec.ts",
           "app/app.seo-check.spec.ts",
+          "app/ui/layouts/frontoffice-layout/frontoffice-layout-media.spec.ts",
           "app/domain/utils/book-outline.utils.spec.ts",
           "app/domain/utils/page-turn-timing.utils.spec.ts",
           "app/domain/utils/stored-page-counts.utils.spec.ts",

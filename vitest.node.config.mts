@@ -15,6 +15,7 @@ export default mergeConfig(
         'apps/ibid-website/src/app/app.layer-boundaries.spec.ts',
         'apps/ibid-website/src/app/app.public-build.spec.ts',
         'apps/ibid-website/src/app/app.seo-check.spec.ts',
+        'apps/ibid-website/src/app/ui/layouts/frontoffice-layout/frontoffice-layout-media.spec.ts',
         'apps/ibid-website/src/app/domain/utils/book-outline.utils.spec.ts',
         'apps/ibid-website/src/app/domain/utils/page-turn-timing.utils.spec.ts',
         'apps/ibid-website/src/app/domain/utils/stored-page-counts.utils.spec.ts',

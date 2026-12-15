@@ -16,7 +16,7 @@
     --book-page-height: var(--book-height-desktop);
   }
 
-  @media (max-width: 767.98px) {
+  @media (max-width: 375.98px) {
     --text-unit: calc(0.875rem * var(--text-scale));
     --book-margin: 1rem;
     --book-width-mobile: min(99vw, (100lvh - 100px) * (1 / 1.75));
