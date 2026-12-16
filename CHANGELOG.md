@@ -1,3 +1,9 @@
+## 1.3.4 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** refine mobile layout, margins, bookmark nav, and device e2e coverage (40b6dd4)
+
 ## 1.3.3 (2026-12-15)
 
 ### 🐛 Bug Fixes
