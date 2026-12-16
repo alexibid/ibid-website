@@ -19,11 +19,6 @@
   margin-bottom: calc(1 * var(--text-unit));
 }
 
-.page-header,
-:where(.page-body) :is(p, h2, h3, blockquote, table, figure) {
-  padding-inline: var(--book-margin);
-}
-
 .page-number,
 .page-subheader {
   font-family: var(--font-sans);
@@ -54,10 +49,9 @@
 
 .page-title {
   font-family: var(--font-title);
-  font-size: calc(2.25 * var(--text-unit));
+  font-size: calc(var(--heading-1) * var(--text-unit));
   margin-bottom: 0;
   font-weight: 400;
-  line-height: var(--book-line-height);
   font-style: italic;
   display: block;
 }
@@ -71,11 +65,12 @@
 .book-cover-page {
   display: block;
   height: 100%;
-  width: 100%;
+  width: calc(100% + 2 * var(--book-margin));
+  margin-inline: calc(0px - var(--book-margin));
   scroll-snap-align: start;
 
   @media (min-width: 768px) {
-    width: 200%;
+    width: calc(200% + 4 * var(--book-margin));
     display: flex;
     justify-content: center;
     align-items: center;
@@ -83,8 +78,7 @@
 
   &--front {
     @media (max-width: 767.98px) {
-      margin: 0;
-      width: 100%;
+      margin-block: 0;
       height: 100%;
       break-after: column;
     }
@@ -97,25 +91,16 @@
   h2,
   h3 {
     font-family: var(--font-title);
-    font-weight: 600;
-    line-height: var(--book-line-height);
     break-inside: avoid-column;
     break-after: avoid-column;
   }
 
   h2 {
-    font-size: calc(1.75 * var(--text-unit));
-    margin: calc(1.5 * var(--text-unit)) 0 calc(1 * var(--text-unit));
+    margin: 0 0 calc(1 * var(--text-unit));
   }
 
   h3 {
-    font-size: calc(1.25 * var(--text-unit));
     margin: calc(1 * var(--text-unit)) 0 calc(0.5 * var(--text-unit));
-  }
-
-  h2:has(+ p > em:only-child),
-  h3:has(+ p > em:only-child) {
-    margin-bottom: 0;
   }
 
   h2:has(+ p),
@@ -143,7 +128,7 @@
   ul,
   ol {
     list-style: none;
-    padding: 0 var(--book-margin);
+    padding: 0;
     margin: 0 0 calc(0.75 * var(--text-unit));
   }
 

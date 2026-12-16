@@ -131,7 +131,8 @@ export class ApiContentRepository implements AdminContentRepository {
   private readonly rendered = inject(API_RENDERED_PAGES);
 
   async loadSections(type: PageType, lang: string): Promise<CmsPage[]> {
-    return this.getPages({ type, lang });
+    const sections = await this.getPages({ type, lang });
+    return sections.filter((section) => section.status !== 'draft');
   }
 
   async getUrls(): Promise<CmsUrl[]> {

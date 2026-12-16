@@ -1,3 +1,5 @@
+export const HEADING_SCALE = { h1: 2, h2: 1.5, h3: 1.25 } as const;
+
 export type LineFontSpec = { readonly size: number; readonly weight: number; readonly family: string; readonly serif: string };
 
 export type ImageDimensions = { readonly width: number; readonly height: number };

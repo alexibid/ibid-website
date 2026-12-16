@@ -1,23 +1,17 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, type SQL } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { isRecord } from '../common/type-guards.util';
 import { DRIZZLE_DB, type DatabaseClient, toReturnedRows } from '../database/database.provider';
 import { pages } from '../database/schema';
 import { StaticExportService } from '../static-export/static-export.service';
+import type { StaticPageMetadata } from '../static-export/static-export.types';
+import { toPageFields } from './page-fields';
 
 export type PageStatus = 'draft' | 'published';
 
-export interface PageRecord {
-  readonly id: string;
-  readonly title: string;
+export interface PageRecord extends StaticPageMetadata {
   readonly content: string;
-  readonly type: string;
-  readonly lang: string;
   readonly status?: PageStatus;
-  readonly hiddenFromNav?: boolean;
-  readonly location?: string;
-  readonly metadata?: Record<string, unknown>;
 }
 
 export interface PageFilter {
@@ -185,18 +179,12 @@ function buildPagePatch(payload: UpdatePageInput): Partial<typeof pages.$inferIn
 }
 
 function toPageRecord(row: Record<string, unknown>): PageRecord {
-  const location = typeof row['location'] === 'string' ? row['location'] : undefined;
-  const metadata = isRecord(row['metadata']) ? row['metadata'] : undefined;
+  const fields = toPageFields(row);
   const status: PageStatus = row['status'] === 'draft' ? 'draft' : 'published';
   return {
-    id: typeof row['id'] === 'string' ? row['id'] : '',
-    title: typeof row['title'] === 'string' ? row['title'] : '',
+    ...fields,
     content: typeof row['content'] === 'string' ? row['content'] : '',
-    type: typeof row['type'] === 'string' ? row['type'] : '',
-    lang: typeof row['lang'] === 'string' ? row['lang'] : '',
     status,
-    hiddenFromNav: row['hiddenFromNav'] === true || row['hidden_from_nav'] === true,
-    ...(location !== undefined ? { location } : {}),
-    ...(metadata !== undefined ? { metadata } : {}),
+    hiddenFromNav: fields.hiddenFromNav === true,
   };
 }

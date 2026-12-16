@@ -14,7 +14,7 @@ import { debounceTime, filter } from 'rxjs/operators';
 import { focusScrollTargetOf, keyDirectionOf, ownsPageKeys, ownsPointerGesture, snapFocusScrollTo } from './book-navigation-target';
 import { isBlankPageOutOfBalance, lastSpreadPageOf } from '../../domain/utils/page-balance.utils';
 import { anchorOf, isFragmentOnlyNavigation } from './book-page-fragment';
-import { alignScrollToSinglePage, alignScrollToSpread, scrollToAnchor } from './book-page-scroll';
+import { alignScrollToSinglePage, alignScrollToSpread, extendScrollToColumnEnd, releasedScrollWidth, scrollToAnchor } from './book-page-scroll';
 import { BookFrontCover } from './book-front-cover';
 import { BookBackCover } from './book-back-cover';
 
@@ -255,8 +255,9 @@ export class BookNavigationDirective implements OnInit, AfterViewInit, OnDestroy
 
   public measurePage(): void {
     if (this.hostEl.clientWidth <= 0) return;
-    const totalCols = Math.max(1, this.columnsIn(this.hostEl.scrollWidth));
+    const totalCols = Math.max(1, this.columnsIn(releasedScrollWidth(this.hostEl)));
     if (isBlankPageOutOfBalance(totalCols, this.needsBlankPage(), this.viewport.isDesktop())) return this.toggleBlankPage();
+    extendScrollToColumnEnd(this.hostEl, totalCols, this.viewport.isDesktop());
     this.frontCover.align();
     this.pageMeasured.emit(totalCols);
     this.alignScroll(totalCols);

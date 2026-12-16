@@ -1,0 +1,43 @@
+@use 'sass:math';
+
+$ribbon-notch: 12px;
+$ribbon-shape: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - #{$ribbon-notch}), 0 100%);
+$ribbon-drop-shadow: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+$stitch-inset: 6px;
+
+$leather-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+
+@function ribbon-stitch($width) {
+  $slope: math.div($ribbon-notch, $width * 0.5);
+  $rise: $stitch-inset * math.sqrt(1 + $slope * $slope);
+  $left: math.div($stitch-inset, 1px);
+  $middle: math.div($width, 2px);
+  $right: math.div($width - $stitch-inset, 1px);
+  $corner: math.div($slope * $stitch-inset + $rise, 1px);
+  $apex: math.div($ribbon-notch + $rise, 1px);
+
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-opacity='0.85' stroke-width='1.5' stroke-dasharray='6 4'%3E%3Csvg y='100%25' overflow='visible'%3E%3Cpath d='M#{$left} -3000V-#{$corner}L#{$middle} -#{$apex}L#{$right} -#{$corner}V-3000'/%3E%3C/svg%3E%3C/svg%3E");
+}
+
+@mixin stitched-leather-ribbon($width) {
+  filter: $ribbon-drop-shadow;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  &::before {
+    z-index: -1;
+    clip-path: $ribbon-shape;
+    background: var(--color-text) $leather-grain;
+    background-blend-mode: overlay;
+  }
+
+  &::after {
+    background: ribbon-stitch($width) 0 0 / 100% 100% no-repeat;
+  }
+}

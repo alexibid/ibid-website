@@ -15,6 +15,16 @@ export const CONTACT_DEVICE_PROJECTS: ProjectList = [
   deviceProject('contact-iphone-15', 'iPhone 15'),
   deviceProject('contact-iphone-15-pro-max', 'iPhone 15 Pro Max'),
   deviceProject('contact-pixel-7', 'Pixel 7'),
+  {
+    name: 'contact-pixel-9-toolbar',
+    testMatch: CONTACT_DEVICES_SPEC,
+    use: { ...devices['Pixel 7'], viewport: { width: 412, height: 722 } }
+  },
+  {
+    name: 'contact-pixel-9-full',
+    testMatch: CONTACT_DEVICES_SPEC,
+    use: { ...devices['Pixel 7'], viewport: { width: 412, height: 778 } }
+  },
   deviceProject('contact-galaxy-s8', 'Galaxy S8'),
   deviceProject('contact-ipad-mini', 'iPad Mini'),
   {

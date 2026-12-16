@@ -1,9 +1,9 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { join, resolve, sep } from 'node:path';
-import { isRecord } from '../common/type-guards.util';
 import { ConfigService } from '../config/config.service';
 import { DRIZZLE_DB, type DatabaseClient } from '../database/database.provider';
 import { media, pages, urls } from '../database/schema';
+import { toPageFields } from '../pages/page-fields';
 import { FILE_SYSTEM, type FileSystemPort } from '../storage/file-system.service';
 import { sanitizePageHtml } from '@ibid/utils';
 import { loadImageDimensions } from './image-dimensions.util';
@@ -107,19 +107,8 @@ function toPreparedPage(row: Record<string, unknown>, staticPagesDir: string): P
     throw new BadRequestException('Static page path escapes output directory');
   }
 
-  const location = typeof row['location'] === 'string' ? row['location'] : undefined;
-  const metadata = isRecord(row['metadata']) ? row['metadata'] : undefined;
-
   return {
-    meta: {
-      id,
-      title: readString(row, 'title'),
-      type: readString(row, 'type'),
-      lang,
-      ...(location !== undefined ? { location } : {}),
-      ...(row['hiddenFromNav'] === true || row['hidden_from_nav'] === true ? { hiddenFromNav: true } : {}),
-      ...(metadata !== undefined ? { metadata } : {}),
-    },
+    meta: toPageFields(row),
     sanitizedHtml: sanitizePageHtml(readString(row, 'content')),
     filePath: join(staticPagesDir, lang, `${id}.html`),
   };

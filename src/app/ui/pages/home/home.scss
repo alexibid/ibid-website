@@ -20,7 +20,7 @@
 
 .index-list {
   list-style: none;
-  padding: 0 var(--book-margin);
+  padding: 0;
   box-sizing: border-box;
   margin: 0 0 calc(2 * var(--text-unit)) 0;
   break-after: column;

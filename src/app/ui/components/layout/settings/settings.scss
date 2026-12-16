@@ -1,3 +1,7 @@
+@use "../../../../../styles/abstracts/leather" as *;
+
+$settings-menu-width: 60px;
+
 .settings {
   position: relative;
   display: flex;
@@ -39,13 +43,12 @@
   top: 100%;
   right: 0;
   z-index: 1000;
-  width: 3rem;
+  width: $settings-menu-width;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: 0.25rem 0 1.25rem;
-  background: var(--color-text);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.75rem), 0 100%);
+  padding: 0.75rem 0.5rem 1.5rem;
+  @include stitched-leather-ribbon($settings-menu-width);
   opacity: 0;
   visibility: hidden;
   transform: translateY(-0.5rem);

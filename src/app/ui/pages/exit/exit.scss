@@ -11,9 +11,14 @@
   width: auto;
   position: relative;
   max-width: 30rem;
-  margin: var(--c-t) var(--c-m) var(--c-bg);
+  margin: var(--c-t) 0 var(--c-bg);
   padding: 4px;
   break-inside: avoid-column;
+  @media (min-width: 768px) {
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+  }
   &--banner,
   &--error-banner {
     @include contact-compact-shared;

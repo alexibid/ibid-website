@@ -3,7 +3,7 @@
 .book-header {
   position: fixed;
   top: 0;
-  bottom: calc(50dvh + var(--book-height-mobile) / 2);
+  bottom: calc(50dvh + var(--book-height-mobile) / 2 + var(--book-shift));
   left: 0;
   width: 100%;
   z-index: 10000;
@@ -14,7 +14,7 @@
   padding-bottom: 4px;
 
   @media (min-width: 768px) {
-    bottom: calc(50dvh + var(--book-height-desktop) / 2);
+    bottom: calc(50dvh + var(--book-height-desktop) / 2 + var(--book-shift));
   }
 
   .header-content {

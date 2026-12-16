@@ -121,7 +121,7 @@ export const PUBLISHED_BOOK = {
     { url: '/es/oh-save-me', title: `${BOOK_PRODUCT.title} | ibid.` },
     { url: '/es/contacto', title: `ibid. | ${BOOK_EXIT.title}` }
   ],
-  menuLinks: ['/es', '/es/indice', '/es/trayectoria-frontend', '/es/oh-save-me', '/es/contacto'],
+  menuLinks: ['/es/indice', '/es/trayectoria-frontend', '/es/oh-save-me', '/es/contacto'],
   indexRevealDelayMs: 5000
 };
 

@@ -84,12 +84,13 @@ export class Home {
           this.positionInitialPage();
           const rafId = requestAnimationFrame(() => {
             this.positionInitialPage();
-            this.isPositioningBack.set(false);
+            this.revealCoverIfPositioned();
           });
           const timerId = setTimeout(() => {
             this.positionInitialPage();
-            this.isPositioningBack.set(false);
             this.nav.measurePage();
+            this.positionInitialPage();
+            this.revealCoverIfPositioned();
           }, 100);
           onCleanup(() => {
             cancelAnimationFrame(rafId);
@@ -145,7 +146,13 @@ export class Home {
       this.nav.updateCurrentPage();
       return;
     }
-    this.nav.scrollToStart();
+    if (this.nav.hostEl.scrollLeft < 10) this.nav.scrollToStart();
+  }
+
+  private revealCoverIfPositioned(): void {
+    if (!this.nav.isTurningBack() || this.nav.hostEl.scrollLeft >= this.nav.hostEl.clientWidth - 2) {
+      this.isPositioningBack.set(false);
+    }
   }
 
   protected onPageMeasured(totalCols: number): void {

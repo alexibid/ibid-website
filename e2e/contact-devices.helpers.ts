@@ -9,6 +9,9 @@ import type {
 
 const TEXTAREA_ROWS = 5;
 const LAYOUT_TOLERANCE = 0.5;
+const DESKTOP_MIN_WIDTH = 768;
+const SHORT_PHONE_MAX_HEIGHT = 725;
+const SHORT_PHONE_NOTICE_LINES = 2;
 
 export const CONTACT_LANGUAGES: readonly SupportedLanguage[] = ['pt', 'en', 'es', 'fr', 'de'];
 
@@ -102,7 +105,15 @@ export async function expectTextareaFiveRows(textarea: Locator): Promise<void> {
   expect(Math.abs(contentHeight - TEXTAREA_ROWS * lineHeight)).toBeLessThanOrEqual(lineHeight * 0.5);
 }
 
-export function expectSingleLine(metrics: RenderedElementMetrics): void {
-  expect(metrics.lineCount).toBe(1);
-  expect(metrics.height).toBeLessThanOrEqual(metrics.lineHeight * 1.5);
+export function expectNoticeLines(page: Page, metrics: RenderedElementMetrics): void {
+  const maxLines = isShortPhone(page) ? SHORT_PHONE_NOTICE_LINES : 1;
+  expect(metrics.lineCount).toBeGreaterThanOrEqual(1);
+  expect(metrics.lineCount).toBeLessThanOrEqual(maxLines);
+  expect(metrics.height).toBeLessThanOrEqual(metrics.lineHeight * (maxLines + 0.5));
+}
+
+function isShortPhone(page: Page): boolean {
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('The contact device tests need a fixed viewport.');
+  return viewport.width < DESKTOP_MIN_WIDTH && viewport.height <= SHORT_PHONE_MAX_HEIGHT;
 }

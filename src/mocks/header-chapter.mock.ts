@@ -41,8 +41,8 @@ const HEADER_URLS: readonly CmsUrl[] = HEADER_PAGES.map((page) =>
 );
 
 const HEADER_MENU_TITLES: Readonly<Record<string, readonly string[]>> = {
-  es: ['Ingeniero Frontend', 'Índice', 'Trayectoria Frontend', 'Sistemas de Diseño', 'Formulario de Contacto'],
-  en: ['Frontend Engineer', 'Index', 'Frontend Journey', 'Design Systems', 'Contact Form']
+  es: ['Índice', 'Trayectoria Frontend', 'Sistemas de Diseño', 'Formulario de Contacto'],
+  en: ['Index', 'Frontend Journey', 'Design Systems', 'Contact Form']
 };
 
 export const HEADER_CHAPTERS = {

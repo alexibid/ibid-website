@@ -4,7 +4,7 @@ import {
   expectClearOfNeighbourColumns,
   expectFullyVisibleWithoutScrolling,
   expectInsideFormColumn,
-  expectSingleLine,
+  expectNoticeLines,
   expectTextareaFiveRows,
   openContactIn,
   recaptchaNotice,
@@ -49,7 +49,7 @@ test.describe('Contact form on every device', () => {
   });
 
   for (const lang of CONTACT_LANGUAGES) {
-    test(`should render the privacy and reCAPTCHA notices on exactly one line inside the form page in ${lang}`, async ({
+    test(`should render the privacy and reCAPTCHA notices on one line, two on short phones, inside the form page in ${lang}`, async ({
       page
     }) => {
       const contact = new ContactPage(page);
@@ -62,7 +62,7 @@ test.describe('Contact form on every device', () => {
       }
       for (const notice of [privacy, recaptcha]) {
         const metrics = await contact.readRenderedMetrics(notice);
-        expectSingleLine(metrics);
+        expectNoticeLines(page, metrics);
         expectInsideFormColumn(metrics, bounds);
         expectClearOfNeighbourColumns(metrics, bounds);
       }

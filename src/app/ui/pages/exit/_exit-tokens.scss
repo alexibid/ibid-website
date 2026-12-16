@@ -1,5 +1,4 @@
 @mixin contact-tokens {
-  --c-m: var(--book-margin);
   --c-t: 0;
   --c-bg: calc(0.25 * var(--text-unit));
   --c-gg: 0;
@@ -28,18 +27,12 @@
     --c-fr: calc(23 * var(--text-unit));
   }
 
-  @media (max-width: 767.98px) and (max-height: 700px) {
-    --c-m: calc(0.25 * var(--book-margin));
-    --c-er: 0;
+  @media (max-width: 767.98px) and (max-height: 725px) {
+    --c-er: clamp(calc(0.375 * var(--text-unit)), (100dvh - 38rem) / 3, calc(1.5 * var(--text-unit)));
     --c-fr: calc(22 * var(--text-unit));
     --c-flh: 1.2;
     --c-fp: calc(0.3125 * var(--text-unit)) calc(0.75 * var(--text-unit));
-    --c-pt: 0;
     --c-clh: 1.1;
-  }
-
-  @media (max-width: 359.98px) {
-    --c-m: calc(0.5 * var(--book-margin));
   }
 
   @media (min-width: 1280px) {

@@ -16,7 +16,6 @@ interface BookmarkDestination {
   readonly isIndex: boolean;
 }
 
-const COVER_LOCATION: PageLocation = 'front-cover';
 const INDEX_LOCATION: PageLocation = 'index';
 const NO_CHAPTER = '';
 
@@ -39,15 +38,11 @@ export class BookmarkNav {
   private readonly coverAutoOpen = inject(CoverAutoOpenState);
 
   protected readonly exactMatch = { exact: true } as const;
-  protected readonly coverDestinations = computed(() =>
-    this.findHomeDestinations(COVER_LOCATION, this.site.currentLang())
-  );
   protected readonly indexDestinations = computed(() =>
     this.findHomeDestinations(INDEX_LOCATION, this.site.currentLang())
   );
   protected readonly indexTitle = computed(() => this.indexDestinations()[0]?.title ?? '');
   protected readonly destinations = computed(() => [
-    ...this.coverDestinations(),
     ...this.indexDestinations(),
     ...this.findBookPages()
   ]);

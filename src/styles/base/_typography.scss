@@ -19,11 +19,33 @@
 
   --margin-desktop: 120px;
   --margin-mobile: 24px;
+
+  --heading-1: 2;
+  --heading-2: 1.5;
+  --heading-3: 1.25;
+  --heading-4: 1.1;
 }
 
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
   font-weight: 600;
+  line-height: 1;
+}
+
+:where(h1) {
+  font-size: calc(var(--heading-1) * var(--text-unit));
+}
+
+:where(h2) {
+  font-size: calc(var(--heading-2) * var(--text-unit));
+}
+
+:where(h3) {
+  font-size: calc(var(--heading-3) * var(--text-unit));
+}
+
+:where(h4, h5, h6) {
+  font-size: calc(var(--heading-4) * var(--text-unit));
 }
 
 p {

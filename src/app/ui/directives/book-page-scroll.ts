@@ -2,6 +2,18 @@ import { lastSpreadPageOf } from '../../domain/utils/page-balance.utils';
 
 type ScrollLayout = { readonly lastPage: number; readonly pageWidth: number; readonly stepWidth: number };
 
+const SCROLL_END_PROPERTY = '--book-scroll-end';
+
+export function releasedScrollWidth(host: HTMLElement): number {
+  host.style.removeProperty(SCROLL_END_PROPERTY);
+  return host.scrollWidth;
+}
+
+export function extendScrollToColumnEnd(host: HTMLElement, totalCols: number, isDesktop: boolean): void {
+  const columnWidth = isDesktop ? host.clientWidth / 2 : host.clientWidth;
+  host.style.setProperty(SCROLL_END_PROPERTY, `${totalCols * columnWidth}px`);
+}
+
 function snapScrollToLayout(host: HTMLElement, layout: ScrollLayout): void {
   if (layout.pageWidth <= 0 || host.scrollLeft <= 0 || typeof host.scrollTo !== 'function') return;
   const maxScroll = Math.max(0, (layout.lastPage - 1) * layout.stepWidth);

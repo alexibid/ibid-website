@@ -62,4 +62,42 @@ test.describe('Book sizing on every device', () => {
     expect(measured.bookMargin).toBeCloseTo(expected.bookMargin, 1);
     expect(Math.abs(measured.bookWidth - expected.bookWidth)).toBeLessThanOrEqual(PIXEL_TOLERANCE);
   });
+
+  test('should keep headings line-height at 1 and sizes at 2, 1.5, 1.25 and 1.1 times text-unit', async ({
+    page
+  }) => {
+    const contact = new ContactPage(page);
+    await contact.goto('pt');
+
+    const measured = await page.evaluate(() => {
+      const layout = document.querySelector('.frontoffice-layout');
+      if (!layout) throw new Error('The frontoffice layout is missing.');
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;';
+      layout.appendChild(probe);
+      probe.style.setProperty('font-size', 'var(--text-unit)');
+      const textUnit = parseFloat(getComputedStyle(probe).fontSize);
+      const scales = [
+        { tag: 'h1', scale: 2 },
+        { tag: 'h2', scale: 1.5 },
+        { tag: 'h3', scale: 1.25 },
+        { tag: 'h4', scale: 1.1 }
+      ].map(({ tag, scale }) => {
+        const heading = document.createElement(tag);
+        heading.textContent = 'Heading';
+        probe.appendChild(heading);
+        const style = getComputedStyle(heading);
+        const fontSize = parseFloat(style.fontSize);
+        const lineHeight = parseFloat(style.lineHeight);
+        return { tag, scale, fontSize, lineHeight };
+      });
+      probe.remove();
+      return { textUnit, scales };
+    });
+
+    for (const item of measured.scales) {
+      expect(item.fontSize).toBeCloseTo(item.scale * measured.textUnit, 1);
+      expect(item.lineHeight).toBeCloseTo(item.fontSize, 1);
+    }
+  });
 });

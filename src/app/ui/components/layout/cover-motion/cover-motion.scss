@@ -1,7 +1,7 @@
 .cover-motion {
   display: none;
   position: absolute;
-  top: 50%;
+  top: calc(50% - var(--book-shift));
   left: 50%;
   transform: translate(-50%, -50%);
   width: var(--book-width-mobile);

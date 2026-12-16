@@ -1,4 +1,4 @@
-import type { EstimateOptions, FeatureSides, LayoutMetrics } from '../../domain/models/book-layout.model';
+import { HEADING_SCALE, type EstimateOptions, type FeatureSides, type LayoutMetrics } from '../../domain/models/book-layout.model';
 
 function readTextScale(): number {
   return parseFloat(document.documentElement.style.getPropertyValue('--text-scale')) || 1;
@@ -32,7 +32,7 @@ export function readLayoutMetrics(host: HTMLElement, options: EstimateOptions): 
     lineHeight: parsePixels(styles.getPropertyValue('--book-line-height'), 1.1),
     headingGap: gapRaw.endsWith('rem') ? parseFloat(gapRaw) * rootFontSize : parsePixels(gapRaw, 0.5 * rootFontSize),
     isDesktop, bodyFont: { size: rootFontSize, weight: 400, family: bodyFamily, serif: serifFont },
-    titleFontSpec: { size: 2.25 * rootFontSize, weight: 400, family: titleFont, serif: serifFont },
+    titleFontSpec: { size: HEADING_SCALE.h1 * rootFontSize, weight: 400, family: titleFont, serif: serifFont },
     titleFont, serifFont
   };
 }

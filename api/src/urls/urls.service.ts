@@ -4,8 +4,10 @@ import { randomUUID } from 'node:crypto';
 import { isRecord } from '../common/type-guards.util';
 import { DRIZZLE_DB, type DatabaseClient, toReturnedRows } from '../database/database.provider';
 import { pages, urls } from '../database/schema';
+import { toPageFields } from '../pages/page-fields';
 import type { PageStatus } from '../pages/pages.service';
 import { StaticExportService } from '../static-export/static-export.service';
+import type { StaticPageMetadata } from '../static-export/static-export.types';
 
 export interface UrlRecord {
   readonly id: string;
@@ -14,14 +16,8 @@ export interface UrlRecord {
   readonly pageId: string;
 }
 
-export interface UrlPageMetadata {
-  readonly id: string;
-  readonly title: string;
-  readonly type: string;
-  readonly lang: string;
+export interface UrlPageMetadata extends StaticPageMetadata {
   readonly status: PageStatus;
-  readonly location?: string;
-  readonly metadata?: Record<string, unknown>;
 }
 
 export interface ExpandedUrlRecord extends UrlRecord {
@@ -129,15 +125,7 @@ export class UrlsService {
         url: urls.url,
         lang: urls.lang,
         pageId: urls.pageId,
-        page: {
-          id: pages.id,
-          title: pages.title,
-          type: pages.type,
-          lang: pages.lang,
-          status: pages.status,
-          location: pages.location,
-          metadata: pages.metadata,
-        },
+        page: pages,
       })
       .from(urls)
       .leftJoin(pages, eq(urls.pageId, pages.id));
@@ -170,19 +158,6 @@ function toExpandedUrlRecord(row: Record<string, unknown>): ExpandedUrlRecord {
   if (!isRecord(rawPage) || typeof rawPage['id'] !== 'string') {
     return { ...base, page: null };
   }
-  const location = typeof rawPage['location'] === 'string' ? rawPage['location'] : undefined;
-  const metadata = isRecord(rawPage['metadata']) ? rawPage['metadata'] : undefined;
   const status: PageStatus = rawPage['status'] === 'draft' ? 'draft' : 'published';
-  return {
-    ...base,
-    page: {
-      id: rawPage['id'],
-      title: typeof rawPage['title'] === 'string' ? rawPage['title'] : '',
-      type: typeof rawPage['type'] === 'string' ? rawPage['type'] : '',
-      lang: typeof rawPage['lang'] === 'string' ? rawPage['lang'] : '',
-      status,
-      ...(location !== undefined ? { location } : {}),
-      ...(metadata !== undefined ? { metadata } : {}),
-    },
-  };
+  return { ...base, page: { ...toPageFields(rawPage), status } };
 }

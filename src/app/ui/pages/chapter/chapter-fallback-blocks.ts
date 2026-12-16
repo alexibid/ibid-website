@@ -1,6 +1,6 @@
 import type { CmsRouteData } from '../../../domain/models/cms.interface';
 import { markTallPictures } from '../../../domain/utils/picture-shape.utils';
-import type { LayoutMetrics } from '../../../domain/models/book-layout.model';
+import { HEADING_SCALE, type LayoutMetrics } from '../../../domain/models/book-layout.model';
 import type { BookMeasurerPort, EstimateContext } from '../../../domain/ports/book-measurer.port';
 import type { FlowBlock } from '../../../domain/utils/column-count.utils';
 import { createImageBlocks } from './chapter-image-blocks';
@@ -10,11 +10,11 @@ type BlockContext = { readonly metrics: LayoutMetrics; readonly measurer: BookMe
 function createHeadingBlock(element: Element, nextTagName: string, context: BlockContext): FlowBlock {
   const { metrics, measurer } = context;
   const isHeading2 = element.tagName === 'H2';
-  const fontSize = (isHeading2 ? 1.75 : 1.25) * metrics.rootFontSize;
+  const fontSize = (isHeading2 ? HEADING_SCALE.h2 : HEADING_SCALE.h3) * metrics.rootFontSize;
   const lines = measurer.measureTextLines(element, metrics.columnWidth, { size: fontSize, weight: 600, family: metrics.titleFont, serif: metrics.serifFont });
   const isNextHeading = nextTagName === 'H2' || nextTagName === 'H3';
   const marginBottom = nextTagName === 'P' ? 0 : isNextHeading ? metrics.headingGap : (isHeading2 ? 1 : 0.5) * metrics.rootFontSize;
-  return { marginTop: (isHeading2 ? 1.5 : 1) * metrics.rootFontSize, height: lines * fontSize * metrics.lineHeight, marginBottom, keepWithNext: true };
+  return { marginTop: (isHeading2 ? 1.5 : 1) * metrics.rootFontSize, height: lines * fontSize, marginBottom, keepWithNext: true };
 }
 
 function createParagraphBlock(element: Element, nextTagName: string, context: BlockContext): FlowBlock {
@@ -51,7 +51,7 @@ export function buildFallbackBlocks(host: HTMLElement, page: CmsRouteData, optio
   const metrics = measurer.readLayoutMetrics(host, options);
   const context: BlockContext = { metrics, measurer };
   const titleLines = measurer.measureTextLines(page.title, metrics.columnWidth, metrics.titleFontSpec);
-  const blocks: FlowBlock[] = [{ marginTop: 0, height: 14.4 + 2 * metrics.rootFontSize + titleLines * 2.25 * metrics.rootFontSize * metrics.lineHeight, marginBottom: metrics.rootFontSize, keepWithNext: true }];
+  const blocks: FlowBlock[] = [{ marginTop: 0, height: 14.4 + 2 * metrics.rootFontSize + titleLines * HEADING_SCALE.h1 * metrics.rootFontSize, marginBottom: metrics.rootFontSize, keepWithNext: true }];
   const elements = Array.from(new DOMParser().parseFromString(markTallPictures(page.content), 'text/html').body.children);
   for (let index = 0; index < elements.length; index++) {
     const [element, nextTagName] = [elements[index], elements[index + 1]?.tagName ?? ''];
