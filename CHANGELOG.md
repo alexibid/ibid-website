@@ -1,3 +1,9 @@
+## 1.3.5 (2026-12-18)
+
+### 🐛 Bug Fixes
+
+- **ibid-website:** load 3x images on desktop while keeping mobile srcset (b4cd7e2)
+
 ## 1.3.4 (2026-12-16)
 
 ### 🐛 Bug Fixes
