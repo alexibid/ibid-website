@@ -38,6 +38,11 @@ export function toDocumentTitle(data: Data): string {
   return isProductPage(data) ? title + TITLE_SEPARATOR + BRAND : BRAND + TITLE_SEPARATOR + title;
 }
 
+function canonicalPathOf(event: NavigationEnd): string {
+  const requestedPath = event.url.split(/[?#]/)[0];
+  return requestedPath === '/' ? requestedPath : event.urlAfterRedirects.split(/[?#]/)[0];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -55,18 +60,11 @@ export class MetaService {
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        map(() => this.activatedRoute),
-        map((route) => {
-          let current = route;
-          while (current.firstChild) {
-            current = current.firstChild;
-          }
-          return current;
-        }),
-        filter((route) => route.outlet === 'primary'),
-        switchMap((route) => route.data)
+        map((event) => ({ route: this.deepestRoute(), path: canonicalPathOf(event) })),
+        filter(({ route }) => route.outlet === 'primary'),
+        switchMap(({ route, path }) => route.data.pipe(map((data) => ({ data, path }))))
       )
-      .subscribe((data) => {
+      .subscribe(({ data, path }) => {
         const lang = stringField(data, 'lang');
         if (lang) {
           this.i18n.setLanguage(lang);
@@ -81,10 +79,10 @@ export class MetaService {
         this.titleService.setTitle(toDocumentTitle(data));
         this.applyDescription(metadataText(data, 'seoDescription'));
         this.cleanupSeoTags();
-        this.applyIndexing(data);
+        this.applyIndexing(data, path);
         this.shareTags.apply({
           lang: currentLang,
-          path: this.router.url.split(/[?#]/)[0],
+          path,
           location: stringField(data, 'location'),
           title: toDocumentTitle(data),
           description: metadataText(data, 'seoDescription'),
@@ -101,13 +99,21 @@ export class MetaService {
     }
   }
 
-  private applyIndexing(data: Data): void {
+  private deepestRoute(): ActivatedRoute {
+    let current = this.activatedRoute;
+    while (current.firstChild) {
+      current = current.firstChild;
+    }
+    return current;
+  }
+
+  private applyIndexing(data: Data, path: string): void {
     if (data['noindex'] === true) {
       this.metaTags.updateTag({ name: 'robots', content: 'noindex' });
       return;
     }
     this.metaTags.removeTag('name="robots"');
-    this.generateMetaTags(stringField(data, 'location'));
+    this.generateMetaTags(stringField(data, 'location'), path);
   }
 
   private cleanupSeoTags(): void {
@@ -116,10 +122,9 @@ export class MetaService {
     links.forEach((link) => head.removeChild(link));
   }
 
-  private generateMetaTags(location: string): void {
+  private generateMetaTags(location: string, path: string): void {
     const baseOrigin = SITE_ORIGIN;
-    const currentPath = this.router.url.split(/[?#]/)[0];
-    this.createLinkElement('canonical', `${baseOrigin}${currentPath}`);
+    this.createLinkElement('canonical', `${baseOrigin}${path}`);
     if (!location) {
       return;
     }

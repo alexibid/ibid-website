@@ -188,17 +188,17 @@ describe('MetaService on published pages', () => {
   });
 
   it('should carry the Person block with the public profiles on every page', async () => {
-    const blocks = (): readonly unknown[] =>
+    const personBlocks = (): readonly unknown[] =>
       Array.from(doc.head.querySelectorAll('script[type="application/ld+json"]'), (node) =>
-        JSON.parse(node.textContent ?? '')
-      );
+        JSON.parse(node.textContent ?? '')['@graph'].slice(0, 1)
+      ).flat();
 
     for (const lang of ALL_SUPPORTED_LANGUAGE_CODES) {
       await router.navigateByUrl(`/${lang}`);
-      expect(blocks()).toEqual([expect.objectContaining(fixtures.person)]);
+      expect(personBlocks()).toEqual([expect.objectContaining(fixtures.person)]);
     }
     await router.navigateByUrl('/en/preface');
-    expect(blocks()).toEqual([expect.objectContaining(fixtures.person)]);
+    expect(personBlocks()).toEqual([expect.objectContaining(fixtures.person)]);
   });
 
   it('should give a product page its own share image and a recorded alt text in the language of the page', async () => {

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { RoutingService } from './routing.service';
 import { PageType } from '../../domain/models/page-type.enum';
-import { buildShareTags, buildStructuredData, type ShareTag } from '../../domain/utils/share-tags.utils';
+import { buildShareTags, buildStructuredData, type ShareFields, type ShareTag } from '../../domain/utils/share-tags.utils';
 
 export interface SharedPage {
   readonly lang: string;
@@ -28,8 +28,9 @@ export class ShareTagsService {
     const home = this.routing.getPage(page.lang);
     const description = page.description || (home.metadata?.seoDescription ?? '').trim();
     const languages = [...this.routing.translationMap.values()].flat().map((link) => link.lang);
-    this.addTags(buildShareTags({ ...page, description, homeTitle: home.title, languages }));
-    this.addStructuredData(home.title);
+    const fields = { ...page, description, homeTitle: home.title, languages };
+    this.addTags(buildShareTags(fields));
+    this.addStructuredData(fields);
   }
 
   private addTags(tags: readonly ShareTag[]): void {
@@ -38,10 +39,10 @@ export class ShareTagsService {
       .forEach((tag) => this.metaTags.addTag({ [tag.attribute]: tag.key, content: tag.content }, true));
   }
 
-  private addStructuredData(homeTitle: string): void {
+  private addStructuredData(fields: ShareFields): void {
     const script = this.document.createElement('script');
     script.setAttribute('type', 'application/ld+json');
-    script.textContent = buildStructuredData(homeTitle);
+    script.textContent = buildStructuredData(fields);
     this.document.head.appendChild(script);
   }
 }

@@ -75,14 +75,28 @@ export function buildShareTags(fields: ShareFields): readonly ShareTag[] {
   ];
 }
 
-export function buildStructuredData(homeTitle: string): string {
-  const jobTitle = homeTitle.split(TITLE_DIVIDER)[1]?.trim();
-  return JSON.stringify({
-    '@context': 'https://schema.org',
+export function buildStructuredData(fields: ShareFields): string {
+  const jobTitle = fields.homeTitle.split(TITLE_DIVIDER)[1]?.trim();
+  const personId = `${SITE_ORIGIN}/#person`;
+  const person = {
     '@type': 'Person',
+    '@id': personId,
     name: SITE_AUTHOR.name,
-    url: `${SITE_ORIGIN}/`,
+    url: `${SITE_ORIGIN}${fields.path}`,
+    image: resolveShareImage(fields).url,
+    inLanguage: fields.lang,
+    ...(fields.description ? { description: fields.description } : {}),
     ...(jobTitle ? { jobTitle } : {}),
     sameAs: SITE_AUTHOR.profiles
-  }).replace(/</g, '\\u003c');
+  };
+  const webSite = {
+    '@type': 'WebSite',
+    '@id': `${SITE_ORIGIN}/#website`,
+    name: SITE_NAME,
+    url: `${SITE_ORIGIN}/`,
+    inLanguage: [...new Set(fields.languages)],
+    publisher: { '@id': personId },
+    author: { '@id': personId }
+  };
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [person, webSite] }).replace(/</g, '\\u003c');
 }

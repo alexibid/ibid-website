@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://ibid-website.web.app/</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://ibid-website.web.app/pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibid-website.web.app/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ibid-website.web.app/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ibid-website.web.app/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ibid-website.web.app/de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibid-website.web.app/"/>
+  </url>
+  <url>
     <loc>https://ibid-website.web.app/de</loc>
     <xhtml:link rel="alternate" hreflang="pt" href="https://ibid-website.web.app/pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://ibid-website.web.app/en"/>

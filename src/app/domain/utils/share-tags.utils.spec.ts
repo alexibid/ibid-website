@@ -20,10 +20,13 @@ function contentOf(tags: readonly ShareTag[], key: string): string | undefined {
 
 describe('structured data', () => {
   it('should keep a home page title from closing the Person JSON-LD script early', () => {
-    const block = buildStructuredData(SHARE_TEXT_FIXTURES.hostileHomeTitle);
+    const block = buildStructuredData({
+      ...sharedFields('en', SHARE_FIELDS.unmappedLocation),
+      homeTitle: SHARE_TEXT_FIXTURES.hostileHomeTitle
+    });
 
     expect(block).not.toContain('<');
-    expect(JSON.parse(block).jobTitle).toBe(SHARE_TEXT_FIXTURES.hostileJobTitle);
+    expect(JSON.parse(block)['@graph'][0].jobTitle).toBe(SHARE_TEXT_FIXTURES.hostileJobTitle);
   });
 });
 
